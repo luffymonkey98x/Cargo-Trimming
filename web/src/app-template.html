@@ -586,6 +586,268 @@
     font-variant-numeric: tabular-nums;
     outline: none;
   }
+  .amber-box-input.date-picker-trigger {
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease, transform 0.12s ease;
+  }
+  .amber-box-input.date-picker-trigger:hover {
+    border-color: var(--amber-dark);
+    box-shadow: 0 2px 10px rgba(210, 150, 20, 0.16);
+  }
+  .amber-box-input.date-picker-trigger:active {
+    transform: scale(0.992);
+  }
+  .amber-box-input.date-picker-trigger:focus-visible {
+    outline: 2px solid var(--amber-border);
+    outline-offset: 2px;
+  }
+  .amber-box-input.date-picker-trigger input {
+    cursor: pointer;
+    pointer-events: none;
+    min-width: 0;
+  }
+  .date-picker-nice {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--amber-val);
+    opacity: 0.78;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .date-picker-nice:empty { display: none; }
+  .date-picker-chevron {
+    color: var(--amber-border);
+    flex-shrink: 0;
+    opacity: 0.9;
+  }
+
+  /* Calendar Date Picker Modal */
+  .modal-box.dp-modal-box {
+    max-width: 356px;
+    padding: 18px 16px 16px;
+  }
+  .dp-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .dp-kicker {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.55px;
+    text-transform: uppercase;
+    color: var(--amber-dark);
+    margin-bottom: 2px;
+  }
+  .dp-selected-readout {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+  }
+  .dp-close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 9999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .dp-close-btn:hover {
+    background: var(--amber-soft);
+    color: var(--text);
+  }
+  .dp-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .dp-nav-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.14s ease, border-color 0.14s ease;
+  }
+  .dp-nav-btn:hover {
+    border-color: var(--amber-border);
+    background: var(--amber-bg);
+    color: var(--amber-dark);
+  }
+  .dp-selects {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+  }
+  .dp-select {
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 0 8px;
+    outline: none;
+    cursor: pointer;
+    min-width: 0;
+  }
+  .dp-select.dp-month-sel { flex: 1.35; }
+  .dp-select.dp-year-sel { flex: 0.9; font-variant-numeric: tabular-nums; }
+  .dp-select:focus {
+    border-color: var(--amber-border);
+    background: var(--surface);
+  }
+  .dp-weekdays {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+    margin-bottom: 4px;
+  }
+  .dp-weekdays span {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    padding: 4px 0;
+    user-select: none;
+  }
+  .dp-weekdays span:last-child { color: var(--amber-dark); }
+  .dp-days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+    margin-bottom: 14px;
+  }
+  .dp-day {
+    height: 38px;
+    border-radius: 10px;
+    border: 1.5px solid transparent;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease, transform 0.1s ease;
+  }
+  .dp-day:hover {
+    background: var(--amber-soft);
+    color: var(--amber-val);
+  }
+  .dp-day:active { transform: scale(0.93); }
+  .dp-day.outside {
+    color: var(--text-muted);
+    opacity: 0.38;
+  }
+  .dp-day.today {
+    border-color: var(--amber-border);
+    color: var(--amber-dark);
+    font-weight: 800;
+  }
+  .dp-day.selected,
+  .dp-day.selected:hover {
+    background: var(--amber);
+    border-color: var(--amber-dark);
+    color: #192127;
+    font-weight: 800;
+    opacity: 1;
+    box-shadow: 0 3px 10px rgba(226, 164, 22, 0.34);
+  }
+  .modal-actions.dp-footer,
+  .dp-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 2px;
+    width: 100%;
+  }
+  .dp-footer-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  /* Adaptive high-contrast ink when Liquid Glass renders a dark glass surface over the modal backdrop */
+  .modal-box.dp-modal-box[data-glass-tone="dark"] .dp-kicker {
+    color: #f5c349;
+  }
+  .modal-box.dp-modal-box[data-glass-tone="dark"] .dp-selected-readout {
+    color: #f8fafc;
+  }
+  .modal-box.dp-modal-box[data-glass-tone="dark"] .dp-close-btn,
+  .modal-box.dp-modal-box[data-glass-tone="dark"] .dp-nav-btn,
+  .modal-box.dp-modal-box[data-glass-tone="dark"] .dp-select {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.22);
+    color: #f8fafc;
+  }
+  .modal-box.dp-modal-box[data-glass-tone="dark"] .dp-select option {
+    background: #1b2430;
+    color: #f8fafc;
+  }
+  .modal-box.dp-modal-box[data-glass-tone="dark"] .dp-close-btn:hover,
+  .modal-box.dp-modal-box[data-glass-tone="dark"] .dp-nav-btn:hover {
+    background: rgba(245, 195, 73, 0.22);
+    border-color: #f5c349;
+    color: #ffd978;
+  }
+  .modal-box.dp-modal-box[data-glass-tone="dark"] .dp-weekdays span {
+    color: rgba(241, 245, 249, 0.72);
+  }
+  .modal-box.dp-modal-box[data-glass-tone="dark"] .dp-weekdays span:last-child {
+    color: #f5c349;
+  }
+  .modal-box.dp-modal-box[data-glass-tone="dark"] .dp-day {
+    color: #f1f5f9;
+  }
+  .modal-box.dp-modal-box[data-glass-tone="dark"] .dp-day.outside {
+    color: rgba(241, 245, 249, 0.5);
+    opacity: 0.45;
+  }
+  .modal-box.dp-modal-box[data-glass-tone="dark"] .dp-day:hover {
+    background: rgba(245, 195, 73, 0.22);
+    color: #ffd978;
+  }
+  .modal-box.dp-modal-box[data-glass-tone="dark"] .dp-day.today {
+    border-color: #f5c349;
+    color: #ffd978;
+  }
+  .modal-box.dp-modal-box[data-glass-tone="dark"] .dp-day.selected,
+  .modal-box.dp-modal-box[data-glass-tone="dark"] .dp-day.selected:hover {
+    background: var(--amber);
+    border-color: #f5c349;
+    color: #192127;
+    opacity: 1;
+  }
 
   /* Sign-prefixed field (Edit Vessel draft marks + Constant) */
   .sign-input-row {
@@ -4227,14 +4489,18 @@
       <!-- Report Date -->
       <div class="field-group">
         <label class="field-lbl" for="sv_date" id="repDateLbl">REPORT DATE (FINAL SURVEY)</label>
-        <div class="amber-box-input">
+        <div class="amber-box-input date-picker-trigger" id="svDateTrigger" role="button" tabindex="0" aria-haspopup="dialog" aria-controls="datePickerModal" aria-label="Open calendar to choose report date">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
             <line x1="16" y1="2" x2="16" y2="6"/>
             <line x1="8" y1="2" x2="8" y2="6"/>
             <line x1="3" y1="10" x2="21" y2="10"/>
           </svg>
-          <input type="text" id="sv_date" placeholder="YYYY-MM-DD" />
+          <input type="text" id="sv_date" readonly inputmode="none" autocomplete="off" tabindex="-1" placeholder="Select date..." />
+          <span class="date-picker-nice" id="svDateNice"></span>
+          <svg class="date-picker-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
         </div>
       </div>
 
@@ -4938,6 +5204,44 @@
       <button type="button" class="modal-btn" id="btnCloseSavedSurveys">Close</button>
     </div>
       </div>
+  </div>
+</div>
+
+<!-- Calendar Date Picker Modal -->
+<div class="modal-backdrop" id="datePickerModal" role="dialog" aria-modal="true" aria-labelledby="dpStageTitle">
+  <div class="modal-box dp-modal-box">
+    <div class="dp-header">
+      <div>
+        <div class="dp-kicker" id="dpStageTitle">REPORT DATE (FINAL SURVEY)</div>
+        <div class="dp-selected-readout" id="dpSelectedReadout">Select a date</div>
+      </div>
+      <button type="button" class="dp-close-btn" id="dpCloseBtn" aria-label="Close calendar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="dp-nav">
+      <button type="button" class="dp-nav-btn" id="dpPrevMonth" aria-label="Previous month">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div class="dp-selects">
+        <select class="dp-select dp-month-sel" id="dpMonthSelect" aria-label="Month"></select>
+        <select class="dp-select dp-year-sel" id="dpYearSelect" aria-label="Year"></select>
+      </div>
+      <button type="button" class="dp-nav-btn" id="dpNextMonth" aria-label="Next month">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+    <div class="dp-weekdays" aria-hidden="true">
+      <span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span>
+    </div>
+    <div class="dp-days" id="dpDaysGrid" role="grid" aria-label="Calendar dates"></div>
+    <div class="modal-actions dp-footer">
+      <button type="button" class="modal-btn" id="dpClearBtn">Clear</button>
+      <div class="dp-footer-right">
+        <button type="button" class="modal-btn" id="dpCancelBtn">Cancel</button>
+        <button type="button" class="sm-btn amber" id="dpTodayBtn">Today</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -7603,7 +7907,13 @@
     };
     syncField("rep_pol", state.v_pol);
     syncField("rep_pod", state.v_pod);
-    syncField("sv_date", state.surveys[activeDateIdx].date);
+    const svDateVal = state.surveys[activeDateIdx].date || "";
+    syncField("sv_date", svDateVal);
+    const svDateNiceEl = $("svDateNice");
+    if (svDateNiceEl) {
+      const niceTxt = formatNiceDate(svDateVal);
+      svDateNiceEl.textContent = (svDateVal && niceTxt && niceTxt !== "-" && niceTxt !== svDateVal) ? niceTxt : "";
+    }
     syncField("v_cargoDesc", state.v_cargoDesc);
     syncField("rep_targetCargo", state.v_targetCargo);
     syncField("sv_remark", state.sv_remark);
@@ -11786,10 +12096,169 @@
     $("rep_pod").addEventListener("input", (e) => { state.v_pod = e.target.value; saveState(); renderVesselTab(); renderReportTab(); });
     $("v_cargoDesc").addEventListener("input", (e) => { state.v_cargoDesc = e.target.value; saveState(); renderReportTab(); });
     $("rep_targetCargo").addEventListener("input", (e) => { state.v_targetCargo = e.target.value; saveState(); renderVesselTab(); renderReportTab(); renderTrimmingTab(); });
-    $("sv_date").addEventListener("input", (e) => {
-      const idx = state.reportView === "0" ? 0 : (state.reportView === "1" ? 1 : 2);
-      state.surveys[idx].date = e.target.value;
-      saveState(); renderReportTab();
+    // Calendar Date Picker Modal for Report Date (replaces manual date typing)
+    const DP_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const DP_DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const DP_STAGE_TITLES = ["REPORT DATE (INITIAL SURVEY)", "REPORT DATE (INTERMEDIATE SURVEY)", "REPORT DATE (FINAL SURVEY)"];
+    let dpViewYear = new Date().getFullYear();
+    let dpViewMonth = new Date().getMonth();
+    let dpTargetIdx = 2;
+
+    function toIsoDate(y, m, d) {
+      return `${String(y).padStart(4, "0")}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+    }
+    function getLocalTodayIso() {
+      const now = new Date();
+      return toIsoDate(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+    function parseIsoDate(str) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || "").trim());
+      if (!m) return null;
+      const y = Number(m[1]), mo = Number(m[2]) - 1, d = Number(m[3]);
+      const dt = new Date(y, mo, d);
+      if (dt.getFullYear() !== y || dt.getMonth() !== mo || dt.getDate() !== d) return null;
+      return { year: y, month: mo, day: d, dow: dt.getDay() };
+    }
+    function formatPickerReadout(isoStr) {
+      const p = parseIsoDate(isoStr);
+      if (!p) return "No date selected";
+      return `${DP_DAYS_SHORT[p.dow]}, ${formatNiceDate(isoStr)}`;
+    }
+    function syncDatePickerSelects(selectedYear) {
+      const mSel = $("dpMonthSelect");
+      const ySel = $("dpYearSelect");
+      if (mSel && mSel.options.length !== 12) {
+        mSel.innerHTML = DP_MONTHS.map((name, i) => `<option value="${i}">${name}</option>`).join("");
+      }
+      if (mSel) mSel.value = String(dpViewMonth);
+      if (ySel) {
+        const curY = new Date().getFullYear();
+        const minY = Math.min(curY - 15, dpViewYear - 5, selectedYear != null ? selectedYear - 2 : curY);
+        const maxY = Math.max(curY + 10, dpViewYear + 5, selectedYear != null ? selectedYear + 2 : curY);
+        const curFirst = ySel.options.length ? Number(ySel.options[0].value) : null;
+        const curLast = ySel.options.length ? Number(ySel.options[ySel.options.length - 1].value) : null;
+        if (curFirst !== minY || curLast !== maxY) {
+          let html = "";
+          for (let y = minY; y <= maxY; y++) html += `<option value="${y}">${y}</option>`;
+          ySel.innerHTML = html;
+        }
+        ySel.value = String(dpViewYear);
+      }
+    }
+    function renderDatePickerCalendar() {
+      const curIso = String((state.surveys[dpTargetIdx] && state.surveys[dpTargetIdx].date) || "").trim();
+      const parsedSel = parseIsoDate(curIso);
+      const todayIso = getLocalTodayIso();
+      if ($("dpStageTitle")) $("dpStageTitle").textContent = DP_STAGE_TITLES[dpTargetIdx] || "REPORT DATE";
+      if ($("dpSelectedReadout")) $("dpSelectedReadout").textContent = formatPickerReadout(curIso);
+      syncDatePickerSelects(parsedSel ? parsedSel.year : null);
+
+      const firstDowMon = (new Date(dpViewYear, dpViewMonth, 1).getDay() + 6) % 7; // 0=Mon..6=Sun
+      const daysInMonth = new Date(dpViewYear, dpViewMonth + 1, 0).getDate();
+      const prevMonthDays = new Date(dpViewYear, dpViewMonth, 0).getDate();
+
+      const cells = [];
+      for (let i = 0; i < 42; i++) {
+        let cellYear = dpViewYear;
+        let cellMonth = dpViewMonth;
+        let cellDay = 1;
+        let outside = false;
+        if (i < firstDowMon) {
+          outside = true;
+          cellDay = prevMonthDays - firstDowMon + i + 1;
+          cellMonth = dpViewMonth - 1;
+          if (cellMonth < 0) { cellMonth = 11; cellYear--; }
+        } else if (i >= firstDowMon + daysInMonth) {
+          outside = true;
+          cellDay = i - (firstDowMon + daysInMonth) + 1;
+          cellMonth = dpViewMonth + 1;
+          if (cellMonth > 11) { cellMonth = 0; cellYear++; }
+        } else {
+          cellDay = i - firstDowMon + 1;
+        }
+        const iso = toIsoDate(cellYear, cellMonth, cellDay);
+        const cls = ["dp-day"];
+        if (outside) cls.push("outside");
+        if (iso === todayIso) cls.push("today");
+        if (iso === curIso) cls.push("selected");
+        const ariaSel = iso === curIso ? ' aria-selected="true"' : "";
+        cells.push(`<button type="button" class="${cls.join(" ")}" data-iso="${iso}" aria-label="${esc(formatNiceDate(iso))}"${ariaSel}>${cellDay}</button>`);
+      }
+      $("dpDaysGrid").innerHTML = cells.join("");
+    }
+    function openDatePickerModal() {
+      dpTargetIdx = state.reportView === "0" ? 0 : (state.reportView === "1" ? 1 : 2);
+      const curIso = String((state.surveys[dpTargetIdx] && state.surveys[dpTargetIdx].date) || "").trim();
+      const parsed = parseIsoDate(curIso);
+      if (parsed) {
+        dpViewYear = parsed.year;
+        dpViewMonth = parsed.month;
+      } else {
+        const now = new Date();
+        dpViewYear = now.getFullYear();
+        dpViewMonth = now.getMonth();
+      }
+      renderDatePickerCalendar();
+      $("datePickerModal").classList.add("open");
+    }
+    function closeDatePickerModal() {
+      $("datePickerModal").classList.remove("open");
+    }
+    function applyPickedDate(isoStr) {
+      state.surveys[dpTargetIdx].date = isoStr;
+      saveState();
+      renderReportTab();
+      closeDatePickerModal();
+    }
+
+    $("svDateTrigger").addEventListener("click", (e) => {
+      e.preventDefault();
+      openDatePickerModal();
+    });
+    $("svDateTrigger").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openDatePickerModal();
+      }
+    });
+    $("repDateLbl").addEventListener("click", (e) => {
+      e.preventDefault();
+      openDatePickerModal();
+    });
+    $("dpPrevMonth").addEventListener("click", () => {
+      dpViewMonth--;
+      if (dpViewMonth < 0) { dpViewMonth = 11; dpViewYear--; }
+      renderDatePickerCalendar();
+    });
+    $("dpNextMonth").addEventListener("click", () => {
+      dpViewMonth++;
+      if (dpViewMonth > 11) { dpViewMonth = 0; dpViewYear++; }
+      renderDatePickerCalendar();
+    });
+    $("dpMonthSelect").addEventListener("change", (e) => {
+      dpViewMonth = Number(e.target.value);
+      renderDatePickerCalendar();
+    });
+    $("dpYearSelect").addEventListener("change", (e) => {
+      dpViewYear = Number(e.target.value);
+      renderDatePickerCalendar();
+    });
+    $("dpDaysGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-iso]");
+      if (!btn) return;
+      applyPickedDate(btn.dataset.iso);
+    });
+    $("dpTodayBtn").addEventListener("click", () => applyPickedDate(getLocalTodayIso()));
+    $("dpClearBtn").addEventListener("click", () => applyPickedDate(""));
+    $("dpCancelBtn").addEventListener("click", closeDatePickerModal);
+    $("dpCloseBtn").addEventListener("click", closeDatePickerModal);
+    $("datePickerModal").addEventListener("click", (e) => {
+      if (e.target === $("datePickerModal")) closeDatePickerModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && $("datePickerModal").classList.contains("open")) {
+        closeDatePickerModal();
+      }
     });
     $("sv_remark").addEventListener("input", (e) => {
       state.sv_remark = e.target.value;
