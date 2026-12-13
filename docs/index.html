@@ -1207,49 +1207,25 @@
     background: #f5c349;
   }
 
-  /* ==================== FLEXIBLE BULK CARRIER HOLD COUNT SELECTOR (2-12 HOLDS) ==================== */
+  /* ==================== FLEXIBLE BULK CARRIER HOLD COUNT STEPPER (2-12 HOLDS) ==================== */
   .hold-count-bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-    padding: 8px 10px;
+    gap: 10px;
+    padding: 8px 10px 8px 12px;
     border-radius: 13px;
     background: var(--surface-2);
     border: 1px solid var(--border);
   }
-  .hc-chips {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    flex-wrap: wrap;
-  }
-  .hc-chip {
-    min-width: 34px;
-    height: 32px;
-    padding: 0 9px;
-    border-radius: 9px;
-    border: 1.2px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
-    font-family: var(--sans);
+  .hc-bar-label {
     font-size: 12.5px;
     font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    cursor: pointer;
-    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
-  }
-  .hc-chip:hover {
-    border-color: var(--amber-border);
-    background: var(--amber-bg);
-    color: var(--amber-dark);
-  }
-  .hc-chip.active {
-    background: var(--amber);
-    border-color: var(--amber-dark);
-    color: #192127;
-    font-weight: 800;
+    color: var(--text);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .hc-stepper {
     display: inline-flex;
@@ -1259,17 +1235,17 @@
     border: 1.2px solid var(--border);
     border-radius: 10px;
     padding: 2px;
-    margin-left: auto;
+    flex-shrink: 0;
   }
   .hc-step-btn {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     border-radius: 8px;
     border: none;
     background: var(--surface-2);
     color: var(--text);
     font-family: var(--sans);
-    font-size: 16px;
+    font-size: 17px;
     font-weight: 800;
     line-height: 1;
     display: inline-flex;
@@ -1287,13 +1263,13 @@
     cursor: not-allowed;
   }
   .hc-step-input {
-    width: 38px;
-    height: 28px;
+    width: 34px;
+    height: 30px;
     border: none;
     background: transparent;
     color: var(--text);
     font-family: var(--sans);
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     text-align: center;
@@ -1306,7 +1282,7 @@
     margin: 0;
   }
   .hc-step-unit {
-    font-size: 11px;
+    font-size: 11.5px;
     font-weight: 700;
     color: var(--text-muted);
     padding-right: 6px;
@@ -1341,6 +1317,54 @@
   .pill-seg-btn.is-disabled {
     opacity: 0.42;
     cursor: not-allowed;
+  }
+  /* Mobile-safe 3-button footer for New Vessel modal & dark-glass modal legibility */
+  #newVesselModal .modal-box {
+    max-width: 400px;
+    padding: 16px !important;
+  }
+  #newVesselModal .modal-scroll-inner {
+    overflow-x: hidden;
+    scrollbar-width: none;
+    max-height: calc(88vh - 32px);
+  }
+  #newVesselModal .modal-scroll-inner::-webkit-scrollbar {
+    display: none;
+  }
+  .modal-actions.nv-modal-actions {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px !important;
+    width: 100%;
+    margin-top: 12px;
+    padding: 2px 1px;
+  }
+  .modal-actions.nv-modal-actions .modal-btn,
+  .modal-actions.nv-modal-actions .sm-btn {
+    height: 36px !important;
+    padding: 0 9px !important;
+    font-size: 12px !important;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .modal-box[data-glass-tone="dark"] .modal-title {
+    color: #f8fafc;
+  }
+  .modal-box[data-glass-tone="dark"] .modal-text {
+    color: rgba(226, 232, 240, 0.86);
+  }
+  .modal-box[data-glass-tone="dark"] .field-lbl {
+    color: rgba(226, 232, 240, 0.88);
+  }
+  .modal-box[data-glass-tone="dark"] .pill-seg {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.20);
+  }
+  .modal-box[data-glass-tone="dark"] .pill-seg-btn {
+    color: rgba(241, 245, 249, 0.90) !important;
+  }
+  .modal-box[data-glass-tone="dark"] .pill-seg-btn.active {
+    color: var(--navy) !important;
   }
 
   /* Sign-prefixed field (Edit Vessel draft marks + Constant) */
@@ -5126,15 +5150,8 @@
       <div class="stack-8">
         <div class="sec-kicker">CARGO HOLD CONFIGURATION (2 – 12 HOLDS)</div>
         <div class="hold-count-bar" id="hullToggleVessel">
-          <div class="hc-chips" id="v_holdChips">
-            <button type="button" class="hc-chip" data-hc="4">4H</button>
-            <button type="button" class="hc-chip" data-hc="5">5H</button>
-            <button type="button" class="hc-chip" data-hc="6">6H</button>
-            <button type="button" class="hc-chip" data-hc="7">7H</button>
-            <button type="button" class="hc-chip" data-hc="8">8H</button>
-            <button type="button" class="hc-chip active" data-hc="9">9H</button>
-          </div>
-          <div class="hc-stepper" aria-label="Custom number of holds">
+          <span class="hc-bar-label" id="v_holdClassLbl">Capesize 9-Hold Bulk Carrier</span>
+          <div class="hc-stepper" aria-label="Number of cargo holds">
             <button type="button" class="hc-step-btn" id="v_hcDec" aria-label="Decrease holds">−</button>
             <input type="number" class="hc-step-input" id="v_holdCountInput" min="2" max="12" step="1" value="9" aria-label="Hold count" />
             <span class="hc-step-unit">Holds</span>
@@ -5142,8 +5159,7 @@
           </div>
         </div>
         <div class="hc-class-note">
-          <span id="v_holdClassLbl">Capesize 9-Hold Bulk Carrier</span>
-          <span>Preserves vessel data &amp; hydrostatics</span>
+          <span>Changing hold count keeps vessel data &amp; hydrostatics</span>
         </div>
         <div class="ship-box">
           <svg id="shipSvgVessel" class="ship-svg" viewBox="0 0 380 112" preserveAspectRatio="xMidYMid meet"></svg>
@@ -5596,17 +5612,10 @@
         </div>
       </div>
       <div class="field-group">
-        <span class="field-lbl">Cargo Hold Configuration (2 – 12 Holds)</span>
+        <span class="field-lbl">Cargo Holds (2 – 12)</span>
         <div class="hold-count-bar" id="nv_holdCount">
-          <div class="hc-chips" id="nv_holdChips">
-            <button type="button" class="hc-chip" data-hc="4">4H</button>
-            <button type="button" class="hc-chip" data-hc="5">5H</button>
-            <button type="button" class="hc-chip" data-hc="6">6H</button>
-            <button type="button" class="hc-chip" data-hc="7">7H</button>
-            <button type="button" class="hc-chip" data-hc="8">8H</button>
-            <button type="button" class="hc-chip active" data-hc="9">9H</button>
-          </div>
-          <div class="hc-stepper" aria-label="Custom number of holds">
+          <span class="hc-bar-label">Number of Holds</span>
+          <div class="hc-stepper" aria-label="Number of cargo holds">
             <button type="button" class="hc-step-btn" id="nv_hcDec" aria-label="Decrease holds">−</button>
             <input type="number" class="hc-step-input" id="nv_holdCountInput" min="2" max="12" step="1" value="9" aria-label="New vessel hold count" />
             <span class="hc-step-unit">Holds</span>
@@ -5625,7 +5634,7 @@
         </div>
         <div class="sand-field">
           <label for="nv_maxFwCap">Max FW (m³)</label>
-          <input type="text" class="num-in" inputmode="text" id="nv_maxFwCap" placeholder="Req. Loadable" />
+          <input type="text" class="num-in" inputmode="text" id="nv_maxFwCap" placeholder="e.g. 450" />
         </div>
       </div>
       <div class="field-group">
@@ -5636,10 +5645,10 @@
         </div>
       </div>
     </div>
-    <div class="modal-actions" style="margin-top:14px">
+    <div class="modal-actions nv-modal-actions">
       <button type="button" class="modal-btn" id="btnCancelNewVessel">Cancel</button>
-      <button type="button" class="sm-btn soft" id="btnCreateAndEditVessel" style="padding:8px 13px;font-size:12.5px">Create &amp; Edit</button>
-      <button type="button" class="sm-btn amber" id="btnCreateAndUseVessel" style="padding:8px 14px;font-size:12.5px">Create &amp; Use</button>
+      <button type="button" class="sm-btn soft" id="btnCreateAndEditVessel">Create &amp; Edit</button>
+      <button type="button" class="sm-btn amber" id="btnCreateAndUseVessel">Create &amp; Use</button>
     </div>
       </div>
   </div>
@@ -8277,12 +8286,6 @@
     if (trimBadge) trimBadge.textContent = `${hc} Holds`;
     const vIn = $("v_holdCountInput");
     if (vIn && document.activeElement !== vIn && vIn.value !== String(hc)) vIn.value = String(hc);
-    const vChips = $("v_holdChips");
-    if (vChips) {
-      vChips.querySelectorAll("[data-hc]").forEach((b) => {
-        b.classList.toggle("active", Number(b.dataset.hc) === hc);
-      });
-    }
     if ($("v_hcDec")) $("v_hcDec").disabled = hc <= MIN_HOLDS;
     if ($("v_hcInc")) $("v_hcInc").disabled = hc >= MAX_HOLDS;
     if ($("v_holdClassLbl")) $("v_holdClassLbl").textContent = getVesselClassLabel(hc);
@@ -12155,12 +12158,7 @@
     newVesselHoldCount = n;
     const inp = $("nv_holdCountInput");
     if (inp && document.activeElement !== inp) inp.value = String(n);
-    const chips = $("nv_holdChips");
-    if (chips) {
-      chips.querySelectorAll("[data-hc]").forEach((b) => {
-        b.classList.toggle("active", Number(b.dataset.hc) === n);
-      });
-    }
+    if ($("nv_holdClassLbl")) $("nv_holdClassLbl").textContent = getVesselClassLabel(n);
     if ($("nv_hcDec")) $("nv_hcDec").disabled = n <= MIN_HOLDS;
     if ($("nv_hcInc")) $("nv_hcInc").disabled = n >= MAX_HOLDS;
     if (updateLbpAndLightship) {
@@ -12556,11 +12554,6 @@
       reader.readAsText(file);
       e.target.value = "";
     });
-    $("nv_holdChips").addEventListener("click", (e) => {
-      const b = e.target.closest("[data-hc]");
-      if (!b) return;
-      syncNewVesselHoldCountUi(Number(b.dataset.hc), true);
-    });
     $("nv_hcDec").addEventListener("click", () => syncNewVesselHoldCountUi(newVesselHoldCount - 1, true));
     $("nv_hcInc").addEventListener("click", () => syncNewVesselHoldCountUi(newVesselHoldCount + 1, true));
     $("nv_holdCountInput").addEventListener("change", (e) => {
@@ -12755,12 +12748,6 @@
     });
 
     // Flexible Cargo Hold Count Controls (2-12 holds, non-destructive)
-    if ($("v_holdChips")) {
-      $("v_holdChips").addEventListener("click", (e) => {
-        const b = e.target.closest("[data-hc]");
-        if (b) resizeHoldCount(Number(b.dataset.hc));
-      });
-    }
     if ($("v_hcDec")) $("v_hcDec").addEventListener("click", () => resizeHoldCount(state.holdCount - 1));
     if ($("v_hcInc")) $("v_hcInc").addEventListener("click", () => resizeHoldCount(state.holdCount + 1));
     if ($("v_holdCountInput")) {
