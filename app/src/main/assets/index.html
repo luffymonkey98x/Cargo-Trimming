@@ -852,6 +852,496 @@
     opacity: 1;
   }
 
+  /* ==================== APP ONBOARDING MODAL ==================== */
+  .modal-box.ob-modal-box {
+    max-width: 416px;
+    padding: 18px 18px 16px;
+    gap: 0;
+  }
+  .ob-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .ob-step-pill {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--amber-dark);
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-border);
+    padding: 4px 10px;
+    border-radius: 9999px;
+    font-variant-numeric: tabular-nums;
+  }
+  .ob-skip-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+  }
+  .ob-skip-btn:hover {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+  .ob-body {
+    height: min(464px, calc(84vh - 144px));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 2px 1px 4px;
+  }
+  .ob-body::-webkit-scrollbar { display: none; }
+  .ob-slide {
+    display: none;
+    flex-direction: column;
+    gap: 11px;
+    min-height: 100%;
+    animation: obFadeIn 0.2s ease;
+  }
+  .ob-slide.active {
+    display: flex;
+  }
+  .ob-slide[data-ob-step="0"] {
+    justify-content: center;
+  }
+  @keyframes obFadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .ob-hero-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    padding: 6px 4px 4px;
+  }
+  .ob-emblem {
+    width: 68px;
+    height: 68px;
+    border-radius: 20px;
+    background: linear-gradient(145deg, rgba(226, 164, 22, 0.22), rgba(20, 91, 130, 0.22));
+    border: 1.5px solid var(--amber-border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--amber-dark);
+    box-shadow: 0 8px 22px rgba(210, 150, 20, 0.18);
+  }
+  .ob-title {
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--text);
+    margin: 0;
+  }
+  .ob-subtitle {
+    font-size: 13px;
+    line-height: 1.48;
+    color: var(--text-muted);
+    margin: 0;
+  }
+  .ob-chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
+  .ob-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 9999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .ob-chip svg {
+    color: var(--amber-dark);
+    flex-shrink: 0;
+  }
+  .ob-flow-strip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 9px 10px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .ob-flow-badge {
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .ob-flow-badge.accent {
+    background: var(--amber);
+    border-color: var(--amber-dark);
+    color: #192127;
+  }
+  .ob-flow-arrow {
+    color: var(--text-muted);
+    font-weight: 800;
+  }
+  .ob-feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ob-feature-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 11px;
+    border-radius: 13px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+  .ob-feature-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--amber-bg);
+    border: 1px solid var(--amber-border);
+    color: var(--amber-dark);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .ob-feature-txt {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .ob-feature-txt strong {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.25;
+  }
+  .ob-feature-txt span {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--text-muted);
+  }
+  /* Step 4: Interactive Quick Setup Action Cards */
+  .ob-setup-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ob-setup-card {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 12px;
+    border-radius: 14px;
+    border: 1.3px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--sans);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+  }
+  .ob-setup-card:hover {
+    border-color: var(--amber-border);
+    background: var(--amber-bg);
+  }
+  .ob-setup-card:active {
+    transform: scale(0.985);
+  }
+  .ob-setup-card.primary {
+    border-color: var(--amber-border);
+    background: var(--amber-bg);
+  }
+  .ob-setup-card.primary .ob-feature-ico {
+    background: var(--amber);
+    border-color: var(--amber-dark);
+    color: #192127;
+  }
+  .ob-setup-card-chev {
+    margin-left: auto;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .ob-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin: 12px 0 12px;
+  }
+  .ob-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    border: none;
+    padding: 0;
+    background: var(--border);
+    cursor: pointer;
+    transition: width 0.2s ease, background-color 0.2s ease;
+  }
+  .ob-dot.active {
+    width: 24px;
+    background: var(--amber);
+  }
+  .modal-actions.ob-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    margin-top: 2px;
+  }
+  .modal-actions.ob-footer .ob-hidden {
+    display: none !important;
+  }
+  .modal-actions.ob-footer #obNextBtn {
+    margin-left: auto;
+  }
+  /* Adaptive high-contrast ink when Liquid Glass renders dark glass over the modal backdrop */
+  .modal-box.ob-modal-box[data-glass-tone="dark"] .ob-step-pill {
+    background: rgba(245, 195, 73, 0.16);
+    border-color: rgba(245, 195, 73, 0.48);
+    color: #ffd978;
+  }
+  .modal-box.ob-modal-box[data-glass-tone="dark"] .ob-skip-btn {
+    color: rgba(241, 245, 249, 0.78);
+  }
+  .modal-box.ob-modal-box[data-glass-tone="dark"] .ob-skip-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+  }
+  .modal-box.ob-modal-box[data-glass-tone="dark"] .ob-emblem {
+    background: linear-gradient(145deg, rgba(245, 195, 73, 0.24), rgba(56, 152, 206, 0.22));
+    border-color: rgba(245, 195, 73, 0.55);
+    color: #ffd978;
+  }
+  .modal-box.ob-modal-box[data-glass-tone="dark"] .ob-title {
+    color: #f8fafc;
+  }
+  .modal-box.ob-modal-box[data-glass-tone="dark"] .ob-subtitle {
+    color: rgba(226, 232, 240, 0.8);
+  }
+  .modal-box.ob-modal-box[data-glass-tone="dark"] .ob-chip,
+  .modal-box.ob-modal-box[data-glass-tone="dark"] .ob-flow-strip,
+  .modal-box.ob-modal-box[data-glass-tone="dark"] .ob-feature-item,
+  .modal-box.ob-modal-box[data-glass-tone="dark"] .ob-setup-card {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #f8fafc;
+  }
+  .modal-box.ob-modal-box[data-glass-tone="dark"] .ob-chip svg {
+    color: #f5c349;
+  }
+  .modal-box.ob-modal-box[data-glass-tone="dark"] .ob-flow-badge {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.18);
+    color: #f8fafc;
+  }
+  .modal-box.ob-modal-box[data-glass-tone="dark"] .ob-flow-badge.accent {
+    background: var(--amber);
+    border-color: #f5c349;
+    color: #192127;
+  }
+  .modal-box.ob-modal-box[data-glass-tone="dark"] .ob-flow-arrow {
+    color: rgba(226, 232, 240, 0.6);
+  }
+  .modal-box.ob-modal-box[data-glass-tone="dark"] .ob-feature-ico {
+    background: rgba(245, 195, 73, 0.16);
+    border-color: rgba(245, 195, 73, 0.44);
+    color: #ffd978;
+  }
+  .modal-box.ob-modal-box[data-glass-tone="dark"] .ob-feature-txt strong {
+    color: #f8fafc;
+  }
+  .modal-box.ob-modal-box[data-glass-tone="dark"] .ob-feature-txt span {
+    color: rgba(226, 232, 240, 0.78);
+  }
+  .modal-box.ob-modal-box[data-glass-tone="dark"] .ob-setup-card:hover {
+    background: rgba(245, 195, 73, 0.18);
+    border-color: rgba(245, 195, 73, 0.58);
+  }
+  .modal-box.ob-modal-box[data-glass-tone="dark"] .ob-setup-card.primary {
+    background: rgba(245, 195, 73, 0.16);
+    border-color: rgba(245, 195, 73, 0.52);
+  }
+  .modal-box.ob-modal-box[data-glass-tone="dark"] .ob-setup-card.primary .ob-feature-ico {
+    background: var(--amber);
+    border-color: #f5c349;
+    color: #192127;
+  }
+  .modal-box.ob-modal-box[data-glass-tone="dark"] .ob-setup-card-chev {
+    color: rgba(226, 232, 240, 0.65);
+  }
+  .modal-box.ob-modal-box[data-glass-tone="dark"] .ob-dot {
+    background: rgba(255, 255, 255, 0.28);
+  }
+  .modal-box.ob-modal-box[data-glass-tone="dark"] .ob-dot.active {
+    background: #f5c349;
+  }
+
+  /* ==================== FLEXIBLE BULK CARRIER HOLD COUNT SELECTOR (2-12 HOLDS) ==================== */
+  .hold-count-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 10px;
+    border-radius: 13px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  .hc-chips {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .hc-chip {
+    min-width: 34px;
+    height: 32px;
+    padding: 0 9px;
+    border-radius: 9px;
+    border: 1.2px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.1s ease;
+  }
+  .hc-chip:hover {
+    border-color: var(--amber-border);
+    background: var(--amber-bg);
+    color: var(--amber-dark);
+  }
+  .hc-chip.active {
+    background: var(--amber);
+    border-color: var(--amber-dark);
+    color: #192127;
+    font-weight: 800;
+  }
+  .hc-stepper {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--surface);
+    border: 1.2px solid var(--border);
+    border-radius: 10px;
+    padding: 2px;
+    margin-left: auto;
+  }
+  .hc-step-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: none;
+    background: var(--surface-2);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.12s ease, color 0.12s ease;
+  }
+  .hc-step-btn:hover:not(:disabled) {
+    background: var(--amber-soft);
+    color: var(--amber-val);
+  }
+  .hc-step-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .hc-step-input {
+    width: 38px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    outline: none;
+    -moz-appearance: textfield;
+  }
+  .hc-step-input::-webkit-outer-spin-button,
+  .hc-step-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .hc-step-unit {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    padding-right: 6px;
+    user-select: none;
+  }
+  .hc-class-note {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 2px;
+  }
+  .trim-hc-badge {
+    display: inline-flex;
+    align-items: center;
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 9999px;
+    border: 1.2px solid var(--amber-border);
+    background: var(--amber-bg);
+    color: var(--amber-dark);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+    white-space: nowrap;
+  }
+  .pill-seg-btn.is-disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
   /* Sign-prefixed field (Edit Vessel draft marks + Constant) */
   .sign-input-row {
     display: flex;
@@ -3433,6 +3923,17 @@
 
     <div class="drawer-divider"></div>
 
+    <button type="button" class="drawer-item" id="btnDrawerOnboarding">
+      <span class="drawer-item-left">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+        </svg>
+        <span>Welcome Guide &amp; Setup</span>
+      </span>
+      <span style="font-size:11px;color:var(--navy);font-weight:700">Tour</span>
+    </button>
+
     <div role="button" tabindex="0" class="drawer-item" id="btnTheme">
       <span class="drawer-item-left">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -4035,10 +4536,7 @@
       <div class="card">
         <div class="card-head">
           <span class="sec-kicker" id="trimVisualTitle" style="margin:0;color:var(--navy)">2-HOLD TRIMMING (LCG)</span>
-          <div class="mini-mode-toggle" id="hullToggleTrim">
-            <button type="button" data-val="7" class="active">7 Holds</button>
-            <button type="button" data-val="9">9 Holds</button>
-          </div>
+          <span id="trimHoldCountBadge" class="trim-hc-badge">9 Holds</span>
         </div>
 
         <div class="ship-box">
@@ -4625,16 +5123,26 @@
 
       <!-- HULL CONFIGURATION -->
       <div class="stack-8">
-        <div class="sec-kicker">CARGO HOLD CONFIGURATION</div>
-        <div class="pill-seg compact" id="hullToggleVessel">
-          <button type="button" class="pill-seg-btn" data-val="7">
-            <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>7 Holds (Panamax)</span>
-          </button>
-          <button type="button" class="pill-seg-btn active" data-val="9">
-            <svg class="chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-            <span>9 Holds (Capesize)</span>
-          </button>
+        <div class="sec-kicker">CARGO HOLD CONFIGURATION (2 – 12 HOLDS)</div>
+        <div class="hold-count-bar" id="hullToggleVessel">
+          <div class="hc-chips" id="v_holdChips">
+            <button type="button" class="hc-chip" data-hc="4">4H</button>
+            <button type="button" class="hc-chip" data-hc="5">5H</button>
+            <button type="button" class="hc-chip" data-hc="6">6H</button>
+            <button type="button" class="hc-chip" data-hc="7">7H</button>
+            <button type="button" class="hc-chip" data-hc="8">8H</button>
+            <button type="button" class="hc-chip active" data-hc="9">9H</button>
+          </div>
+          <div class="hc-stepper" aria-label="Custom number of holds">
+            <button type="button" class="hc-step-btn" id="v_hcDec" aria-label="Decrease holds">−</button>
+            <input type="number" class="hc-step-input" id="v_holdCountInput" min="2" max="12" step="1" value="9" aria-label="Hold count" />
+            <span class="hc-step-unit">Holds</span>
+            <button type="button" class="hc-step-btn" id="v_hcInc" aria-label="Increase holds">+</button>
+          </div>
+        </div>
+        <div class="hc-class-note">
+          <span id="v_holdClassLbl">Capesize 9-Hold Bulk Carrier</span>
+          <span>Preserves vessel data &amp; hydrostatics</span>
         </div>
         <div class="ship-box">
           <svg id="shipSvgVessel" class="ship-svg" viewBox="0 0 380 112" preserveAspectRatio="xMidYMid meet"></svg>
@@ -4824,9 +5332,12 @@
         </button>
 
         <div class="collapsible-body hidden stack-8" id="lcgCardBody">
-          <div class="btn-row" style="justify-content:space-between">
+          <div class="btn-row" style="justify-content:space-between;flex-wrap:wrap;gap:6px">
             <span class="helper-note">From Midship: + Aft, − Fwd • CSV AP LCF auto-converted</span>
-            <button type="button" class="sm-btn soft" id="btnLoadVesselPreset">Load Default</button>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="sm-btn soft" id="btnAutoSpaceLcg">Auto-Space LCG</button>
+              <button type="button" class="sm-btn soft" id="btnLoadVesselPreset">Load Default</button>
+            </div>
           </div>
           <div class="table-scroll">
             <table class="spec-table">
@@ -5084,10 +5595,22 @@
         </div>
       </div>
       <div class="field-group">
-        <span class="field-lbl">Cargo Hold Configuration</span>
-        <div class="pill-seg compact" id="nv_holdCount">
-          <button type="button" class="pill-seg-btn" data-val="7">7 Holds (Panamax)</button>
-          <button type="button" class="pill-seg-btn active" data-val="9">9 Holds (Capesize)</button>
+        <span class="field-lbl">Cargo Hold Configuration (2 – 12 Holds)</span>
+        <div class="hold-count-bar" id="nv_holdCount">
+          <div class="hc-chips" id="nv_holdChips">
+            <button type="button" class="hc-chip" data-hc="4">4H</button>
+            <button type="button" class="hc-chip" data-hc="5">5H</button>
+            <button type="button" class="hc-chip" data-hc="6">6H</button>
+            <button type="button" class="hc-chip" data-hc="7">7H</button>
+            <button type="button" class="hc-chip" data-hc="8">8H</button>
+            <button type="button" class="hc-chip active" data-hc="9">9H</button>
+          </div>
+          <div class="hc-stepper" aria-label="Custom number of holds">
+            <button type="button" class="hc-step-btn" id="nv_hcDec" aria-label="Decrease holds">−</button>
+            <input type="number" class="hc-step-input" id="nv_holdCountInput" min="2" max="12" step="1" value="9" aria-label="New vessel hold count" />
+            <span class="hc-step-unit">Holds</span>
+            <button type="button" class="hc-step-btn" id="nv_hcInc" aria-label="Increase holds">+</button>
+          </div>
         </div>
       </div>
       <div class="grid-3">
@@ -5248,6 +5771,207 @@
   </div>
 </div>
 
+<!-- App Onboarding Modal (Welcome Slides + Quick Vessel Setup) -->
+<div class="modal-backdrop" id="onboardingModal" role="dialog" aria-modal="true" aria-labelledby="obTitle0">
+  <div class="modal-box ob-modal-box">
+    <div class="ob-top-bar">
+      <span class="ob-step-pill" id="obStepPill">STEP 1 OF 4</span>
+      <button type="button" class="ob-skip-btn" id="obSkipBtn">Skip</button>
+    </div>
+
+    <div class="ob-body" id="obSwipeArea">
+      <!-- Slide 1: Welcome Aboard -->
+      <div class="ob-slide active" data-ob-step="0">
+        <div class="ob-hero-wrap">
+          <div class="ob-emblem" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="5" r="2.6"/>
+              <line x1="12" y1="7.6" x2="12" y2="21"/>
+              <path d="M5 12H2a10 10 0 0 0 20 0h-3"/>
+              <line x1="8" y1="11" x2="16" y2="11"/>
+            </svg>
+          </div>
+          <h3 class="ob-title" id="obTitle0">Welcome to Mariner's Draft &amp; Trim</h3>
+          <p class="ob-subtitle">Your offline bulk carrier suite for Draft Surveys, Cargo Trimming, and Voyage Loadable — built for bridge, deck, and port operations.</p>
+          <div class="ob-chip-row">
+            <span class="ob-chip">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              100% Offline at Sea
+            </span>
+            <span class="ob-chip">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              Auto &amp; Manual Hydro
+            </span>
+            <span class="ob-chip">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              A4 PDF &amp; JSON Sync
+            </span>
+          </div>
+        </div>
+        <div class="ob-feature-list">
+          <div class="ob-feature-item">
+            <span class="ob-feature-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </span>
+            <div class="ob-feature-txt">
+              <strong>Multi-Vessel Fleet Ready</strong>
+              <span>Store multiple vessels, hydrostatic tables, and saved draft surveys locally on your device.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 2: Draft Survey & Official Reports -->
+      <div class="ob-slide" data-ob-step="1">
+        <div class="ob-hero-wrap" style="padding-top:2px">
+          <h3 class="ob-title">Draft Survey &amp; Official Reports</h3>
+          <p class="ob-subtitle">Record Initial, Intermediate, and Final drafts with instant displacement, trim, density, and deductible calculations.</p>
+        </div>
+        <div class="ob-flow-strip" aria-label="Draft survey workflow">
+          <span class="ob-flow-badge">Initial</span>
+          <span class="ob-flow-arrow">→</span>
+          <span class="ob-flow-badge">Interm.</span>
+          <span class="ob-flow-arrow">→</span>
+          <span class="ob-flow-badge">Final</span>
+          <span class="ob-flow-arrow">→</span>
+          <span class="ob-flow-badge accent">A4 PDF</span>
+        </div>
+        <div class="ob-feature-list">
+          <div class="ob-feature-item">
+            <span class="ob-feature-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17h18"/><path d="M5 17l2-7h10l2 7"/><path d="M9 10V6h6v4"/></svg>
+            </span>
+            <div class="ob-feature-txt">
+              <strong>6-Mark Perpendicular Corrections</strong>
+              <span>Enter Fore, Mid, and Aft readings (Port/Stbd) with Set A/B draft mark offsets and keel thickness.</span>
+            </div>
+          </div>
+          <div class="ob-feature-item">
+            <span class="ob-feature-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+            </span>
+            <div class="ob-feature-txt">
+              <strong>Auto CSV or Manual Bracket Lookup</strong>
+              <span>Interpolate automatically from your hydrostatic table, or switch to Manual upper/lower entry anytime.</span>
+            </div>
+          </div>
+          <div class="ob-feature-item">
+            <span class="ob-feature-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </span>
+            <div class="ob-feature-txt">
+              <strong>Calendar Date, Signatures &amp; Archive</strong>
+              <span>Pick report dates from the calendar, customize signatures, save surveys, and share A4 PDFs.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 3: Cargo Trimming & Voyage Loadable -->
+      <div class="ob-slide" data-ob-step="2">
+        <div class="ob-hero-wrap" style="padding-top:2px">
+          <h3 class="ob-title">Trimming &amp; Voyage Loadable</h3>
+          <p class="ob-subtitle">Open the top-left Menu (☰) anytime to switch between Survey, Trimming, Loadable, and Night Bridge Mode.</p>
+        </div>
+        <div class="ob-feature-list">
+          <div class="ob-feature-item">
+            <span class="ob-feature-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19c2 0 3-1 5-1s3 1 5 1 3-1 5-1 3 1 5 1"/><path d="M4 15.5L2.5 11h19l-1.5 4.5"/><path d="M7 11V7h4v4"/><path d="M13 11V6h5v5"/></svg>
+            </span>
+            <div class="ob-feature-txt">
+              <strong>2-Hold &amp; 3-Hold Cargo Trimming</strong>
+              <span>Push your latest survey drafts directly into Trimming to calculate exact hold tonnages and pouring sequence.</span>
+            </div>
+          </div>
+          <div class="ob-feature-item">
+            <span class="ob-feature-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><polyline points="12 12 20 7.5"/><line x1="12" y1="12" x2="12" y2="21"/><polyline points="12 12 4 7.5"/></svg>
+            </span>
+            <div class="ob-feature-txt">
+              <strong>Multi-Port Loadable &amp; ROB Planner</strong>
+              <span>Compute maximum cargo across Summer/Tropical/Winter load lines, ECA fuel legs, and port draft restrictions.</span>
+            </div>
+          </div>
+          <div class="ob-feature-item">
+            <span class="ob-feature-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            </span>
+            <div class="ob-feature-txt">
+              <strong>Night Bridge Mode</strong>
+              <span>Toggle low-glare dark mode from the menu to protect night vision during bridge or deck watches.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 4: Quick Vessel Setup -->
+      <div class="ob-slide" data-ob-step="3">
+        <div class="ob-hero-wrap" style="padding-top:2px">
+          <h3 class="ob-title">Quick Vessel Setup</h3>
+          <p class="ob-subtitle">Choose how you want to start. You can always add vessels or replay this guide from the Menu (☰).</p>
+        </div>
+        <div class="ob-setup-grid">
+          <button type="button" class="ob-setup-card primary" id="obActNewVessel">
+            <span class="ob-feature-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </span>
+            <div class="ob-feature-txt">
+              <strong>Create Your Vessel</strong>
+              <span>Enter vessel name, holds (2–12), LBP &amp; Lightship</span>
+            </div>
+            <svg class="ob-setup-card-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+
+          <button type="button" class="ob-setup-card" id="obActImportJson">
+            <span class="ob-feature-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </span>
+            <div class="ob-feature-txt">
+              <strong>Import Vessel / Backup (.JSON)</strong>
+              <span>Restore a vessel profile or full fleet + saved surveys</span>
+            </div>
+            <svg class="ob-setup-card-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+
+          <button type="button" class="ob-setup-card" id="obActDemoSurvey">
+            <span class="ob-feature-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </span>
+            <div class="ob-feature-txt">
+              <strong>Load Demo Survey (MV Meridian)</strong>
+              <span>Try a complete Initial → Intermediate → Final example</span>
+            </div>
+            <svg class="ob-setup-card-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+
+          <button type="button" class="ob-setup-card" id="obActSampleVessel">
+            <span class="ob-feature-ico" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </span>
+            <div class="ob-feature-txt">
+              <strong>Continue with Current Vessel</strong>
+              <span>Explore immediately using the preloaded profile</span>
+            </div>
+            <svg class="ob-setup-card-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="ob-dots" id="obDots" role="tablist" aria-label="Onboarding steps">
+      <button type="button" class="ob-dot active" data-ob-dot="0" aria-label="Step 1: Welcome" aria-selected="true"></button>
+      <button type="button" class="ob-dot" data-ob-dot="1" aria-label="Step 2: Draft Survey" aria-selected="false"></button>
+      <button type="button" class="ob-dot" data-ob-dot="2" aria-label="Step 3: Trimming & Loadable" aria-selected="false"></button>
+      <button type="button" class="ob-dot" data-ob-dot="3" aria-label="Step 4: Quick Vessel Setup" aria-selected="false"></button>
+    </div>
+
+    <div class="modal-actions ob-footer">
+      <button type="button" class="modal-btn ob-hidden" id="obBackBtn">Back</button>
+      <button type="button" class="sm-btn amber" id="obNextBtn">Next</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast">Done</div>
 
 <script>
@@ -5257,8 +5981,118 @@
   const STORAGE_KEY = "draft_survey_trim_suite_v1";
   const FLEET_STORAGE_KEY = "draft_survey_vessel_fleet_v1";
   const SAVED_SURVEYS_KEY = "draft_survey_saved_records_v1";
+  const ONBOARDING_STORAGE_KEY = "draft_survey_onboarding_done_v1";
+  const MIN_HOLDS = 2;
+  const MAX_HOLDS = 12;
+
+  function clampHoldCount(val, fallback = 9) {
+    const n = Math.round(Number(val));
+    if (!Number.isFinite(n) || n < MIN_HOLDS || n > MAX_HOLDS) {
+      const fb = Math.round(Number(fallback));
+      return (Number.isFinite(fb) && fb >= MIN_HOLDS && fb <= MAX_HOLDS) ? fb : 9;
+    }
+    return n;
+  }
+
+  function getVesselClassLabel(holdCount) {
+    const n = clampHoldCount(holdCount, 9);
+    if (n <= 3) return `Mini-Bulker ${n}-Hold`;
+    if (n === 4) return "Handysize 4-Hold Bulk Carrier";
+    if (n === 5) return "Handymax / Supramax 5-Hold";
+    if (n === 6) return "Post-Handymax 6-Hold Bulk Carrier";
+    if (n === 7) return "Panamax 7-Hold Bulk Carrier";
+    if (n === 8) return "Kamsarmax / Baby Cape 8-Hold";
+    if (n === 9) return "Capesize 9-Hold Bulk Carrier";
+    return `VLOC ${n}-Hold Bulk Carrier`;
+  }
+
+  function buildGeneratedHolds(holdCount, lbpMeters = 220, defaultCap = "12500") {
+    const n = clampHoldCount(holdCount, 9);
+    const lbp = (Number.isFinite(lbpMeters) && lbpMeters > 30) ? lbpMeters : 220;
+    const span = lbp * 0.68; // Cargo block roughly -34% LBP (FWD) to +34% LBP (AFT)
+    const step = n > 1 ? (span / (n - 1)) : 0;
+    const startLcg = -span / 2;
+    const holds = [];
+    for (let i = 0; i < n; i++) {
+      const lcgVal = n === 1 ? 0 : (startLcg + i * step);
+      holds.push({
+        id: i + 1,
+        name: `CH${i + 1}`,
+        lcg: lcgVal.toFixed(1),
+        cap: String(defaultCap)
+      });
+    }
+    return holds;
+  }
 
   const VESSEL_PRESETS = {
+    5: {
+      name: "MV Supramax Spirit",
+      imo: "9684312",
+      flag: "Panama",
+      pol: "Port Hedland",
+      pod: "Qingdao",
+      cargoDesc: "Steam Coal",
+      label: "Handymax / Supramax 5-Hold",
+      lbp: "185.0",
+      refDens: "1.025",
+      lightship: "10400",
+      constant: "150",
+      keel: "0.000",
+      targetCargo: "54000",
+      llSummer: "12.85",
+      llTropical: "13.12",
+      llWinter: "12.58",
+      fwa: "285",
+      maxFwCap: "300",
+      tableUnit: "100",
+      tableDimUnit: "m",
+      marks: { aA: "-4.2", mA: "0.0", fA: "2.1", aB: "-6.0", mB: "0.0", fB: "3.4", lbmA: "", lbmB: "" },
+      holds: [
+        { id: 1, name: "CH1", lcg: "-62.0", cap: "12800" },
+        { id: 2, name: "CH2", lcg: "-31.0", cap: "15200" },
+        { id: 3, name: "CH3", lcg: "0.0",   cap: "15200" },
+        { id: 4, name: "CH4", lcg: "31.0",  cap: "15200" },
+        { id: 5, name: "CH5", lcg: "62.0",  cap: "13400" }
+      ],
+      hydrostatics: [
+        { draft: "5.00",  disp: "23800", tpc: "51.20", mtc: "610.0", lcf: "-2.10" },
+        { draft: "6.00",  disp: "29010", tpc: "52.80", mtc: "645.0", lcf: "-1.30" },
+        { draft: "7.00",  disp: "34360", tpc: "54.20", mtc: "678.0", lcf: "-0.50" },
+        { draft: "8.00",  disp: "39840", tpc: "55.40", mtc: "708.0", lcf: "0.20" },
+        { draft: "9.00",  disp: "45430", tpc: "56.40", mtc: "736.0", lcf: "0.90" },
+        { draft: "10.00", disp: "51120", tpc: "57.30", mtc: "762.0", lcf: "1.60" },
+        { draft: "11.00", disp: "56895", tpc: "58.10", mtc: "786.0", lcf: "2.20" },
+        { draft: "12.00", disp: "62745", tpc: "58.90", mtc: "810.0", lcf: "2.80" },
+        { draft: "13.00", disp: "68670", tpc: "59.60", mtc: "834.0", lcf: "3.40" },
+        { draft: "13.50", disp: "71660", tpc: "60.00", mtc: "846.0", lcf: "3.70" }
+      ],
+      surveys: [
+        {
+          date: "2026-11-24",
+          ap: "6.45", as: "6.49", mp: "5.90", ms: "5.94", fp: "5.34", fs: "5.38",
+          ab: { aft: "A", mid: "A", fwd: "A" },
+          hydroMode: "csv", mDisp: "", mTpc: "", mLcf: "", mMctM: "", mMctP: "",
+          dens: "1.022", bw: "17200", fw: "150", hsfo: "520", vlsfo: "0", lsmgo: "95", lo: "20", other: "35"
+        },
+        {
+          date: "2026-11-25",
+          ap: "11.55", as: "11.59", mp: "11.24", ms: "11.28", fp: "10.88", fs: "10.92",
+          ab: { aft: "A", mid: "A", fwd: "A" },
+          hydroMode: "csv", mDisp: "", mTpc: "", mLcf: "", mMctM: "", mMctP: "",
+          dens: "1.023", bw: "180", fw: "145", hsfo: "512", vlsfo: "0", lsmgo: "94", lo: "20", other: "35"
+        },
+        {
+          date: "2026-11-26",
+          ap: "12.42", as: "12.46", mp: "12.14", ms: "12.18", fp: "11.80", fs: "11.84",
+          ab: { aft: "A", mid: "A", fwd: "A" },
+          hydroMode: "csv", mDisp: "", mTpc: "", mLcf: "", mMctM: "", mMctP: "",
+          dens: "1.023", bw: "100", fw: "140", hsfo: "508", vlsfo: "0", lsmgo: "93", lo: "20", other: "35"
+        }
+      ],
+      defaultSel2: [0, 4],
+      defaultSel3: [0, 2, 4]
+    },
     7: {
       name: "MV Panamax Star",
       imo: "9742108",
@@ -5469,17 +6303,36 @@
     ];
   }
 
+  function getVesselPreset(holdCount = 9) {
+    const n = clampHoldCount(holdCount, 9);
+    if (VESSEL_PRESETS[n]) return VESSEL_PRESETS[n];
+    const baseKey = n <= 5 ? 5 : (n <= 7 ? 7 : 9);
+    const base = VESSEL_PRESETS[baseKey];
+    const baseLbp = Number(base.lbp) || 220;
+    const baseCap = (base.holds[0] && base.holds[0].cap) || "12500";
+    return Object.assign({}, base, {
+      name: `${n}-Hold Bulk Carrier`,
+      label: getVesselClassLabel(n),
+      holds: buildGeneratedHolds(n, baseLbp, baseCap),
+      defaultSel2: [0, n - 1],
+      defaultSel3: n >= 3 ? [0, Math.floor((n - 1) / 2), n - 1] : [0, n - 1]
+    });
+  }
+
   function makeDefaultLoadable(holdCount = 9) {
-    const p = VESSEL_PRESETS[holdCount];
+    const n = clampHoldCount(holdCount, 9);
+    const p = getVesselPreset(n);
+    const isLarge = n >= 8;
+    const isSmall = n <= 5;
     return {
       reserveDays: "3.0",
       robHsfo: "0",
-      robVlsfo: holdCount === 9 ? "1100" : "620",
-      robMgo: holdCount === 9 ? "180" : "130",
-      robFw: holdCount === 9 ? "220" : "180",
-      robBw: holdCount === 9 ? "58000" : "22500",
-      robLo: holdCount === 9 ? "45" : "25",
-      robOther: holdCount === 9 ? "60" : "40",
+      robVlsfo: isLarge ? "1100" : (isSmall ? "480" : "620"),
+      robMgo: isLarge ? "180" : (isSmall ? "95" : "130"),
+      robFw: isLarge ? "220" : (isSmall ? "140" : "180"),
+      robBw: isLarge ? "58000" : (isSmall ? "17200" : "22500"),
+      robLo: isLarge ? "45" : (isSmall ? "20" : "25"),
+      robOther: isLarge ? "60" : (isSmall ? "35" : "40"),
       ports: makeDefaultLoadablePorts(),
       cubicEnabled: true,
       sfMode: "common",
@@ -5525,7 +6378,8 @@
   }
 
   function normalizeLoadable(src, holdCount) {
-    const base = makeDefaultLoadable(holdCount);
+    const n = clampHoldCount(holdCount, 9);
+    const base = makeDefaultLoadable(n);
     if (!src || typeof src !== "object") return base;
     const out = Object.assign({}, base);
     const strKeys = [
@@ -5545,9 +6399,9 @@
     } else {
       out.ports = makeDefaultLoadablePorts();
     }
-    out.holdEnabled = Array.isArray(src.holdEnabled) && src.holdEnabled.length === holdCount
+    out.holdEnabled = Array.isArray(src.holdEnabled) && src.holdEnabled.length === n
       ? src.holdEnabled.map((v) => !!v) : base.holdEnabled.slice();
-    out.holdSf = Array.isArray(src.holdSf) && src.holdSf.length === holdCount
+    out.holdSf = Array.isArray(src.holdSf) && src.holdSf.length === n
       ? src.holdSf.map((v, i) => (v !== undefined && v !== null ? String(v) : base.holdSf[i])) : base.holdSf.slice();
     return out;
   }
@@ -5566,7 +6420,10 @@
   };
 
   function makeDefaultState(holdCount = 9) {
-    const p = VESSEL_PRESETS[holdCount];
+    const n = clampHoldCount(holdCount, 9);
+    const p = getVesselPreset(n);
+    const isLarge = n >= 8;
+    const isSmall = n <= 5;
     return {
       theme: "light",
       activeTab: "survey",      // "survey" | "deductibles" | "trim" | "loadable" | "table" | "report"
@@ -5577,7 +6434,7 @@
       comparePair: "0-2",       // "0-2" (Initial -> Final) | "0-1" (Initial -> Intermediate)
       lcfKeepAp: false,
       trimMode: 2,
-      holdCount,
+      holdCount: n,
       v_name: p.name,
       v_imo: p.imo || "",
       v_flag: p.flag,
@@ -5614,14 +6471,14 @@
         { pos: "Right", enabled: true, label: "Draft Surveyor", name: "" }
       ],
       sv_remark: "",
-      lu_draft: holdCount === 9 ? "17.42" : "13.43",
+      lu_draft: isLarge ? "17.42" : (isSmall ? "12.14" : "13.43"),
       cargoSource: "auto",
-      tr_manualW: holdCount === 9 ? "6500" : "3500",
-      tr_maxDm: holdCount === 9 ? "18.20" : "14.20",
+      tr_manualW: isLarge ? "6500" : (isSmall ? "2500" : "3500"),
+      tr_maxDm: isLarge ? "18.20" : (isSmall ? "12.85" : "14.20"),
       tr_maxCap: "maxdraft",
-      tr_da: holdCount === 9 ? "17.77" : "13.70",
-      tr_dm: holdCount === 9 ? "17.44" : "13.44",
-      tr_df: holdCount === 9 ? "17.02" : "13.10",
+      tr_da: isLarge ? "17.77" : (isSmall ? "12.44" : "13.70"),
+      tr_dm: isLarge ? "17.44" : (isSmall ? "12.16" : "13.44"),
+      tr_df: isLarge ? "17.02" : (isSmall ? "11.82" : "13.10"),
       tr_reqTrim: "1.00",
       tr_reqDir: "STERN",
       sel2: p.defaultSel2.slice(),
@@ -5632,11 +6489,11 @@
       stage3: 3,
       h3_constraint: "FIXED",
       h3_fixedSlot: 1,
-      h3_fixedW: holdCount === 9 ? "2000" : "1200",
+      h3_fixedW: isLarge ? "2000" : (isSmall ? "800" : "1200"),
       h3_ratioPair: "0-1",
       h3_ratioA: "40",
       h3_ratioB: "60",
-      loadable: makeDefaultLoadable(holdCount)
+      loadable: makeDefaultLoadable(n)
     };
   }
 
@@ -5666,9 +6523,11 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        const hc = parsed.holdCount === 7 ? 7 : 9;
+        const hc = clampHoldCount(parsed.holdCount, Array.isArray(parsed.holds) ? parsed.holds.length : 9);
         const base = makeDefaultState(hc);
         const merged = Object.assign(base, parsed);
+        merged.holdCount = hc;
+        if (hc < 3 && merged.trimMode === 3) merged.trimMode = 2;
         if (parsed.v_maxFwCap === undefined) merged.v_maxFwCap = "";
         if (parsed.v_fwa === undefined) merged.v_fwa = "";
         // Migrate old tab/sub values gracefully
@@ -7335,20 +8194,24 @@
     return stages;
   }
 
-  // ==================== BULK CARRIER 7/9-HOLD SIDE PROFILE SVG ====================
+  // ==================== BULK CARRIER MULTI-HOLD (2-12) SIDE PROFILE SVG ====================
   function renderBulkCarrierSvg(svgId, selectedIndices, weightsByHoldIdx, trimM, interactiveMode, activePourHoldIdx = null) {
     const svg = $(svgId);
     if (!svg) return;
-    const n = state.holdCount;
+    const n = clampHoldCount(state.holdCount, 9);
     const selectedSet = new Set(selectedIndices);
     let maxW = 0;
     selectedIndices.forEach((idx) => { const w = weightsByHoldIdx[idx]; if (Number.isFinite(w) && w > maxW) maxW = w; });
     if (maxW <= 0) maxW = 1;
 
     const tiltDeg = Math.max(-3.2, Math.min(3.2, -(Number.isFinite(trimM) ? trimM : 0) * 1.25));
-    const startX = 74, endX = 326, gap = n === 9 ? 2.5 : 3.5;
+    const startX = 74, endX = 326;
+    const gap = n >= 10 ? 2.0 : (n >= 8 ? 2.5 : (n >= 5 ? 3.2 : 4.5));
     const slotW = (endX - startX) / n;
     const hatchY = 44, holdY = 48, holdH = 34;
+    const hatchInset = n >= 10 ? 1.2 : 2.0;
+    const numFont = n >= 11 ? 6.8 : (n >= 9 ? 7.6 : (n >= 6 ? 8.5 : 9.4));
+    const wtFont = n >= 11 ? 5.6 : (n >= 9 ? 6.6 : (n >= 6 ? 7.6 : 8.4));
     const activeColors = ["#165A7D", "#DDA014", "#2B7A4B"];
     const sortedSel = selectedIndices.slice().sort((a, b) => a - b);
     const isLocked = interactiveMode > 0 && selectedIndices.length >= interactiveMode;
@@ -7357,7 +8220,7 @@
     for (let i = 0; i < n; i++) {
       const posFromAft = n - 1 - i;
       const x = startX + posFromAft * slotW + gap / 2;
-      const w = slotW - gap;
+      const w = Math.max(8, slotW - gap);
       const isSel = selectedSet.has(i);
       const isHoldLocked = isLocked && !isSel;
       const isCurrentPour = activePourHoldIdx === i;
@@ -7376,11 +8239,11 @@
       holdsMarkup += `
         <g ${clickAttr}>
           ${isSel ? `<rect x="${(x - 1.5).toFixed(1)}" y="${(holdY - 5).toFixed(1)}" width="${(w + 3).toFixed(1)}" height="${(holdH + 7).toFixed(1)}" rx="3" fill="${isCurrentPour ? "#D65A5A" : "#DDA014"}" fill-opacity="${isCurrentPour ? "0.22" : "0.18"}" stroke="${isCurrentPour ? "#D65A5A" : "#DDA014"}" stroke-width="${isCurrentPour ? "2" : "1.5"}"/>` : ""}
-          <rect x="${(x + 2).toFixed(1)}" y="${hatchY}" width="${(w - 4).toFixed(1)}" height="4" rx="1" fill="${hatchColor}"/>
+          <rect x="${(x + hatchInset).toFixed(1)}" y="${hatchY}" width="${Math.max(4, w - hatchInset * 2).toFixed(1)}" height="4" rx="1" fill="${hatchColor}"/>
           <rect x="${x.toFixed(1)}" y="${holdY}" width="${w.toFixed(1)}" height="${holdH}" rx="2" fill="${isSel ? fillColor : "#9AA7B2"}" fill-opacity="${isSel ? "0.14" : "0.10"}" stroke="${isSel ? fillColor : "#7E8B96"}" stroke-opacity="${isSel ? "0.95" : "0.45"}" stroke-width="${isSel ? "1.6" : "1"}"/>
-          ${hasCargo ? `<rect x="${(x + 0.8).toFixed(1)}" y="${(holdY + holdH - fillH).toFixed(1)}" width="${(w - 1.6).toFixed(1)}" height="${fillH.toFixed(1)}" rx="1.5" fill="${fillColor}" fill-opacity="0.88"/>` : ""}
-          <text x="${(x + w / 2).toFixed(1)}" y="39" text-anchor="middle" font-size="${n === 9 ? 7.8 : 8.8}" font-weight="800" font-family="monospace" fill="${isSel ? "#B57D04" : "currentColor"}" opacity="${isSel ? "1" : "0.62"}">${i + 1}</text>
-          ${wtLabel ? `<text x="${(x + w / 2).toFixed(1)}" y="${(holdY + holdH / 2 + 3).toFixed(1)}" text-anchor="middle" font-size="${n === 9 ? 7.0 : 8.0}" font-weight="900" font-family="monospace" fill="#ffffff">${wtLabel}</text>` : ""}
+          ${hasCargo ? `<rect x="${(x + 0.8).toFixed(1)}" y="${(holdY + holdH - fillH).toFixed(1)}" width="${Math.max(4, w - 1.6).toFixed(1)}" height="${fillH.toFixed(1)}" rx="1.5" fill="${fillColor}" fill-opacity="0.88"/>` : ""}
+          <text x="${(x + w / 2).toFixed(1)}" y="39" text-anchor="middle" font-size="${numFont}" font-weight="800" font-family="monospace" fill="${isSel ? "#B57D04" : "currentColor"}" opacity="${isSel ? "1" : "0.62"}">${i + 1}</text>
+          ${wtLabel ? `<text x="${(x + w / 2).toFixed(1)}" y="${(holdY + holdH / 2 + 3).toFixed(1)}" text-anchor="middle" font-size="${wtFont}" font-weight="900" font-family="monospace" fill="#ffffff">${wtLabel}</text>` : ""}
         </g>
       `;
     }
@@ -7407,21 +8270,99 @@
     return next;
   }
 
-  function switchHoldCount(newCount) {
-    if ((newCount !== 7 && newCount !== 9) || state.holdCount === newCount) return;
-    const keepTheme = state.theme, keepTab = state.activeTab, keepEdit = state.editVesselOpen,
-          keepSub = state.surveySub, keepTrimMode = state.trimMode, keepRepView = state.reportView;
-    const isDefaultPresetName = state.v_name === VESSEL_PRESETS[7].name || state.v_name === VESSEL_PRESETS[9].name;
-    const preservedIdentity = isDefaultPresetName ? {} : {
-      v_name: state.v_name, v_imo: state.v_imo, v_flag: state.v_flag,
-      v_pol: state.v_pol, v_pod: state.v_pod, v_cargoDesc: state.v_cargoDesc
+  function syncHoldCountWidgets(n) {
+    const hc = clampHoldCount(n, 9);
+    const trimBadge = $("trimHoldCountBadge");
+    if (trimBadge) trimBadge.textContent = `${hc} Holds`;
+    const vIn = $("v_holdCountInput");
+    if (vIn && document.activeElement !== vIn && vIn.value !== String(hc)) vIn.value = String(hc);
+    const vChips = $("v_holdChips");
+    if (vChips) {
+      vChips.querySelectorAll("[data-hc]").forEach((b) => {
+        b.classList.toggle("active", Number(b.dataset.hc) === hc);
+      });
+    }
+    if ($("v_hcDec")) $("v_hcDec").disabled = hc <= MIN_HOLDS;
+    if ($("v_hcInc")) $("v_hcInc").disabled = hc >= MAX_HOLDS;
+    if ($("v_holdClassLbl")) $("v_holdClassLbl").textContent = getVesselClassLabel(hc);
+  }
+
+  function resizeHoldCount(newCount) {
+    const n = clampHoldCount(newCount, state.holdCount);
+    if (n === state.holdCount) {
+      syncHoldCountWidgets(n);
+      return;
+    }
+    const oldHolds = Array.isArray(state.holds) ? state.holds : [];
+    const lbpVal = num(state.s_lbp);
+    const avgCap = (() => {
+      const caps = oldHolds.map((h) => num(h && h.cap)).filter((v) => Number.isFinite(v) && v > 0);
+      if (caps.length) return String(Math.round(caps.reduce((a, b) => a + b, 0) / caps.length));
+      const p = getVesselPreset(n);
+      return (p.holds[0] && p.holds[0].cap) || "12500";
+    })();
+    const generated = buildGeneratedHolds(n, lbpVal > 30 ? lbpVal : (num(getVesselPreset(n).lbp) || 220), avgCap);
+
+    // Non-destructive resize: preserve existing holds 1..min(old, new), auto-fill any new holds
+    const nextHolds = generated.map((g, i) => {
+      if (i < oldHolds.length && oldHolds[i]) {
+        return {
+          id: i + 1,
+          name: oldHolds[i].name || `CH${i + 1}`,
+          lcg: String(oldHolds[i].lcg ?? g.lcg),
+          cap: String(oldHolds[i].cap ?? g.cap)
+        };
+      }
+      return g;
+    });
+
+    state.holdCount = n;
+    state.holds = nextHolds;
+
+    // Resize loadable per-hold arrays while preserving existing values
+    if (state.loadable) {
+      const oldEn = Array.isArray(state.loadable.holdEnabled) ? state.loadable.holdEnabled : [];
+      const oldSf = Array.isArray(state.loadable.holdSf) ? state.loadable.holdSf : [];
+      const defSf = String(state.loadable.commonSf || "1.25");
+      state.loadable.holdEnabled = Array.from({ length: n }, (_, i) => (i < oldEn.length ? !!oldEn[i] : true));
+      state.loadable.holdSf = Array.from({ length: n }, (_, i) => (i < oldSf.length && oldSf[i] !== undefined ? String(oldSf[i]) : defSf));
+    }
+
+    // Sanitize trimming hold selections so indices remain in bounds [0..n-1]
+    const cleanSel = (arr, targetLen, fallback) => {
+      const valid = (Array.isArray(arr) ? arr : []).filter((idx) => Number.isInteger(idx) && idx >= 0 && idx < n);
+      const uniq = Array.from(new Set(valid));
+      if (uniq.length === targetLen) return uniq;
+      return fallback.slice();
     };
-    state = Object.assign(makeDefaultState(newCount), {
-      theme: keepTheme, activeTab: keepTab, editVesselOpen: keepEdit, vesselMgrOpen: false,
-      surveySub: keepSub, trimMode: keepTrimMode, reportView: keepRepView
-    }, preservedIdentity);
-    saveState(); renderAll();
-    showToast(`Switched to ${newCount}-Hold Bulk Carrier`);
+    const fb2 = [0, n - 1];
+    const fb3 = n >= 3 ? [0, Math.floor((n - 1) / 2), n - 1] : [0, n - 1];
+    state.sel2 = cleanSel(state.sel2, 2, fb2);
+    state.seq2 = syncSeqWithSel(state.sel2, state.seq2 || []);
+    state.sel3 = cleanSel(state.sel3, n >= 3 ? 3 : 2, fb3);
+    state.seq3 = syncSeqWithSel(state.sel3, state.seq3 || []);
+    if (n < 3 && state.trimMode === 3) state.trimMode = 2;
+
+    saveState();
+    renderAll();
+    showToast(`Updated to ${n} cargo holds (vessel data kept)`);
+  }
+
+  function autoSpaceHoldLcgs() {
+    const n = clampHoldCount(state.holdCount, 9);
+    const lbpVal = num(state.s_lbp);
+    if (!(Number.isFinite(lbpVal) && lbpVal > 30)) {
+      showToast("Enter vessel LBP (m) first to auto-space LCGs");
+      return;
+    }
+    const generated = buildGeneratedHolds(n, lbpVal, "12500");
+    state.holds = state.holds.map((h, i) => Object.assign({}, h, { lcg: generated[i].lcg }));
+    saveState();
+    buildTrimmingTable();
+    renderVesselTab();
+    renderTrimTableTab();
+    renderTrimmingTab();
+    showToast(`Auto-spaced ${n} hold LCGs from LBP ${fmt(lbpVal, 1)} m`);
   }
 
   function toggleHoldSelection(mode, holdIdx) {
@@ -7468,7 +8409,7 @@
   }
 
   function renderVesselTab() {
-    const n = state.holdCount;
+    const n = clampHoldCount(state.holdCount, 9);
     const dim = state.s_tableDimUnit;
     const scale = dim === "cm" ? 100 : 1, dec = dim === "cm" ? 2 : 3;
 
@@ -7490,8 +8431,9 @@
     const vesselLabel = (state.v_name || (n + "-Hold Vessel")).toUpperCase();
     $("headerVesselSub").textContent = vesselLabel;
     $("drawerVesselName").textContent = vesselLabel;
-    $("drawerVesselMeta").textContent = `${VESSEL_PRESETS[n].label} • LBP ${state.s_lbp || "—"} m`;
+    $("drawerVesselMeta").textContent = `${getVesselClassLabel(n)} • LBP ${state.s_lbp || "—"} m`;
     $("setupHoldCountLbl").textContent = n;
+    syncHoldCountWidgets(n);
 
     $("marksCardBody").classList.toggle("hidden", !state.showMarksSection);
     $("marksChevron").textContent = state.showMarksSection ? "⌄" : "›";
@@ -8740,11 +9682,18 @@
 
   function renderTrimmingTab() {
     const calc = recomputeAllSurveys();
+    const n = clampHoldCount(state.holdCount, 9);
+    if (n < 3 && state.trimMode === 3) state.trimMode = 2;
     const mode = state.trimMode;
-    const n = state.holdCount;
     const dim = state.s_tableDimUnit, scale = dim === "cm" ? 100 : 1, dec = dim === "cm" ? 2 : 3;
 
+    syncHoldCountWidgets(n);
     setSegActive("trimModeTabs", mode);
+    const btn3Hold = $("trimModeTabs") && $("trimModeTabs").querySelector('[data-val="3"]');
+    if (btn3Hold) {
+      btn3Hold.classList.toggle("is-disabled", n < 3);
+      btn3Hold.setAttribute("aria-disabled", n < 3 ? "true" : "false");
+    }
     $("trimVisualTitle").textContent = mode === 2 ? "2-HOLD TRIMMING (LCG + TABLE)" : "3-HOLD TRIMMING (EVEN-KEEL TABLE)";
     $("pickerHintTrim").textContent = mode === 2 ? "Tap 2 Holds to Trim" : "Tap 3 Holds to Trim";
     $("trim3ConstraintCard").style.display = mode === 3 ? "block" : "none";
@@ -8770,7 +9719,8 @@
     state[seqKey] = syncSeqWithSel(validSel, state[seqKey]);
 
     const pickerEl = $("holdPickerTrim");
-    pickerEl.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+    const gridCols = n <= 9 ? n : Math.ceil(n / 2);
+    pickerEl.style.gridTemplateColumns = `repeat(${gridCols}, minmax(0, 1fr))`;
     const selSet = new Set(validSel);
     const isHoldLocked = validSel.length >= mode;
     $("pickerCountTrim").textContent = isHoldLocked
@@ -10543,8 +11493,7 @@
     $("panelVesselManager").classList.toggle("active", mgrOpen);
     $("deductStickyBar").classList.toggle("show", !overlayOpen && tab === "deductibles");
 
-    setSegActive("hullToggleVessel", state.holdCount);
-    setSegActive("hullToggleTrim", state.holdCount);
+    syncHoldCountWidgets(state.holdCount);
 
     const scalarKeys = [
       "v_name", "v_imo", "v_flag", "s_lbp", "v_refDens", "v_keel", "v_lightship", "v_constant",
@@ -10961,7 +11910,10 @@
       .some((k) => vSrc[k] !== undefined);
     if (!hasVesselSignal) return null;
 
-    const detectedHoldCount = Number(vSrc.holdCount) === 7 || (Array.isArray(vSrc.holds) && vSrc.holds.length === 7) ? 7 : 9;
+    const detectedHoldCount = clampHoldCount(
+      vSrc.holdCount !== undefined ? vSrc.holdCount : (Array.isArray(vSrc.holds) ? vSrc.holds.length : 9),
+      Array.isArray(vSrc.holds) ? clampHoldCount(vSrc.holds.length, 9) : 9
+    );
     const base = makeDefaultState(detectedHoldCount);
     const strOr = (val, fallback) => (val === undefined || val === null ? fallback : String(val));
 
@@ -11075,8 +12027,9 @@
     };
     next.sel2 = cleanIdxArr(trSrc.sel2, 2, base.sel2);
     next.seq2 = syncSeqWithSel(next.sel2, Array.isArray(trSrc.seq2) ? trSrc.seq2.map(Number) : next.sel2);
-    next.sel3 = cleanIdxArr(trSrc.sel3, 3, base.sel3);
+    next.sel3 = cleanIdxArr(trSrc.sel3, detectedHoldCount >= 3 ? 3 : 2, base.sel3);
     next.seq3 = syncSeqWithSel(next.sel3, Array.isArray(trSrc.seq3) ? trSrc.seq3.map(Number) : next.sel3);
+    if (detectedHoldCount < 3 && next.trimMode === 3) next.trimMode = 2;
     if (Number.isInteger(trSrc.stage2)) next.stage2 = trSrc.stage2;
     if (Number.isInteger(trSrc.stage3)) next.stage3 = trSrc.stage3;
     return next;
@@ -11196,16 +12149,34 @@
     showToast(openEdit ? `Editing ${state.v_name || "Vessel"}` : `Selected: ${state.v_name || "Vessel"}`);
   }
 
+  function syncNewVesselHoldCountUi(hc, updateLbpAndLightship = false) {
+    const n = clampHoldCount(hc, 9);
+    newVesselHoldCount = n;
+    const inp = $("nv_holdCountInput");
+    if (inp && document.activeElement !== inp) inp.value = String(n);
+    const chips = $("nv_holdChips");
+    if (chips) {
+      chips.querySelectorAll("[data-hc]").forEach((b) => {
+        b.classList.toggle("active", Number(b.dataset.hc) === n);
+      });
+    }
+    if ($("nv_hcDec")) $("nv_hcDec").disabled = n <= MIN_HOLDS;
+    if ($("nv_hcInc")) $("nv_hcInc").disabled = n >= MAX_HOLDS;
+    if (updateLbpAndLightship) {
+      const p = getVesselPreset(n);
+      $("nv_lbp").value = p.lbp;
+      $("nv_lightship").value = p.lightship;
+    }
+  }
+
   function openNewVesselModal() {
     newVesselHoldCount = 9;
     newVesselTemplate = "blank";
     $("nv_name").value = "";
     $("nv_imo").value = "";
     $("nv_flag").value = "";
-    $("nv_lbp").value = VESSEL_PRESETS[9].lbp;
-    $("nv_lightship").value = VESSEL_PRESETS[9].lightship;
     $("nv_maxFwCap").value = "";
-    setSegActive("nv_holdCount", 9);
+    syncNewVesselHoldCountUi(9, true);
     setSegActive("nv_template", "blank");
     $("newVesselModal").classList.add("open");
     setTimeout(() => $("nv_name").focus(), 40);
@@ -11215,7 +12186,8 @@
     const vName = ($("nv_name").value || "").trim();
     if (!vName) { showToast("Enter a Vessel Name"); $("nv_name").focus(); return; }
     syncActiveVesselToFleet();
-    const hc = newVesselHoldCount === 7 ? 7 : 9;
+    const typedHc = $("nv_holdCountInput") ? $("nv_holdCountInput").value : newVesselHoldCount;
+    const hc = clampHoldCount(typedHc, newVesselHoldCount);
     const fresh = makeDefaultState(hc);
     fresh.theme = state.theme;
     fresh.activeTab = state.activeTab;
@@ -11227,7 +12199,17 @@
     fresh.v_pol = "";
     fresh.v_pod = "";
     fresh.v_cargoDesc = "";
-    if (($("nv_lbp").value || "").trim()) fresh.s_lbp = $("nv_lbp").value.trim();
+    const enteredLbp = ($("nv_lbp").value || "").trim();
+    if (enteredLbp) {
+      const prevLbp = fresh.s_lbp;
+      fresh.s_lbp = enteredLbp;
+      // If user entered a custom LBP different from the preset, auto-space hold LCGs to match
+      const lbpNum = num(enteredLbp);
+      if (enteredLbp !== prevLbp && Number.isFinite(lbpNum) && lbpNum > 30) {
+        const cap0 = (fresh.holds[0] && fresh.holds[0].cap) || "12500";
+        fresh.holds = buildGeneratedHolds(hc, lbpNum, cap0);
+      }
+    }
     if (($("nv_lightship").value || "").trim()) fresh.v_lightship = $("nv_lightship").value.trim();
     fresh.v_fwa = "";
     fresh.v_maxFwCap = ($("nv_maxFwCap").value || "").trim();
@@ -11435,7 +12417,7 @@
       const vName = (v.v_name || "Unnamed Vessel").trim();
       const vImo = (v.v_imo || "").trim();
       const vFlag = (v.v_flag || "").trim();
-      const hc = Number(v.holdCount) === 7 ? 7 : 9;
+      const hc = clampHoldCount(v.holdCount !== undefined ? v.holdCount : (Array.isArray(v.holds) ? v.holds.length : 9), 9);
       const lbp = v.s_lbp || "—";
       const hRows = Array.isArray(v.hydrostatics) ? v.hydrostatics.length : 0;
       return `
@@ -11573,13 +12555,16 @@
       reader.readAsText(file);
       e.target.value = "";
     });
-    $("nv_holdCount").addEventListener("click", (e) => {
-      const b = e.target.closest("button");
+    $("nv_holdChips").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-hc]");
       if (!b) return;
-      newVesselHoldCount = Number(b.dataset.val) === 7 ? 7 : 9;
-      setSegActive("nv_holdCount", newVesselHoldCount);
-      $("nv_lbp").value = VESSEL_PRESETS[newVesselHoldCount].lbp;
-      $("nv_lightship").value = VESSEL_PRESETS[newVesselHoldCount].lightship;
+      syncNewVesselHoldCountUi(Number(b.dataset.hc), true);
+    });
+    $("nv_hcDec").addEventListener("click", () => syncNewVesselHoldCountUi(newVesselHoldCount - 1, true));
+    $("nv_hcInc").addEventListener("click", () => syncNewVesselHoldCountUi(newVesselHoldCount + 1, true));
+    $("nv_holdCountInput").addEventListener("change", (e) => {
+      syncNewVesselHoldCountUi(e.target.value, true);
+      e.target.value = String(newVesselHoldCount);
     });
     $("nv_template").addEventListener("click", (e) => {
       const b = e.target.closest("button");
@@ -11619,8 +12604,8 @@
     $("resetModal").addEventListener("click", (e) => { if (e.target === $("resetModal")) $("resetModal").classList.remove("open"); });
     $("btnConfirmReset").addEventListener("click", () => {
       $("resetModal").classList.remove("open");
-      const hc = state.holdCount === 7 ? 7 : 9;
-      const p = VESSEL_PRESETS[hc];
+      const hc = clampHoldCount(state.holdCount, 9);
+      const p = getVesselPreset(hc);
       const blankSurveyStage = () => Object.assign({}, MANUAL_HYDRO_DEFAULTS, {
         date: "",
         ap: "", as: "", mp: "", ms: "", fp: "", fs: "",
@@ -11759,25 +12744,42 @@
     $("trimModeTabs").addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b) return;
-      state.trimMode = Number(b.dataset.val);
+      const nextMode = Number(b.dataset.val);
+      if (nextMode === 3 && state.holdCount < 3) {
+        showToast("3-Hold trimming requires at least 3 cargo holds");
+        return;
+      }
+      state.trimMode = nextMode;
       saveState(); renderTrimmingTab();
     });
 
-    // Hull 7/9 toggles
-    ["hullToggleVessel", "hullToggleTrim"].forEach((id) => {
-      $(id).addEventListener("click", (e) => {
-        const b = e.target.closest("button");
-        if (b) switchHoldCount(Number(b.dataset.val));
+    // Flexible Cargo Hold Count Controls (2-12 holds, non-destructive)
+    if ($("v_holdChips")) {
+      $("v_holdChips").addEventListener("click", (e) => {
+        const b = e.target.closest("[data-hc]");
+        if (b) resizeHoldCount(Number(b.dataset.hc));
       });
-    });
+    }
+    if ($("v_hcDec")) $("v_hcDec").addEventListener("click", () => resizeHoldCount(state.holdCount - 1));
+    if ($("v_hcInc")) $("v_hcInc").addEventListener("click", () => resizeHoldCount(state.holdCount + 1));
+    if ($("v_holdCountInput")) {
+      $("v_holdCountInput").addEventListener("change", (e) => {
+        const n = clampHoldCount(e.target.value, state.holdCount);
+        e.target.value = String(n);
+        resizeHoldCount(n);
+      });
+    }
 
     // Edit Vessel Collapsibles
     $("btnToggleMarks").addEventListener("click", () => { state.showMarksSection = !state.showMarksSection; saveState(); renderVesselTab(); });
     $("btnToggleLcg").addEventListener("click", () => { state.showLcgSection = !state.showLcgSection; saveState(); renderVesselTab(); });
     $("btnToggleHydro").addEventListener("click", () => { state.showHydroSection = !state.showHydroSection; saveState(); renderVesselTab(); });
 
+    if ($("btnAutoSpaceLcg")) {
+      $("btnAutoSpaceLcg").addEventListener("click", autoSpaceHoldLcgs);
+    }
     $("btnLoadVesselPreset").addEventListener("click", () => {
-      const p = VESSEL_PRESETS[state.holdCount];
+      const p = getVesselPreset(state.holdCount);
       state.s_lbp = p.lbp;
       state.holds = p.holds.map((h) => Object.assign({}, h));
       state.hydrostatics = p.hydrostatics.map((r) => Object.assign({}, r));
@@ -12490,7 +13492,7 @@
     });
 
     const getLoadlineVal = (preset) => {
-      const p = VESSEL_PRESETS[state.holdCount];
+      const p = getVesselPreset(state.holdCount);
       if (preset === "SUMMER") return (state.v_llSummer || p.llSummer || "");
       if (preset === "TROPICAL") return (state.v_llTropical || p.llTropical || "");
       if (preset === "WINTER") return (state.v_llWinter || p.llWinter || "");
@@ -12816,12 +13818,161 @@
     };
     $("btnLdCopyReport").addEventListener("click", copyLdReport);
     $("btnLdCopyReport2").addEventListener("click", copyLdReport);
+
+    // ==================== APP ONBOARDING (WELCOME + QUICK VESSEL SETUP) ====================
+    if ($("btnDrawerOnboarding")) {
+      $("btnDrawerOnboarding").addEventListener("click", () => {
+        closeDrawer();
+        openOnboardingModal(0);
+      });
+    }
+    if ($("obSkipBtn")) {
+      $("obSkipBtn").addEventListener("click", () => closeOnboardingModal(true));
+    }
+    if ($("obBackBtn")) {
+      $("obBackBtn").addEventListener("click", () => {
+        if (obStep > 0) {
+          obStep--;
+          renderOnboardingStep();
+        }
+      });
+    }
+    if ($("obNextBtn")) {
+      $("obNextBtn").addEventListener("click", () => {
+        if (obStep < OB_TOTAL - 1) {
+          obStep++;
+          renderOnboardingStep();
+        } else {
+          closeOnboardingModal(true);
+        }
+      });
+    }
+    if ($("obDots")) {
+      $("obDots").addEventListener("click", (e) => {
+        const dot = e.target.closest("[data-ob-dot]");
+        if (!dot) return;
+        obStep = Number(dot.dataset.obDot) || 0;
+        renderOnboardingStep();
+      });
+    }
+    if ($("onboardingModal")) {
+      $("onboardingModal").addEventListener("click", (e) => {
+        if (e.target === $("onboardingModal")) closeOnboardingModal(true);
+      });
+    }
+    // Quick Vessel Setup action cards (Step 4)
+    if ($("obActNewVessel")) {
+      $("obActNewVessel").addEventListener("click", () => {
+        closeOnboardingModal(true);
+        openNewVesselModal();
+      });
+    }
+    if ($("obActImportJson")) {
+      $("obActImportJson").addEventListener("click", () => {
+        closeOnboardingModal(true);
+        $("vesselJsonInput").click();
+      });
+    }
+    if ($("obActDemoSurvey")) {
+      $("obActDemoSurvey").addEventListener("click", () => {
+        closeOnboardingModal(true);
+        loadDemoSurvey();
+      });
+    }
+    if ($("obActSampleVessel")) {
+      $("obActSampleVessel").addEventListener("click", () => {
+        closeOnboardingModal(true);
+        showToast(`Ready — using ${(state.v_name || "current vessel").trim()}`);
+      });
+    }
+    // Horizontal touch swipe between slides
+    if ($("obSwipeArea")) {
+      let obTouchX = 0, obTouchY = 0;
+      $("obSwipeArea").addEventListener("touchstart", (e) => {
+        if (!e.touches || e.touches.length !== 1) return;
+        obTouchX = e.touches[0].clientX;
+        obTouchY = e.touches[0].clientY;
+      }, { passive: true });
+      $("obSwipeArea").addEventListener("touchend", (e) => {
+        if (!e.changedTouches || !e.changedTouches.length) return;
+        const dx = e.changedTouches[0].clientX - obTouchX;
+        const dy = e.changedTouches[0].clientY - obTouchY;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          if (dx < 0 && obStep < OB_TOTAL - 1) { obStep++; renderOnboardingStep(); }
+          else if (dx > 0 && obStep > 0) { obStep--; renderOnboardingStep(); }
+        }
+      }, { passive: true });
+    }
+    document.addEventListener("keydown", (e) => {
+      const modal = $("onboardingModal");
+      if (!modal || !modal.classList.contains("open")) return;
+      if (e.key === "Escape") { closeOnboardingModal(true); }
+      else if (e.key === "ArrowRight" && obStep < OB_TOTAL - 1) { obStep++; renderOnboardingStep(); }
+      else if (e.key === "ArrowLeft" && obStep > 0) { obStep--; renderOnboardingStep(); }
+    });
+  }
+
+  const OB_TOTAL = 4;
+  let obStep = 0;
+
+  function hasCompletedOnboarding() {
+    try { return localStorage.getItem(ONBOARDING_STORAGE_KEY) === "1"; } catch (_) { return false; }
+  }
+  function markOnboardingDone() {
+    try { localStorage.setItem(ONBOARDING_STORAGE_KEY, "1"); } catch (_) {}
+  }
+  function remeasureOnboardingGlass() {
+    const modal = $("onboardingModal");
+    if (!modal) return;
+    requestAnimationFrame(() => {
+      modal.querySelectorAll("[data-glass-host]").forEach((el) => {
+        el.dispatchEvent(new Event("glass-measure"));
+      });
+    });
+  }
+  function renderOnboardingStep() {
+    const modal = $("onboardingModal");
+    if (!modal) return;
+    if ($("obStepPill")) $("obStepPill").textContent = `STEP ${obStep + 1} OF ${OB_TOTAL}`;
+    modal.querySelectorAll(".ob-slide").forEach((s) => {
+      s.classList.toggle("active", Number(s.dataset.obStep) === obStep);
+    });
+    modal.querySelectorAll(".ob-dot").forEach((d) => {
+      const isAct = Number(d.dataset.obDot) === obStep;
+      d.classList.toggle("active", isAct);
+      d.setAttribute("aria-selected", isAct ? "true" : "false");
+    });
+    const backBtn = $("obBackBtn");
+    if (backBtn) backBtn.classList.toggle("ob-hidden", obStep === 0);
+    const nextBtn = $("obNextBtn");
+    if (nextBtn) nextBtn.textContent = (obStep === OB_TOTAL - 1) ? "Get Started" : "Next";
+    const skipBtn = $("obSkipBtn");
+    if (skipBtn) skipBtn.textContent = (obStep === OB_TOTAL - 1) ? "Close" : "Skip";
+    const swipeArea = $("obSwipeArea");
+    if (swipeArea) swipeArea.scrollTop = 0;
+    remeasureOnboardingGlass();
+  }
+  function openOnboardingModal(startStep = 0) {
+    const modal = $("onboardingModal");
+    if (!modal) return;
+    obStep = Math.max(0, Math.min(OB_TOTAL - 1, Number(startStep) || 0));
+    renderOnboardingStep();
+    modal.classList.add("open");
+    remeasureOnboardingGlass();
+  }
+  function closeOnboardingModal(markDone = true) {
+    if (markDone) markOnboardingDone();
+    const modal = $("onboardingModal");
+    if (modal) modal.classList.remove("open");
   }
 
   initPlatformSupport();
   initFleet();
   bindEvents();
   renderAll();
+  if (!hasCompletedOnboarding()) {
+    setTimeout(() => openOnboardingModal(0), 140);
+  }
   /* PWA_SW_SLOT */
 })();
 </script>
