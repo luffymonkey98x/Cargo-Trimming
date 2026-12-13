@@ -226,24 +226,6 @@
     flex-shrink: 0;
   }
 
-  .sign-pill-btn {
-    height: 30px;
-    min-width: 32px;
-    padding: 0 9px;
-    border-radius: 999px;
-    border: 1.2px solid var(--amber-border);
-    background: var(--amber-bg);
-    color: var(--amber-val);
-    font-family: var(--mono);
-    font-size: 13px;
-    font-weight: 800;
-    cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .sign-pill-btn:active { transform: scale(0.95); }
-
   /* ==================== SLIDE-OUT NAVIGATION DRAWER ==================== */
   .drawer-backdrop {
     position: fixed;
@@ -3781,7 +3763,6 @@
       </div>
     </div>
     <div class="hdr-actions">
-      <button type="button" class="sign-pill-btn ios-only" id="btnHeaderSign" title="Toggle minus sign (±)" aria-label="Toggle minus sign">±</button>
       <button type="button" class="hdr-icon-btn" id="btnQuickEditVessel" title="Edit Vessel Profile" aria-label="Edit Vessel">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M12 20h9"/>
@@ -3803,7 +3784,6 @@
       <h1 class="hdr-title">Edit Vessel</h1>
     </div>
     <div class="hdr-actions">
-      <button type="button" class="sign-pill-btn ios-only" id="btnEditHeaderSign" title="Toggle minus sign (±)" aria-label="Toggle minus sign">±</button>
       <button type="button" class="hdr-icon-btn amber-check" id="btnSaveEditVessel" aria-label="Done">
         <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="20 6 9 17 4 12"/>
@@ -5608,12 +5588,12 @@
         </div>
       </div>
       <div class="field-group">
-        <span class="field-lbl">Cargo Holds (2 – 12)</span>
+        <span class="field-lbl">Cargo Holds (2 – 12) *</span>
         <div class="hold-count-bar" id="nv_holdCount">
           <span class="hc-bar-label">Number of Holds</span>
           <div class="hc-stepper" aria-label="Number of cargo holds">
             <button type="button" class="hc-step-btn" id="nv_hcDec" aria-label="Decrease holds">−</button>
-            <input type="number" class="hc-step-input" id="nv_holdCountInput" min="2" max="12" step="1" value="9" aria-label="New vessel hold count" />
+            <input type="number" class="hc-step-input" id="nv_holdCountInput" min="2" max="12" step="1" value="" placeholder="—" aria-label="New vessel hold count" />
             <span class="hc-step-unit">Holds</span>
             <button type="button" class="hc-step-btn" id="nv_hcInc" aria-label="Increase holds">+</button>
           </div>
@@ -5622,22 +5602,15 @@
       <div class="grid-3">
         <div class="sand-field">
           <label for="nv_lbp">LBP (m)</label>
-          <input type="text" class="num-in" inputmode="text" id="nv_lbp" placeholder="285.0" />
+          <input type="text" class="num-in" inputmode="text" id="nv_lbp" placeholder="220" />
         </div>
         <div class="sand-field">
           <label for="nv_lightship">Lightship (mt)</label>
-          <input type="text" class="num-in" inputmode="text" id="nv_lightship" placeholder="24500" />
+          <input type="text" class="num-in" inputmode="text" id="nv_lightship" placeholder="12800" />
         </div>
         <div class="sand-field">
           <label for="nv_maxFwCap">Max FW (m³)</label>
-          <input type="text" class="num-in" inputmode="text" id="nv_maxFwCap" placeholder="e.g. 450" />
-        </div>
-      </div>
-      <div class="field-group">
-        <span class="field-lbl">Initial Survey Data</span>
-        <div class="pill-seg compact" id="nv_template">
-          <button type="button" class="pill-seg-btn active" data-val="blank">Blank Surveys</button>
-          <button type="button" class="pill-seg-btn" data-val="preset">Sample Surveys</button>
+          <input type="text" class="num-in" inputmode="text" id="nv_maxFwCap" placeholder="450" />
         </div>
       </div>
     </div>
@@ -6555,11 +6528,12 @@
           merged.holds = base.holds;
         } else {
           merged.holds = merged.holds.map((h, i) => Object.assign({}, base.holds[i], h, {
-            cap: (h && h.cap !== undefined && h.cap !== null && String(h.cap).trim() !== "") ? String(h.cap) : base.holds[i].cap
+            lcg: (h && h.lcg !== undefined && h.lcg !== null) ? String(h.lcg) : base.holds[i].lcg,
+            cap: (h && h.cap !== undefined && h.cap !== null) ? String(h.cap) : base.holds[i].cap
           }));
         }
         merged.loadable = normalizeLoadable(parsed.loadable, hc);
-        if (!Array.isArray(merged.hydrostatics) || !merged.hydrostatics.length) merged.hydrostatics = base.hydrostatics;
+        if (!Array.isArray(merged.hydrostatics)) merged.hydrostatics = base.hydrostatics;
         if (!Array.isArray(merged.signatures) || merged.signatures.length !== 3) merged.signatures = base.signatures;
         if (!Array.isArray(merged.surveys)) {
           merged.surveys = base.surveys;
@@ -6580,9 +6554,11 @@
         // Auto-migrate any AP-based saved state to unified Midship (+Aft / -Fwd) coordinates
         const savedLbp = Number(String(merged.s_lbp || "").replace(",", "."));
         if (Number.isFinite(savedLbp) && savedLbp > 0) {
-          const hVals = merged.holds.map((h) => Number(String(h.lcg || "").replace(",", ".")));
-          if (hVals.every((v) => Number.isFinite(v) && v >= 0) && hVals[0] > hVals[hVals.length - 1]) {
-            merged.holds = merged.holds.map((h, i) => Object.assign({}, h, { lcg: (savedLbp / 2.0 - hVals[i]).toFixed(2) }));
+          if (merged.holds.every((h) => String(h.lcg || "").trim() !== "")) {
+            const hVals = merged.holds.map((h) => Number(String(h.lcg || "").replace(",", ".")));
+            if (hVals.every((v) => Number.isFinite(v) && v >= 0) && hVals[0] > hVals[hVals.length - 1]) {
+              merged.holds = merged.holds.map((h, i) => Object.assign({}, h, { lcg: (savedLbp / 2.0 - hVals[i]).toFixed(2) }));
+            }
           }
           const lcfNums = merged.hydrostatics.map((r) => Number(String(r.lcf || "").replace(",", "."))).filter(Number.isFinite);
           if (!merged.lcfKeepAp && lcfNums.length && Math.min(...lcfNums) >= 0 && Math.max(...lcfNums) >= savedLbp * 0.25) {
@@ -6752,23 +6728,6 @@
         el.setAttribute("inputmode", desired);
       }
     });
-  }
-
-  function toggleActiveNumSign(e) {
-    if (e) e.preventDefault();
-    const el = (document.activeElement && document.activeElement.classList && document.activeElement.classList.contains("num-in"))
-      ? document.activeElement
-      : lastFocusedNumInput;
-    if (!el || !document.body.contains(el)) {
-      showToast("Tap a numeric field first");
-      return;
-    }
-    const v = el.value;
-    if (v.startsWith("-")) el.value = v.slice(1);
-    else if (v.startsWith("+")) el.value = "-" + v.slice(1);
-    else el.value = "-" + v;
-    el.dispatchEvent(new Event("input", { bubbles: true }));
-    el.focus();
   }
 
   function blobToBase64(blob) {
@@ -8294,26 +8253,18 @@
       return;
     }
     const oldHolds = Array.isArray(state.holds) ? state.holds : [];
-    const lbpVal = num(state.s_lbp);
-    const avgCap = (() => {
-      const caps = oldHolds.map((h) => num(h && h.cap)).filter((v) => Number.isFinite(v) && v > 0);
-      if (caps.length) return String(Math.round(caps.reduce((a, b) => a + b, 0) / caps.length));
-      const p = getVesselPreset(n);
-      return (p.holds[0] && p.holds[0].cap) || "12500";
-    })();
-    const generated = buildGeneratedHolds(n, lbpVal > 30 ? lbpVal : (num(getVesselPreset(n).lbp) || 220), avgCap);
 
-    // Non-destructive resize: preserve existing holds 1..min(old, new), auto-fill any new holds
-    const nextHolds = generated.map((g, i) => {
+    // Non-destructive resize: preserve existing holds 1..min(old, new), leave newly added holds blank for manual entry
+    const nextHolds = Array.from({ length: n }, (_, i) => {
       if (i < oldHolds.length && oldHolds[i]) {
         return {
           id: i + 1,
           name: oldHolds[i].name || `CH${i + 1}`,
-          lcg: String(oldHolds[i].lcg ?? g.lcg),
-          cap: String(oldHolds[i].cap ?? g.cap)
+          lcg: String(oldHolds[i].lcg ?? ""),
+          cap: String(oldHolds[i].cap ?? "")
         };
       }
-      return g;
+      return { id: i + 1, name: `CH${i + 1}`, lcg: "", cap: "" };
     });
 
     state.holdCount = n;
@@ -8323,7 +8274,7 @@
     if (state.loadable) {
       const oldEn = Array.isArray(state.loadable.holdEnabled) ? state.loadable.holdEnabled : [];
       const oldSf = Array.isArray(state.loadable.holdSf) ? state.loadable.holdSf : [];
-      const defSf = String(state.loadable.commonSf || "1.25");
+      const defSf = String(state.loadable.commonSf || "");
       state.loadable.holdEnabled = Array.from({ length: n }, (_, i) => (i < oldEn.length ? !!oldEn[i] : true));
       state.loadable.holdSf = Array.from({ length: n }, (_, i) => (i < oldSf.length && oldSf[i] !== undefined ? String(oldSf[i]) : defSf));
     }
@@ -9413,6 +9364,7 @@
 
     if (!tt || !tt.rows.length) {
       $("genTrimTable").innerHTML = `<tr><td>No hydrostatic data available.</td></tr>`;
+      renderLiveLookup();
       return;
     }
 
@@ -9438,12 +9390,19 @@
   function renderLiveLookup() {
     const qm = num(state.lu_draft);
     const dim = state.s_tableDimUnit, scale = dim === "cm" ? 100 : 1, dec = dim === "cm" ? 2 : 3;
+    if (!cachedTrimTable || !cachedTrimTable.rows.length) {
+      $("lu_hydroStrip").innerHTML = `<span>Import valid Hydrostatic Data in Edit Vessel.</span>`;
+      $("lu_holdsTable").innerHTML = ""; return;
+    }
     if (!Number.isFinite(qm)) {
       $("lu_hydroStrip").innerHTML = `<span>Enter QM Draft to interpolate Even-Keel Table.</span>`;
       $("lu_holdsTable").innerHTML = ""; return;
     }
     const lu = lookupTrimTable(qm);
-    if (!lu) return;
+    if (!lu) {
+      $("lu_hydroStrip").innerHTML = `<span>Import valid Hydrostatic Data in Edit Vessel.</span>`;
+      $("lu_holdsTable").innerHTML = ""; return;
+    }
     const dispTxt = Number.isFinite(lu.disp) ? `Disp ${fmtComma(lu.disp, 0)}t | ` : "";
     $("lu_hydroStrip").innerHTML = `
       <span>Full Hydro @ QM=${fmt(qm, 2)}m${lu.clamped ? " (clamped)" : ""}:</span>
@@ -11961,8 +11920,8 @@
       }));
     }
 
-    if (Array.isArray(vSrc.hydrostatics) && vSrc.hydrostatics.length >= 2) {
-      const cleanedHydro = vSrc.hydrostatics
+    if (Array.isArray(vSrc.hydrostatics)) {
+      next.hydrostatics = vSrc.hydrostatics
         .filter((r) => r && typeof r === "object")
         .map((r) => ({
           draft: strOr(r.draft, ""),
@@ -11971,7 +11930,6 @@
           mtc: strOr(r.mtc, ""),
           lcf: strOr(r.lcf, "")
         }));
-      if (cleanedHydro.length >= 2) next.hydrostatics = cleanedHydro;
     }
 
     const svSrc = Array.isArray(parsed.surveys) ? parsed.surveys : (Array.isArray(vSrc.surveys) ? vSrc.surveys : null);
@@ -12149,30 +12107,32 @@
     showToast(openEdit ? `Editing ${state.v_name || "Vessel"}` : `Selected: ${state.v_name || "Vessel"}`);
   }
 
-  function syncNewVesselHoldCountUi(hc, updateLbpAndLightship = false) {
-    const n = clampHoldCount(hc, 9);
-    newVesselHoldCount = n;
+  function syncNewVesselHoldCountUi(rawVal) {
+    const str = rawVal === null || rawVal === undefined ? "" : String(rawVal).trim();
     const inp = $("nv_holdCountInput");
+    if (str === "") {
+      newVesselHoldCount = null;
+      if (inp && document.activeElement !== inp) inp.value = "";
+      if ($("nv_hcDec")) $("nv_hcDec").disabled = true;
+      if ($("nv_hcInc")) $("nv_hcInc").disabled = false;
+      return;
+    }
+    const n = clampHoldCount(str, MIN_HOLDS);
+    newVesselHoldCount = n;
     if (inp && document.activeElement !== inp) inp.value = String(n);
-    if ($("nv_holdClassLbl")) $("nv_holdClassLbl").textContent = getVesselClassLabel(n);
     if ($("nv_hcDec")) $("nv_hcDec").disabled = n <= MIN_HOLDS;
     if ($("nv_hcInc")) $("nv_hcInc").disabled = n >= MAX_HOLDS;
-    if (updateLbpAndLightship) {
-      const p = getVesselPreset(n);
-      $("nv_lbp").value = p.lbp;
-      $("nv_lightship").value = p.lightship;
-    }
   }
 
   function openNewVesselModal() {
-    newVesselHoldCount = 9;
-    newVesselTemplate = "blank";
+    newVesselHoldCount = null;
     $("nv_name").value = "";
     $("nv_imo").value = "";
     $("nv_flag").value = "";
+    $("nv_lbp").value = "";
+    $("nv_lightship").value = "";
     $("nv_maxFwCap").value = "";
-    syncNewVesselHoldCountUi(9, true);
-    setSegActive("nv_template", "blank");
+    syncNewVesselHoldCountUi("");
     $("newVesselModal").classList.add("open");
     setTimeout(() => $("nv_name").focus(), 40);
   }
@@ -12180,45 +12140,116 @@
   function createNewVessel(openEditAfter) {
     const vName = ($("nv_name").value || "").trim();
     if (!vName) { showToast("Enter a Vessel Name"); $("nv_name").focus(); return; }
+    const rawHc = ($("nv_holdCountInput") ? $("nv_holdCountInput").value : (newVesselHoldCount ?? "")).toString().trim();
+    const parsedHc = Math.round(Number(rawHc));
+    if (rawHc === "" || !Number.isFinite(parsedHc) || parsedHc < MIN_HOLDS || parsedHc > MAX_HOLDS) {
+      showToast(`Enter Number of Holds (${MIN_HOLDS}–${MAX_HOLDS})`);
+      if ($("nv_holdCountInput")) $("nv_holdCountInput").focus();
+      return;
+    }
     syncActiveVesselToFleet();
-    const typedHc = $("nv_holdCountInput") ? $("nv_holdCountInput").value : newVesselHoldCount;
-    const hc = clampHoldCount(typedHc, newVesselHoldCount);
-    const fresh = makeDefaultState(hc);
-    fresh.theme = state.theme;
-    fresh.activeTab = state.activeTab;
-    fresh.editVesselOpen = !!openEditAfter;
-    fresh.vesselMgrOpen = false;
-    fresh.v_name = vName;
-    fresh.v_imo = ($("nv_imo").value || "").trim();
-    fresh.v_flag = ($("nv_flag").value || "").trim();
-    fresh.v_pol = "";
-    fresh.v_pod = "";
-    fresh.v_cargoDesc = "";
-    const enteredLbp = ($("nv_lbp").value || "").trim();
-    if (enteredLbp) {
-      const prevLbp = fresh.s_lbp;
-      fresh.s_lbp = enteredLbp;
-      // If user entered a custom LBP different from the preset, auto-space hold LCGs to match
-      const lbpNum = num(enteredLbp);
-      if (enteredLbp !== prevLbp && Number.isFinite(lbpNum) && lbpNum > 30) {
-        const cap0 = (fresh.holds[0] && fresh.holds[0].cap) || "12500";
-        fresh.holds = buildGeneratedHolds(hc, lbpNum, cap0);
+    const hc = parsedHc;
+    const blankSurveyStage = () => Object.assign({}, MANUAL_HYDRO_DEFAULTS, {
+      date: "",
+      ap: "", as: "", mp: "", ms: "", fp: "", fs: "",
+      ab: { aft: "A", mid: "A", fwd: "A" },
+      hydroMode: "csv", mDisp: "", mTpc: "", mLcf: "", mMctM: "", mMctP: "",
+      dens: "", bw: "", fw: "", hsfo: "", vlsfo: "", lsmgo: "", lo: "", other: ""
+    });
+    const blankHolds = Array.from({ length: hc }, (_, i) => ({
+      id: i + 1,
+      name: `CH${i + 1}`,
+      lcg: "",
+      cap: ""
+    }));
+    const defaultSel2 = [0, hc - 1];
+    const defaultSel3 = hc >= 3 ? [0, Math.floor((hc - 1) / 2), hc - 1] : [0, hc - 1];
+    const fresh = {
+      theme: state.theme,
+      activeTab: state.activeTab,
+      editVesselOpen: !!openEditAfter,
+      vesselMgrOpen: false,
+      surveySub: "0",
+      reportView: "compare",
+      comparePair: "0-2",
+      lcfKeepAp: false,
+      trimMode: 2,
+      holdCount: hc,
+      v_name: vName,
+      v_imo: ($("nv_imo").value || "").trim(),
+      v_flag: ($("nv_flag").value || "").trim(),
+      v_pol: "",
+      v_pod: "",
+      v_cargoDesc: "",
+      s_lbp: ($("nv_lbp").value || "").trim(),
+      v_refDens: "",
+      v_lightship: ($("nv_lightship").value || "").trim(),
+      v_constant: "",
+      v_keel: "",
+      v_targetCargo: "",
+      v_llSummer: "",
+      v_llTropical: "",
+      v_llWinter: "",
+      v_fwa: "",
+      v_maxFwCap: ($("nv_maxFwCap").value || "").trim(),
+      s_tableUnit: "",
+      s_tableDimUnit: "m",
+      marks: { aA: "", mA: "", fA: "", aB: "", mB: "", fB: "", lbmA: "", lbmB: "" },
+      holds: blankHolds,
+      hydrostatics: [],
+      showMarksSection: false,
+      showLcgSection: false,
+      showHydroSection: false,
+      surveys: [blankSurveyStage(), blankSurveyStage(), blankSurveyStage()],
+      signatures: [
+        { pos: "Left", enabled: true, label: "Chief Officer", name: "" },
+        { pos: "Centre", enabled: true, label: "Master", name: "" },
+        { pos: "Right", enabled: true, label: "Draft Surveyor", name: "" }
+      ],
+      sv_remark: "",
+      lu_draft: "",
+      cargoSource: "auto",
+      tr_manualW: "",
+      tr_maxDm: "",
+      tr_maxCap: "maxdraft",
+      tr_da: "",
+      tr_dm: "",
+      tr_df: "",
+      tr_reqTrim: "",
+      tr_reqDir: "STERN",
+      sel2: defaultSel2.slice(),
+      seq2: defaultSel2.slice(),
+      stage2: 2,
+      sel3: defaultSel3.slice(),
+      seq3: defaultSel3.slice(),
+      stage3: 3,
+      h3_constraint: "FIXED",
+      h3_fixedSlot: 1,
+      h3_fixedW: "",
+      h3_ratioPair: "0-1",
+      h3_ratioA: "",
+      h3_ratioB: "",
+      loadable: {
+        reserveDays: "",
+        robHsfo: "",
+        robVlsfo: "",
+        robMgo: "",
+        robFw: "",
+        robBw: "",
+        robLo: "",
+        robOther: "",
+        ports: makeDefaultLoadablePorts(),
+        cubicEnabled: true,
+        sfMode: "common",
+        sfUnit: "m3mt",
+        commonSf: "",
+        brokenStowPct: "",
+        holdEnabled: blankHolds.map(() => true),
+        holdSf: blankHolds.map(() => ""),
+        marginMode: "mt",
+        marginVal: ""
       }
-    }
-    if (($("nv_lightship").value || "").trim()) fresh.v_lightship = $("nv_lightship").value.trim();
-    fresh.v_fwa = "";
-    fresh.v_maxFwCap = ($("nv_maxFwCap").value || "").trim();
-
-    if (newVesselTemplate === "blank") {
-      const today = new Date().toISOString().slice(0, 10);
-      fresh.surveys = [0, 1, 2].map(() => Object.assign({}, MANUAL_HYDRO_DEFAULTS, {
-        date: today,
-        ap: "", as: "", mp: "", ms: "", fp: "", fs: "",
-        ab: { aft: "A", mid: "A", fwd: "A" },
-        hydroMode: "csv", mDisp: "", mTpc: "", mLcf: "", mMctM: "", mMctP: "",
-        dens: "1.025", bw: "", fw: "", hsfo: "", vlsfo: "", lsmgo: "", lo: "", other: ""
-      }));
-    }
+    };
 
     const id = genVesselId();
     fleet.vessels.unshift({ id, updatedAt: new Date().toISOString(), data: buildVesselJsonPayload(fresh) });
@@ -12550,17 +12581,30 @@
       reader.readAsText(file);
       e.target.value = "";
     });
-    $("nv_hcDec").addEventListener("click", () => syncNewVesselHoldCountUi(newVesselHoldCount - 1, true));
-    $("nv_hcInc").addEventListener("click", () => syncNewVesselHoldCountUi(newVesselHoldCount + 1, true));
-    $("nv_holdCountInput").addEventListener("change", (e) => {
-      syncNewVesselHoldCountUi(e.target.value, true);
-      e.target.value = String(newVesselHoldCount);
+    $("nv_hcDec").addEventListener("click", () => {
+      if (newVesselHoldCount === null) return;
+      syncNewVesselHoldCountUi(newVesselHoldCount - 1);
     });
-    $("nv_template").addEventListener("click", (e) => {
-      const b = e.target.closest("button");
-      if (!b) return;
-      newVesselTemplate = b.dataset.val === "preset" ? "preset" : "blank";
-      setSegActive("nv_template", newVesselTemplate);
+    $("nv_hcInc").addEventListener("click", () => {
+      const next = newVesselHoldCount === null ? MIN_HOLDS : (newVesselHoldCount + 1);
+      syncNewVesselHoldCountUi(next);
+    });
+    $("nv_holdCountInput").addEventListener("input", (e) => {
+      const raw = String(e.target.value || "").trim();
+      if (raw === "") {
+        syncNewVesselHoldCountUi("");
+        return;
+      }
+      const n = Math.round(Number(raw));
+      if (Number.isFinite(n) && n >= MIN_HOLDS && n <= MAX_HOLDS) {
+        newVesselHoldCount = n;
+        if ($("nv_hcDec")) $("nv_hcDec").disabled = n <= MIN_HOLDS;
+        if ($("nv_hcInc")) $("nv_hcInc").disabled = n >= MAX_HOLDS;
+      }
+    });
+    $("nv_holdCountInput").addEventListener("change", (e) => {
+      syncNewVesselHoldCountUi(e.target.value);
+      e.target.value = newVesselHoldCount === null ? "" : String(newVesselHoldCount);
     });
     $("btnCancelNewVessel").addEventListener("click", () => $("newVesselModal").classList.remove("open"));
     $("newVesselModal").addEventListener("click", (e) => { if (e.target === $("newVesselModal")) $("newVesselModal").classList.remove("open"); });
@@ -12828,11 +12872,18 @@
       copyText(csv);
     });
     $("btnAddHydroRow").addEventListener("click", () => {
-      const last = state.hydrostatics[state.hydrostatics.length - 1] || { draft: "10.00", disp: "60000", tpc: "65", mtc: "950", lcf: "0" };
-      state.hydrostatics.push({
-        draft: ((Number.isFinite(num(last.draft)) ? num(last.draft) : 10) + 1.0).toFixed(2),
-        disp: last.disp || "", tpc: last.tpc, mtc: last.mtc, lcf: last.lcf
-      });
+      if (!state.hydrostatics.length) {
+        state.hydrostatics.push({ draft: "", disp: "", tpc: "", mtc: "", lcf: "" });
+        editingHydroIdx = 0;
+      } else {
+        const last = state.hydrostatics[state.hydrostatics.length - 1];
+        const nextDraft = Number.isFinite(num(last.draft)) ? (num(last.draft) + 1.0).toFixed(2) : "";
+        state.hydrostatics.push({
+          draft: nextDraft,
+          disp: last.disp || "", tpc: last.tpc || "", mtc: last.mtc || "", lcf: last.lcf || ""
+        });
+        editingHydroIdx = state.hydrostatics.length - 1;
+      }
       saveState(); renderAll();
     });
 
@@ -13310,15 +13361,6 @@
       });
     }
     $("btnCopySurveyText").addEventListener("click", () => copyText(lastSurveyTextReport));
-
-    // iOS/iPadOS quick ± sign toggle buttons (preserve focus so numeric keyboard stays open)
-    ["btnHeaderSign", "btnEditHeaderSign"].forEach((id) => {
-      const btn = $(id);
-      if (!btn) return;
-      btn.addEventListener("pointerdown", (e) => e.preventDefault());
-      btn.addEventListener("mousedown", (e) => e.preventDefault());
-      btn.addEventListener("click", toggleActiveNumSign);
-    });
 
     // iOS/iPadOS Home Screen install guide modal
     if ($("btnDrawerInstallIos")) {
