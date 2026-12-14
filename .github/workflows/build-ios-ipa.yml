@@ -2,6 +2,16 @@ name: Build iOS IPA (Unsigned)
 
 on:
   workflow_dispatch:
+    inputs:
+      macos_runner:
+        description: "macOS runner image for iOS IPA build"
+        type: choice
+        required: false
+        default: "macos-15-intel"
+        options:
+          - "macos-15-intel"
+          - "macos-26-intel"
+          - "macos-latest"
 
 permissions:
   contents: read
@@ -9,7 +19,7 @@ permissions:
 jobs:
   build-ipa:
     name: Build Universal iOS/iPadOS IPA
-    runs-on: macos-latest
+    runs-on: ${{ inputs.macos_runner || 'macos-15-intel' }}
     timeout-minutes: 25
 
     steps:

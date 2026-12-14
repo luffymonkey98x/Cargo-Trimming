@@ -14,6 +14,15 @@ on:
         description: "Optional GitHub Release title"
         required: false
         default: ""
+      macos_runner:
+        description: "macOS runner image for iOS IPA build"
+        type: choice
+        required: false
+        default: "macos-15-intel"
+        options:
+          - "macos-15-intel"
+          - "macos-26-intel"
+          - "macos-latest"
 
 permissions:
   contents: read
@@ -154,7 +163,7 @@ jobs:
 
   build-ios:
     name: Build Universal iOS/iPadOS IPA
-    runs-on: macos-latest
+    runs-on: ${{ inputs.macos_runner || 'macos-15-intel' }}
     timeout-minutes: 25
     needs: [build-web]
 
