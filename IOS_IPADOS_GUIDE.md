@@ -12,7 +12,7 @@
 - **Floating Liquid Glass Dock:** thanh điều hướng dạng viên thuốc kính nổi phía dưới với thấu kính highlight cho tab đang chọn và vùng an toàn chuẩn cho Home Indicator.
 - **Kính mờ quang học (`backdrop-filter: blur() saturate()`):** áp dụng đồng bộ trên Header, Cards, Segmented Controls, Drawer, Modal, Sticky Deductibles Bar và các ô nhập liệu.
 - **Day & Night Bridge Mode:** nền khí quyển hàng hải ban ngày dịu mắt và nền xanh thẫm buồng lái ban đêm (giữ nguyên độ tương phản số liệu sắc nét).
-- **Tối ưu iOS / iPadOS:** chống Safari tự động zoom (`16px` input), tự bật bàn phím số `decimal`, nút **`±`** trên thanh tiêu đề đảo dấu 1 chạm, bố cục rộng cho iPad (`≥ 820px`), xuất **PDF A4 offline** + **JSON** qua iOS Share Sheet và **AirPrint**.
+- **Tối ưu iOS / iPadOS:** chống Safari tự động zoom (`16px` input), tự bật bàn phím số `decimal` (và bàn phím có dấu `-` cho các ô âm/dương như LCG, LCF, Sag, Constant), bố cục rộng cho iPad (`≥ 820px`), xuất **PDF A4 offline** + **JSON** qua iOS Share Sheet và **AirPrint**.
 
 ---
 
@@ -49,13 +49,15 @@ Vì iOS yêu cầu chữ ký ứng dụng trước khi cài `.ipa`, bạn có th
 
 ## 4. Đồng bộ mã nguồn khi chỉnh sửa sau này
 
-Nguồn chuẩn duy nhất là `app/src/main/assets/index.html`. Mỗi khi chỉnh sửa xong, chạy:
+Nguồn chuẩn là `web/src/app-template.html` (cùng giao diện Liquid Glass tại `web/src/`). Mỗi khi chỉnh sửa xong, chạy:
 
 ```bash
-python3 scripts/build_web_pwa.py
+cd web && npm ci && npm run build && cd ..
+python3 scripts/build_liquid_glass.py
 ```
 
-Lệnh này tự động cập nhật đồng thời:
+Lệnh này tự động biên dịch bundle Liquid Glass và đồng bộ đồng thời:
+- `app/src/main/assets/index.html` (Android APK)
 - `docs/index.html` (Web PWA)
 - `ios/DraftTrim/Web/index.html` (Native iOS `.ipa`)
 - `draft-survey-cargo-trimming.html` (HTML độc lập)

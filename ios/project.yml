@@ -23,7 +23,8 @@ targets:
         excludes:
           - Info.plist
           - Web/**
-      - path: DraftTrim/Web/index.html
+      - path: DraftTrim/Web
+        type: folder
         buildPhase: resources
     settings:
       base:

@@ -25,40 +25,57 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+const NAV_TIMEOUT_MS = 3000;
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  // Navigation requests: network-first with offline cache fallback so updates arrive when online at port,
-  // while remaining 100% instant & functional offline at sea.
+  // Navigation requests: network-first with 3s timeout & captive-portal guard so updates arrive in port,
+  // while remaining fast and resilient on weak VSAT or fully offline at sea.
   if (req.mode === "navigate") {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
+    event.respondWith((async () => {
+      const controller = typeof AbortController === "function" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), NAV_TIMEOUT_MS) : null;
+      try {
+        const res = await fetch(req, controller ? { signal: controller.signal } : undefined);
+        if (timer) clearTimeout(timer);
+        const ct = (res && res.headers && res.headers.get("content-type")) || "";
+        // Guard against captive portals returning 200 OK login HTML or redirected pages
+        if (res && res.status === 200 && !res.redirected && ct.toLowerCase().includes("text/html")) {
+          const text = await res.clone().text();
+          if (text.includes("Mariner's Draft &amp; Trim") || text.includes("appHeader")) {
+            const cache = await caches.open(CACHE_NAME);
+            cache.put("./index.html", res.clone()).catch(() => {});
+            return res;
           }
-          return res;
-        })
-        .catch(() => caches.match("./index.html").then((hit) => hit || caches.match("./")))
-    );
+        }
+        const fallback = await caches.match("./index.html") || await caches.match("./");
+        return fallback || res;
+      } catch (_) {
+        if (timer) clearTimeout(timer);
+        const hit = await caches.match("./index.html") || await caches.match("./");
+        return hit || new Response("Offline", { status: 503, statusText: "Offline" });
+      }
+    })());
     return;
   }
 
-  // Static assets: cache-first, update in background
+  // Static assets: cache-first with safe offline fallback
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
-      return fetch(req).then((res) => {
-        if (res && res.status === 200) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-        }
-        return res;
-      });
+      return fetch(req)
+        .then((res) => {
+          if (res && res.status === 200 && !res.redirected) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => new Response("", { status: 503, statusText: "Offline" }));
     })
   );
 });

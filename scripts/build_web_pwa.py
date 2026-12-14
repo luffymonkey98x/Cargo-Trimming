@@ -24,9 +24,11 @@ PWA_MANIFEST_TAGS = (
 PWA_SW_SCRIPT = """if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").then((reg) => {
+        reg.update().catch(() => {});
+      }).catch(() => {});
+      navigator.serviceWorker.ready.then(() => {
         const badge = $("pwaOfflineBadge");
         if (badge) badge.innerHTML = '<span class="pwa-status-pill">● Offline Ready (PWA)</span>';
-        reg.update().catch(() => {});
       }).catch(() => {});
     });
   }"""

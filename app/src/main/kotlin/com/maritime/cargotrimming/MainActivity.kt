@@ -23,18 +23,28 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.Toast
+import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
+import java.io.IOException
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 class MainActivity : Activity() {
 
     private lateinit var rootView: FrameLayout
     private lateinit var webView: WebView
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
-    private var pendingPdfReport: SurveyPdf.Report? = null
+    private var pendingPdfJson: String? = null
     private var pendingJsonExport: String? = null
+    private var backInvokedCallback: OnBackInvokedCallback? = null
+    private val ioExecutor: ExecutorService = Executors.newSingleThreadExecutor()
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        pendingPdfJson = savedInstanceState?.getString(STATE_PENDING_PDF_JSON)
+        pendingJsonExport = savedInstanceState?.getString(STATE_PENDING_JSON_EXPORT)
 
         rootView = FrameLayout(this).apply {
             setBackgroundColor(Color.parseColor("#EEF3F8"))
@@ -56,8 +66,12 @@ class MainActivity : Activity() {
             settings.apply {
                 javaScriptEnabled = true
                 domStorageEnabled = true
-                allowFileAccess = true
+                allowFileAccess = false
                 allowContentAccess = true
+                @Suppress("DEPRECATION")
+                allowFileAccessFromFileURLs = false
+                @Suppress("DEPRECATION")
+                allowUniversalAccessFromFileURLs = false
                 builtInZoomControls = false
                 displayZoomControls = false
                 setSupportZoom(false)
@@ -152,10 +166,24 @@ class MainActivity : Activity() {
         }
         root.requestApplyInsets()
 
-        if (savedInstanceState == null) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val cb = OnBackInvokedCallback {
+                if (::webView.isInitialized && webView.canGoBack()) {
+                    webView.goBack()
+                } else {
+                    finish()
+                }
+            }
+            backInvokedCallback = cb
+            onBackInvokedDispatcher.registerOnBackInvokedCallback(
+                OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                cb
+            )
+        }
+
+        val restored = if (savedInstanceState != null) webView.restoreState(savedInstanceState) else null
+        if (restored == null) {
             webView.loadUrl("file:///android_asset/index.html")
-        } else {
-            webView.restoreState(savedInstanceState)
         }
     }
 
@@ -172,30 +200,55 @@ class MainActivity : Activity() {
             filePathCallback?.onReceiveValue(result)
             filePathCallback = null
         } else if (requestCode == PDF_EXPORT_REQUEST_CODE) {
-            val report = pendingPdfReport
-            pendingPdfReport = null
-            if (resultCode == RESULT_OK && data?.data != null && report != null) {
-                try {
-                    contentResolver.openOutputStream(data.data!!)?.use { out ->
-                        SurveyPdf.write(report, out)
+            val pdfJson = pendingPdfJson
+            pendingPdfJson = null
+            val uri = data?.data
+            if (resultCode == RESULT_OK && uri != null && pdfJson != null) {
+                ioExecutor.execute {
+                    try {
+                        val report = SurveyPdf.fromJson(pdfJson)
+                        val out = contentResolver.openOutputStream(uri)
+                            ?: throw IOException("Unable to open output stream")
+                        out.use { SurveyPdf.write(report, it) }
+                        runOnUiThread {
+                            if (!isDestroyed) {
+                                Toast.makeText(this, "PDF report saved", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    } catch (e: Exception) {
+                        runOnUiThread {
+                            if (!isDestroyed) {
+                                Toast.makeText(this, "PDF export failed: ${e.message}", Toast.LENGTH_LONG).show()
+                            }
+                        }
                     }
-                    Toast.makeText(this, "PDF report saved", Toast.LENGTH_SHORT).show()
-                } catch (e: Exception) {
-                    Toast.makeText(this, "PDF export failed: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
         } else if (requestCode == JSON_EXPORT_REQUEST_CODE) {
             val jsonContent = pendingJsonExport
             pendingJsonExport = null
-            if (resultCode == RESULT_OK && data?.data != null && jsonContent != null) {
-                try {
-                    contentResolver.openOutputStream(data.data!!)?.use { out ->
-                        out.write(jsonContent.toByteArray(Charsets.UTF_8))
-                        out.flush()
+            val uri = data?.data
+            if (resultCode == RESULT_OK && uri != null && jsonContent != null) {
+                ioExecutor.execute {
+                    try {
+                        val out = contentResolver.openOutputStream(uri)
+                            ?: throw IOException("Unable to open output stream")
+                        out.use {
+                            it.write(jsonContent.toByteArray(Charsets.UTF_8))
+                            it.flush()
+                        }
+                        runOnUiThread {
+                            if (!isDestroyed) {
+                                Toast.makeText(this, "Vessel JSON saved", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    } catch (e: Exception) {
+                        runOnUiThread {
+                            if (!isDestroyed) {
+                                Toast.makeText(this, "JSON export failed: ${e.message}", Toast.LENGTH_LONG).show()
+                            }
+                        }
                     }
-                    Toast.makeText(this, "Vessel JSON saved", Toast.LENGTH_SHORT).show()
-                } catch (e: Exception) {
-                    Toast.makeText(this, "JSON export failed: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -203,7 +256,11 @@ class MainActivity : Activity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        webView.saveState(outState)
+        if (::webView.isInitialized) {
+            webView.saveState(outState)
+        }
+        pendingPdfJson?.let { outState.putString(STATE_PENDING_PDF_JSON, it) }
+        pendingJsonExport?.let { outState.putString(STATE_PENDING_JSON_EXPORT, it) }
     }
 
     @Deprecated("Deprecated in Java")
@@ -217,9 +274,16 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            backInvokedCallback?.let {
+                onBackInvokedDispatcher.unregisterOnBackInvokedCallback(it)
+            }
+            backInvokedCallback = null
+        }
+        ioExecutor.shutdown()
         filePathCallback?.onReceiveValue(null)
         filePathCallback = null
-        pendingPdfReport = null
+        pendingPdfJson = null
         pendingJsonExport = null
         if (::webView.isInitialized) {
             webView.destroy()
@@ -230,8 +294,10 @@ class MainActivity : Activity() {
     private inner class AndroidBridge {
         @JavascriptInterface
         fun copyText(text: String) {
-            val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-            clipboard?.setPrimaryClip(ClipData.newPlainText("Draft Survey & Trimming Report", text))
+            runOnUiThread {
+                val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                clipboard?.setPrimaryClip(ClipData.newPlainText("Draft Survey & Trimming Report", text))
+            }
         }
 
         @JavascriptInterface
@@ -256,7 +322,11 @@ class MainActivity : Activity() {
                     )
                 } else {
                     @Suppress("DEPRECATION")
-                    val flags = if (isDark) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                    var flags = if (isDark) 0 else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+                    if (!isDark && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+                        @Suppress("DEPRECATION")
+                        flags = flags or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+                    }
                     @Suppress("DEPRECATION")
                     window.decorView.systemUiVisibility = flags
                 }
@@ -267,7 +337,9 @@ class MainActivity : Activity() {
         fun exportSurveyPdf(reportJson: String, fileName: String) {
             runOnUiThread {
                 try {
-                    pendingPdfReport = SurveyPdf.fromJson(reportJson)
+                    // Validate JSON up front before launching the system Save picker
+                    SurveyPdf.fromJson(reportJson)
+                    pendingPdfJson = reportJson
                     val safeName = fileName.ifBlank { "Draft-Survey-Report.pdf" }
                     val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
                         addCategory(Intent.CATEGORY_OPENABLE)
@@ -277,7 +349,7 @@ class MainActivity : Activity() {
                     @Suppress("DEPRECATION")
                     startActivityForResult(intent, PDF_EXPORT_REQUEST_CODE)
                 } catch (e: Exception) {
-                    pendingPdfReport = null
+                    pendingPdfJson = null
                     Toast.makeText(this@MainActivity, "Cannot export PDF: ${e.message}", Toast.LENGTH_LONG).show()
                 }
             }
@@ -308,5 +380,7 @@ class MainActivity : Activity() {
         private const val FILE_CHOOSER_REQUEST_CODE = 1001
         private const val PDF_EXPORT_REQUEST_CODE = 1002
         private const val JSON_EXPORT_REQUEST_CODE = 1003
+        private const val STATE_PENDING_PDF_JSON = "pending_pdf_json"
+        private const val STATE_PENDING_JSON_EXPORT = "pending_json_export"
     }
 }

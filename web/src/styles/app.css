@@ -218,7 +218,6 @@
     transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .hdr-icon-btn:active,
-  .sign-pill-btn:active,
   #btnHeaderNewVessel:active {
     transform: scale(0.92);
   }
@@ -242,18 +241,7 @@
     color: #192127;
   }
 
-  /* Match header 40px height on sign pill & + New Vessel button (One height per row!) */
-  .sign-pill-btn {
-    height: 40px;
-    min-width: 40px;
-    padding: 0 12px;
-    border-radius: 9999px;
-    border: none;
-    background-color: var(--lg-btn-amber-bg);
-    color: #192127;
-    font-size: 14px;
-    font-weight: 800;
-  }
+  /* Match header 40px height on + New Vessel button */
   #btnHeaderNewVessel {
     height: 40px;
     padding: 0 16px;

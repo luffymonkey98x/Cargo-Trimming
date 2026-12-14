@@ -10,6 +10,7 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextDirectionHeuristics
 import android.text.TextPaint
+import android.text.TextUtils
 import org.json.JSONObject
 import java.io.IOException
 import java.io.OutputStream
@@ -284,8 +285,8 @@ internal object SurveyPdf {
                     val colW = (CONTENT_WIDTH * weights[idx]) / sumW
                     val cx = bx.toInt()
                     val cw = colW.toInt() - 6
-                    val ll = layout(item.label, bannerLblPaint, max(1, cw), Layout.Alignment.ALIGN_CENTER)
-                    val vl = layout(item.value.ifBlank { "-" }, bannerValPaint, max(1, cw), Layout.Alignment.ALIGN_CENTER)
+                    val ll = layout(item.label, bannerLblPaint, max(1, cw), Layout.Alignment.ALIGN_CENTER, maxLines = 1, ellipsize = true)
+                    val vl = layout(item.value.ifBlank { "-" }, bannerValPaint, max(1, cw), Layout.Alignment.ALIGN_CENTER, maxLines = 1, ellipsize = true)
                     val innerTop = y + (bannerH - (ll.height + vl.height + 2)) / 2
                     drawLayout(ll, cx + 3, innerTop)
                     drawLayout(vl, cx + 3, innerTop + ll.height + 2)
@@ -304,8 +305,8 @@ internal object SurveyPdf {
                     val x1 = LEFT + idx * (boxW + gap)
                     val x2 = x1 + boxW
                     drawBox(x1, y.toFloat(), x2, (y + infoH).toFloat(), 4f, Color.WHITE, BORDER, 0.7f)
-                    val ll = layout(item.label, infoLblPaint, max(1, (boxW - 12).toInt()), Layout.Alignment.ALIGN_NORMAL)
-                    val vl = layout(item.value.ifBlank { "-" }, infoValPaint, max(1, (boxW - 12).toInt()), Layout.Alignment.ALIGN_NORMAL)
+                    val ll = layout(item.label, infoLblPaint, max(1, (boxW - 12).toInt()), Layout.Alignment.ALIGN_NORMAL, maxLines = 1, ellipsize = true)
+                    val vl = layout(item.value.ifBlank { "-" }, infoValPaint, max(1, (boxW - 12).toInt()), Layout.Alignment.ALIGN_NORMAL, maxLines = 1, ellipsize = true)
                     drawLayout(ll, (x1 + 6).toInt(), y + 4)
                     drawLayout(vl, (x1 + 6).toInt(), y + 5 + ll.height)
                 }
@@ -351,10 +352,10 @@ internal object SurveyPdf {
 
             y = max(leftEndY, rightEndY) + 8
 
-            // 6. Remarks Box
+            // 6. Remarks Box (capped at 8 lines with ellipsis so single-page layout stays readable)
             val remarkText = report.remark.trim().ifBlank { "-" }
-            val remLbl = layout("Remarks", remarkLblPaint, CONTENT_WIDTH - 16, Layout.Alignment.ALIGN_NORMAL)
-            val remVal = layout(remarkText, remarkValPaint, CONTENT_WIDTH - 16, Layout.Alignment.ALIGN_NORMAL)
+            val remLbl = layout("Remarks", remarkLblPaint, CONTENT_WIDTH - 16, Layout.Alignment.ALIGN_NORMAL, maxLines = 1, ellipsize = true)
+            val remVal = layout(remarkText, remarkValPaint, CONTENT_WIDTH - 16, Layout.Alignment.ALIGN_NORMAL, maxLines = 8, ellipsize = true)
             val remBoxH = max(44, remLbl.height + remVal.height + 14)
             if (!dryRun) {
                 drawBox(LEFT.toFloat(), y.toFloat(), RIGHT.toFloat(), (y + remBoxH).toFloat(), 4f, Color.WHITE, BORDER, 0.75f)
@@ -483,7 +484,7 @@ internal object SurveyPdf {
             }
 
             if (noteH > 0) {
-                val nl = layout(report.observedNote, notePaint, CONTENT_WIDTH - 12, Layout.Alignment.ALIGN_NORMAL)
+                val nl = layout(report.observedNote, notePaint, CONTENT_WIDTH - 12, Layout.Alignment.ALIGN_NORMAL, maxLines = 1, ellipsize = true)
                 drawLayout(nl, LEFT + 6, y + (noteH - nl.height) / 2)
                 y += noteH
             }
@@ -608,10 +609,11 @@ internal object SurveyPdf {
                 val x1 = LEFT + idx * (boxW + gap)
                 val x2 = x1 + boxW
                 drawBox(x1, topY.toFloat(), x2, (topY + boxH).toFloat(), 4f, Color.WHITE, BORDER, 0.75f)
-                val lbl = layout(sig.label.ifBlank { "Signature" }, sigLblPaint, max(1, (boxW - 14).toInt()), Layout.Alignment.ALIGN_NORMAL)
+                val innerW = max(1, (boxW - 14).toInt())
+                val lbl = layout(sig.label.ifBlank { "Signature" }, sigLblPaint, innerW, Layout.Alignment.ALIGN_NORMAL, maxLines = 1, ellipsize = true)
                 drawLayout(lbl, (x1 + 7).toInt(), topY + 6)
                 if (sig.name.isNotBlank()) {
-                    val nm = layout(sig.name, sigNamePaint, max(1, (boxW - 14).toInt()), Layout.Alignment.ALIGN_NORMAL)
+                    val nm = layout(sig.name, sigNamePaint, innerW, Layout.Alignment.ALIGN_NORMAL, maxLines = 1, ellipsize = true)
                     drawLayout(nm, (x1 + 7).toInt(), topY + 8 + lbl.height)
                 }
                 val lineY = (topY + boxH - 22).toFloat()
@@ -619,12 +621,13 @@ internal object SurveyPdf {
                 strokePaint.strokeWidth = 0.75f
                 canvas.drawLine(x1 + 7, lineY, x2 - 7, lineY, strokePaint)
 
-                val halfW = max(1, ((boxW - 14) / 2).toInt())
-                val sl = layout("Signature", sigFootPaint, halfW, Layout.Alignment.ALIGN_NORMAL)
+                val halfW = max(1, innerW / 2)
+                val rightW = max(1, innerW - halfW)
+                val sl = layout("Signature", sigFootPaint, halfW, Layout.Alignment.ALIGN_NORMAL, maxLines = 1, ellipsize = true)
                 drawLayout(sl, (x1 + 7).toInt(), (lineY + 5).toInt())
                 if (sig.date.isNotBlank()) {
-                    val dl = layout(sig.date, sigFootPaint, max(1, (boxW - 14).toInt()), Layout.Alignment.ALIGN_OPPOSITE)
-                    drawLayout(dl, (x1 + 7).toInt(), (lineY + 5).toInt())
+                    val dl = layout(sig.date, sigFootPaint, rightW, Layout.Alignment.ALIGN_OPPOSITE, maxLines = 1, ellipsize = true)
+                    drawLayout(dl, (x1 + 7).toInt() + halfW, (lineY + 5).toInt())
                 }
             }
         }
@@ -639,7 +642,7 @@ internal object SurveyPdf {
             align: Layout.Alignment
         ) {
             val w = max(1, right - left)
-            val l = layout(text, paint, w, align)
+            val l = layout(text, paint, w, align, maxLines = 1, ellipsize = true)
             drawLayout(l, left, top + (height - l.height) / 2)
         }
 
@@ -672,12 +675,26 @@ internal object SurveyPdf {
         }
     }
 
-    private fun layout(text: String, paint: TextPaint, width: Int, alignment: Layout.Alignment): StaticLayout {
-        return StaticLayout.Builder.obtain(text, 0, text.length, paint, max(1, width))
+    private fun layout(
+        text: String,
+        paint: TextPaint,
+        width: Int,
+        alignment: Layout.Alignment,
+        maxLines: Int = Int.MAX_VALUE,
+        ellipsize: Boolean = false
+    ): StaticLayout {
+        val builder = StaticLayout.Builder.obtain(text, 0, text.length, paint, max(1, width))
             .setAlignment(alignment)
             .setTextDirection(TextDirectionHeuristics.LTR)
             .setIncludePad(false)
-            .build()
+        if (maxLines < Int.MAX_VALUE) {
+            builder.setMaxLines(max(1, maxLines))
+        }
+        if (ellipsize) {
+            builder.setEllipsize(TextUtils.TruncateAt.END)
+            builder.setEllipsizedWidth(max(1, width))
+        }
+        return builder.build()
     }
 
     private fun textPaint(size: Float, color: Int, strong: Boolean): TextPaint {

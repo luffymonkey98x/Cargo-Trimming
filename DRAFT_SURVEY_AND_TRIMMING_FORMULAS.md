@@ -19,12 +19,12 @@ Tài liệu này tổng hợp toàn bộ quy trình, quy ước dấu, hệ tọ
 
 **Tự động quy đổi nếu dữ liệu nhập theo AP hoặc đảo dấu:**
 - **LCF (`lcfMidshipAftPos`):**
-  - Nếu $|\text{LCF}| \ge 0.25 \cdot LBP$ (nhận diện là đo từ AP, chiều dương về mũi):
+  - Nếu $LBP > 0$ và $\text{LCF} \ge 0.25 \cdot LBP$ (nhận diện là đo từ AP, chiều dương về mũi):
     $$\text{LCF}_{\text{mid}} = \frac{LBP}{2} - \text{LCF}_{\text{AP}}$$
   - Ngược lại giữ nguyên $\text{LCF}_{\text{mid}} = \text{LCF}$.
-- **LCG hầm hàng (`resolveHoldLcgMidship`):** hầm được đánh thứ tự từ Mũi (CH1) đến Lái (CHn):
-  - Nếu mọi LCG $\ge 0$ và $\text{LCG}_{\text{CH1}} > \text{LCG}_{\text{CHn}}$ (đo từ AP): $\text{LCG}_{\text{mid}, i} = \frac{LBP}{2} - \text{LCG}_i$.
-  - Nếu không phải tất cả $\ge 0$ nhưng $\text{LCG}_{\text{CH1}} > \text{LCG}_{\text{CHn}}$ (Midship theo quy ước $+\text{Fwd}/-\text{Aft}$): $\text{LCG}_{\text{mid}, i} = -\text{LCG}_i$.
+- **LCG hầm hàng (`resolveHoldLcgMidship`):** hầm được đánh thứ tự từ Mũi (CH1) đến Lái (CHn), xét các hầm có giá trị hữu hạn:
+  - Nếu mọi LCG hữu hạn $\ge 0$, $\text{LCG}_{\text{đầu}} > \text{LCG}_{\text{cuối}}$ và $\text{LCG}_{\text{đầu}} > 0.5 \cdot LBP$ (đo từ AP): $\text{LCG}_{\text{mid}, i} = \frac{LBP}{2} - \text{LCG}_i$.
+  - Ngược lại nếu $\text{LCG}_{\text{đầu}} > \text{LCG}_{\text{cuối}}$ (Midship theo quy ước $+\text{Fwd}/-\text{Aft}$): $\text{LCG}_{\text{mid}, i} = -\text{LCG}_i$.
   - Ngược lại giữ nguyên $\text{LCG}_{\text{mid}, i} = \text{LCG}_i$.
 - **Khoảng cách LCF tính từ AP** (dùng để chia tỷ lệ mớn Mũi/Lái):
   $$x_{\text{LCF,AP}} = \text{clamp}\!\left(\frac{LBP}{2} - \text{LCF}_{\text{mid}},\; 0.1 \cdot LBP,\; 0.9 \cdot LBP\right)$$
@@ -76,25 +76,24 @@ Hiệu chỉnh bề dày ky (Keel Thickness, $t_{\text{keel}} \ge 0$):
 $$D_{\text{lookup}} = QM - t_{\text{keel}} \quad (> 0)$$
 
 ### Bước 2.5: Tra bảng Thủy tĩnh (Hydrostatic Interpolation)
-- **Chế độ Table CSV (`hydroMode = "csv"`):** nội suy tuyến tính theo $D_{\text{lookup}}$ trong bảng thủy tĩnh đã sắp xếp tăng dần (nếu vượt ngoài `[minDraft, maxDraft]` thì kẹp về biên — *clamped*):
+- **Chế độ Table CSV (`hydroMode = "csv"`):** nội suy tuyến tính theo $D_{\text{lookup}}$ trong bảng thủy tĩnh Even-Keel đã sắp xếp tăng dần & khử trùng mớn (nếu vượt ngoài `[minDraft, maxDraft]` thì kẹp về biên — *clamped*):
   - Tại $D_{\text{lookup}}$: lấy $\Delta_{\text{mean}}$ (`disp`), $TPC$, $\text{LCF}_{\text{raw}}$, $MTC_{\text{mean}}$.
-  - Tại $D_{\text{lookup}} - 0.5\text{ m}$: lấy $MTC_{-0.5}$ (`mctM`).
-  - Tại $D_{\text{lookup}} + 0.5\text{ m}$: lấy $MTC_{+0.5}$ (`mctP`).
+  - Tại $D_{\text{lookup}} - 0.5\text{ m}$ và $D_{\text{lookup}} + 0.5\text{ m}$: lấy $MTC_{-0.5}$ (`mctM`), $MTC_{+0.5}$ (`mctP`).
 - **Chế độ Manual (`hydroMode = "manual"`):** nhập theo 2 khối cận dưới / cận trên riêng biệt và nội suy tuyến tính:
   - **Khối 1 (`Disp`, `TPC`, `LCF / LCA` tại $D_{\text{lookup}}$):** nhập $(d_1, \Delta_1, TPC_1, \text{LCF}_1)$ và $(d_2, \Delta_2, TPC_2, \text{LCF}_2)$ với $f = \frac{D_{\text{lookup}} - d_1}{d_2 - d_1}$:
     $$\Delta = \Delta_1 + f(\Delta_2 - \Delta_1), \quad TPC = TPC_1 + f(TPC_2 - TPC_1)$$
     Nếu đầu vào là **LCA** (đo từ AP, $+\text{Fwd}$) và người dùng xác nhận chuyển đổi: $\text{LCF}_i = \frac{LBP}{2} - \text{LCA}_i$, sau đó nội suy tuyến tính theo $f$.
   - **Khối 2 (ô riêng — nội suy $MTC_{+0.5}$ và $MTC_{-0.5}$):** nhập cận $(d_{+,1}, MTC_{+,1}), (d_{+,2}, MTC_{+,2})$ nội suy tại $D_{\text{lookup}} + 0.5\text{ m}$ và cận $(d_{-,1}, MTC_{-,1}), (d_{-,2}, MTC_{-,2})$ nội suy tại $D_{\text{lookup}} - 0.5\text{ m}$; $MTC_{\text{mean}} = \frac{MTC_{-0.5} + MTC_{+0.5}}{2}$.
   - *(Tương thích ngược với các bản backup cũ chỉ lưu trực tiếp 5 giá trị đơn lẻ.)*
-- Quy đổi LCF về hệ Midship ($+\text{Aft}/-\text{Fwd}$): ở chế độ CSV dùng $\text{LCF}_{\text{survey}} = \text{lcfMidshipAftPos}(\text{LCF}_{\text{raw}}, LBP)$; ở chế độ Manual dùng trực tiếp giá trị đã xác nhận (LCF hoặc LCA đã quy đổi).
-- Độ biến thiên MTC trên 1 m mớn nước:
-  $$\frac{dM}{dZ} = MTC_{+0.5} - MTC_{-0.5}$$
+- Quy đổi LCF về hệ Midship ($+\text{Aft}/-\text{Fwd}$): ở chế độ CSV dùng $\text{LCF}_{\text{survey}} = \text{lcfMidshipAftPos}(\text{LCF}_{\text{raw}}, LBP)$ (yêu cầu xác nhận người dùng khi phát hiện AP hoặc Midship giảm dần); ở chế độ Manual dùng trực tiếp giá trị đã xác nhận.
+- Độ biến thiên MTC trên 1 m mớn nước (tự hiệu chỉnh theo bước mớn thực `hi.draft - lo.draft` hoặc độ dốc đoạn biên nếu sát biên bảng):
+  $$\frac{dM}{dZ} = \frac{MTC_{\text{hi}} - MTC_{\text{lo}}}{d_{\text{hi}} - d_{\text{lo}}} \quad (\text{bằng } MTC_{+0.5} - MTC_{-0.5} \text{ trong miền bảng})$$
 
 ### Bước 2.6: Hiệu chỉnh Trim (1st & 2nd Trim Corrections — Nemoto)
 - **Hiệu chỉnh Trim bậc 1 (1st Trim Correction — mt):**
   $$\text{FTC} = \frac{100 \cdot T_{\text{true}} \cdot TPC \cdot \text{LCF}_{\text{survey}}}{LBP}$$
 - **Hiệu chỉnh Trim bậc 2 (2nd Trim Correction — mt):**
-  $$\text{STC} = \frac{50 \cdot T_{\text{true}}^2 \cdot (MTC_{+0.5} - MTC_{-0.5})}{LBP}$$
+  $$\text{STC} = \frac{50 \cdot T_{\text{true}}^2 \cdot (dM/dZ)}{LBP}$$
 - **Lượng giãn nước sau hiệu chỉnh Trim:**
   $$\Delta_{\text{trim}} = \Delta_{\text{mean}} + \text{FTC} + \text{STC}$$
 
@@ -104,17 +103,17 @@ $$\Delta_{\text{corr}} = \Delta_{\text{trim}} \cdot \frac{\rho_{\text{dock}}}{\r
 $$\text{Density Corr} = \Delta_{\text{corr}} - \Delta_{\text{trim}}$$
 
 ### Bước 2.8: Các khoản khấu trừ (Deductibles), Net Displacement, DWT & Cargo
-$$\text{Deductibles} = \text{BW} + \text{FW} + \text{HSFO} + \text{LSMGO} + \text{LO} + \text{Other}$$
+$$\text{Deductibles} = \text{BW} + \text{FW} + \text{HSFO} + \text{VLSFO} + \text{LSMGO} + \text{LO} + \text{Other}$$
 $$\Delta_{\text{net}} = \Delta_{\text{corr}} - \text{Deductibles}$$
 $$\text{DWT} = \Delta_{\text{corr}} - \text{Lightship} \quad (\text{khi Lightship} > 0)$$
 $$\text{Cargo on Board (ước tính 1 kỳ)} = \text{DWT} - \text{Deductibles} - \text{Constant}$$
 
 ### Bước 2.9: Lượng hàng đã xếp / dỡ & Hàng còn lại sang Trimming
 - So sánh hai kỳ (`Initial → Final` hoặc `Initial → Intermediate` theo cặp đang chọn):
-  $$\text{Cargo Loaded} = \Delta_{\text{net, end}} - \Delta_{\text{net, initial}}$$
-  *(Nếu chỉ có 1 kỳ hợp lệ thì fallback sang `Cargo on Board` của kỳ mới nhất).*
+  $$\text{Cargo Change} = \Delta_{\text{net, end}} - \Delta_{\text{net, initial}}$$
+  *(Dương = xếp hàng, âm = dỡ hàng. Nếu chỉ có 1 kỳ hợp lệ thì fallback sang `Cargo on Board` của kỳ mới nhất).*
 - **Hàng còn lại (Auto Remaining Cargo cho Trimming):**
-  $$W_{\text{rem}} = W_{\text{target (B/L)}} - \text{Cargo Loaded}$$
+  $$W_{\text{rem}} = W_{\text{target (B/L)}} - |\text{Cargo Change}|$$
 
 ---
 
@@ -139,59 +138,48 @@ Từ bảng thủy tĩnh, ứng dụng dựng bảng Trimming Table tại các m
      $$\delta d_{F, i} = \text{Sink} - \delta T_i \cdot r_F$$
      $$\delta d_{\text{Trim}, i} = \delta d_{A, i} - \delta d_{F, i} = \delta T_i$$
 
-Khi tra bảng tại một mớn `targetDraft` bất kỳ (`lookupTrimTable`), ứng dụng nội suy tuyến tính các giá trị $\delta d_{A, i}, \delta d_{F, i}$ giữa hai dòng kề nhau, đồng thời lấy `disp, tpc, mtc, lcf` trực tiếp từ bảng thủy tĩnh đầy đủ (`lookupHydroFull`).
+Khi tra bảng tại một mớn `targetDraft` bất kỳ (`lookupTrimTable`), ứng dụng tra trực tiếp từ bảng thủy tĩnh đầy đủ (`lookupHydroFull`) và tính ngay `computeHoldDeltas()` để bảo toàn 100% độ mịn của bảng thủy tĩnh gốc (không làm thô theo lưới 1 m).
 
 ---
 
-## 4. Mô phỏng Trình tự rót hàng (Pouring Sequence Simulator)
+## 4. Mô phỏng Trình tự rót hàng (Pouring Sequence Simulator — Cân bằng bất biến theo thứ tự)
 
-Hàm thực thi: `simulatePouringSequence(da0, dm0, df0, orderedSteps, densRatio = 1.0)`.
+Hàm thực thi: `evalCumulativeDraftState(...)` và `simulatePouringSequence(da0, dm0, df0, orderedSteps, densRatio)`.
 
-Hệ số tỷ trọng hiệu dụng:
-$$k_{\text{eff}} = \frac{1}{\text{densRatio}} = \frac{\rho_{\text{table}}}{\rho_{\text{dock}}}$$
-*(Trong chế độ `Auto` và `Manual`: $\text{densRatio} = 1.0 \Rightarrow k_{\text{eff}} = 1.0$. Trong chế độ `Max Draft`: $\text{densRatio} = \rho_{\text{dock}} / \rho_{\text{table}}$.)*
+Hệ số tỷ trọng nước cầu cảng áp dụng **nhất quán** cho cả 3 chế độ (`Auto`, `Manual`, `Max Draft`):
+$$\text{densRatio} = \frac{\rho_{\text{dock}}}{\rho_{\text{table}}}$$
 
-Bắt đầu từ $(D_{a,0}, D_{m,0}, D_{f,0})$, lặp qua từng hầm $k$ với khối lượng $w_k$ theo đúng thứ tự người dùng chọn:
-1. Tính mớn hiện tại:
-   $$QM_{\text{cur}} = \frac{D_a + D_f + 6 D_m}{8}$$
-2. Tra bảng Trimming Table tại $QM_{\text{cur}}$ để ước tính thay đổi mớn giữa của bước rót:
-   $$\widehat{\Delta D}_m = \frac{(w_k / \text{unitW}) \cdot (\delta d_{A,k} + \delta d_{F,k}) \cdot k_{\text{eff}}}{2}$$
-3. Tra lại Trimming Table tại **mớn giữa bước rót** $QM_{\text{step}} = QM_{\text{cur}} + \frac{\widehat{\Delta D}_m}{2}$ để lấy $(\delta d_{A,k}, \delta d_{F,k})$.
-4. Cập nhật mớn nước sau bước rót:
-   $$\Delta D_a = \frac{w_k}{\text{unitW}} \cdot \delta d_{A,k} \cdot k_{\text{eff}}, \qquad \Delta D_f = \frac{w_k}{\text{unitW}} \cdot \delta d_{F,k} \cdot k_{\text{eff}}$$
-   $$\Delta D_m = \frac{\Delta D_a + \Delta D_f}{2}$$
-   $$D_a \leftarrow D_a + \Delta D_a, \qquad D_m \leftarrow D_m + \Delta D_m, \qquad D_f \leftarrow D_f + \Delta D_f$$
-   $$Trim = D_a - D_f$$
-5. Gắn cờ cảnh báo nếu $Trim < -0.005\text{ m}$ (*Trims By Head*) hoặc $Trim > 3.0\text{ m}$ (*Excessive Stern Trim*).
+Tại mỗi bước rót $m$ trong trình tự rót, tổng khối lượng và mô-men dọc tích lũy kể từ trạng thái ban đầu $(D_{a,0}, D_{m,0}, D_{f,0})$ là:
+$$W_m = \sum_{j=1}^{m} w_j, \qquad M_m = \sum_{j=1}^{m} w_j \cdot \text{LCG}_{\text{mid}, j}$$
 
-> **Lưu ý:** Vì mỗi bước đều cộng $\Delta D_m = \frac{\Delta D_a + \Delta D_f}{2}$, độ võng ban đầu $\text{Def}_0 = D_{m,0} - \frac{D_{a,0} + D_{f,0}}{2}$ được **bảo toàn** xuyên suốt quá trình rót.
+Hàm `evalCumulativeDraftState` tích phân điểm giữa $N = 16$ bước con theo đường thẳng từ $0 \to (W_m, M_m)$ (có trừ bề dày ky $t_{\text{keel}}$ khi tra bảng thủy tĩnh và hiệu chỉnh theo $\text{densRatio}$):
+- Mỗi bước con $(\Delta W = W_m/N,\; \Delta M = M_m/N)$ cập nhật $\text{Sink} = \frac{\Delta W}{100 \cdot TPC \cdot \text{densRatio}}$, $\delta T = \frac{\Delta M - \Delta W \cdot \text{LCF}_{\text{mid}}}{100 \cdot MTC \cdot \text{densRatio}}$, $\Delta D_a = \text{Sink} + \delta T \cdot r_A$, $\Delta D_f = \text{Sink} - \delta T \cdot r_F$, $\Delta D_m = \frac{\Delta D_a + \Delta D_f}{2}$.
+- Trạng thái từng bước trung gian phản ánh đúng mớn/trim thực tế khi rót từng hầm (kèm cảnh báo $Trim < -0.005\text{ m}$ hoặc $Trim > 3.0\text{ m}$), đồng thời **trạng thái cuối cùng và $W_{\max}$ hoàn toàn bất biến theo thứ tự rót** (tuân thủ nguyên lý Archimedes) và bảo toàn độ võng ban đầu $\text{Def}_0$.
 
 ---
 
 ## 5. Quy trình & Công thức tính Cargo Trimming
 
 ### 5.1. Ba nguồn xác định tổng hàng $W$
-1. **Auto (Survey):** $W = W_{\text{rem}} = W_{\text{target}} - \text{Cargo Loaded}$ (từ Draft Survey).
+1. **Auto (Survey):** $W = W_{\text{rem}} = W_{\text{target}} - |\text{Cargo Change}|$ (từ Draft Survey).
 2. **Manual:** $W$ do người dùng nhập tay.
 3. **Max Draft (Loadline):** tính $W_{\max}$ từ $D_{m,\max}$ (chi tiết ở Mục 5.4).
 
-### 5.2. Chế độ 2 Hầm (`mode === 2` — Phương pháp LCG)
+### 5.2. Chế độ 2 Hầm (`mode === 2` — Phương pháp LCG + Tinh chỉnh phi tuyến)
 Đầu vào: $(D_{a,0}, D_{m,0}, D_{f,0})$, $Trim_{\text{req}}$, tổng hàng $W > 0$, 2 hầm chọn có tọa độ $\text{LCG}_1 \ne \text{LCG}_2$ (hệ Midship, $+\text{Aft}/-\text{Fwd}$).
 
 1. **Mớn & Trim ban đầu:**
    $$QM_0 = \frac{D_{a,0} + D_{f,0} + 6 D_{m,0}}{8}, \qquad Trim_0 = D_{a,0} - D_{f,0}$$
    $$\Delta Trim = Trim_{\text{req}} - Trim_0, \qquad \Delta Trim_{\text{cm}} = 100 \cdot \Delta Trim$$
-2. **Tra thủy tĩnh tại Mid-QM:**
-   - Ở `Auto`/`Manual`: $\widehat{\text{Sink}} = \frac{W}{TPC_0 \cdot 100}$, $QM_{\text{mid}} = QM_0 + \frac{\widehat{\text{Sink}}}{2}$.
+2. **Tra thủy tĩnh tại Mid-QM (có trừ $t_{\text{keel}}$ và áp dụng $\text{densRatio} = \rho_{\text{dock}}/\rho_{\text{table}}$):**
+   - Ở `Auto`/`Manual` (và `Max Draft` khi giới hạn theo B/L): $\widehat{\text{Sink}} = \frac{W}{TPC_0 \cdot \text{densRatio} \cdot 100}$, $QM_{\text{mid}} = QM_0 + \frac{\widehat{\text{Sink}}}{2}$.
    - Ở `Max Draft`: $QM_{\text{mid}} = QM_0 + \frac{D_{m,\max} - D_{m,0}}{2}$.
    - Lấy $MTC = MTC_{\text{table}} \cdot \text{densRatio}$, $TPC = TPC_{\text{table}} \cdot \text{densRatio}$, $\text{LCF} = \text{lcfMidshipAftPos}(\text{LCF}_{\text{table}}, LBP)$.
 3. **Mômen chúi cần tạo & LCG yêu cầu của lô hàng:**
-   $$M_{\text{trim}} = \Delta Trim_{\text{cm}} \cdot MTC$$
-   $$arm_{\text{req}} = \frac{M_{\text{trim}}}{W}$$
-   $$\text{LCG}_{\text{req}} = \text{LCF} + arm_{\text{req}}$$
-4. **Giải hệ 2 phương trình phân bổ khối lượng $W_1, W_2$:**
-   $$\begin{cases} W_1 + W_2 = W \\ W_1 \cdot \text{LCG}_1 + W_2 \cdot \text{LCG}_2 = W \cdot \text{LCG}_{\text{req}} \end{cases}$$
-   $$\Rightarrow W_1 = W \cdot \frac{\text{LCG}_{\text{req}} - \text{LCG}_2}{\text{LCG}_1 - \text{LCG}_2}, \qquad W_2 = W - W_1$$
+   $$M_{\text{trim}} = \Delta Trim_{\text{cm}} \cdot MTC, \qquad arm_{\text{req}} = \frac{M_{\text{trim}}}{W}, \qquad \text{LCG}_{\text{req}} = \text{LCF} + arm_{\text{req}}$$
+4. **Giải hệ 2 phương trình sơ bộ và tinh chỉnh 1D (`refineTwoHoldTrim`) trên cân bằng phi tuyến:**
+   $$W_1 = W \cdot \frac{\text{LCG}_{\text{req}} - \text{LCG}_2}{\text{LCG}_1 - \text{LCG}_2}, \qquad W_2 = W - W_1$$
+   - Ở chế độ `Auto`/`Manual` và `Max Draft (B/L Cap)`, chạy Newton 1D giữ nguyên tổng $W$ để sai số $|Trim_{\text{final}} - Trim_{\text{req}}| < 0.1\text{ mm}$.
    - Nếu $W_1 < 0$ hoặc $W_2 < 0$: cảnh báo *Out of range* ($\text{LCG}_{\text{req}}$ nằm ngoài khoảng giữa 2 hầm).
 5. **Chạy `simulatePouringSequence`** theo thứ tự rót người dùng chọn để ra mớn sau từng bước và mớn cuối cùng.
 

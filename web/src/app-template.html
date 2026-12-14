@@ -3584,10 +3584,13 @@
   body.is-ios .draft-pill-box input {
     padding: 0 4px;
   }
-  body.is-ios .ld-rob-tbl input.rob-in,
+  body.is-ios .ld-rob-tbl input.ld-rob-in,
   body.is-ios .ld-arrdep-tbl input.num-in,
-  body.is-ios .hydro-tbl input.num-in {
+  body.is-ios .hydro-scroll input.num-in {
     min-width: 68px;
+  }
+  body.is-ios .hc-step-input {
+    width: 42px;
   }
 
   /* Platform visibility helpers */
@@ -3694,7 +3697,7 @@
     @page { size: A4 portrait; margin: 5.5mm 6.5mm; }
     body::before { display: none !important; }
     body { background: #fff !important; color: #1D2939 !important; font-family: Arial, Helvetica, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .app-header, .container, .bottom-nav, .deduct-sticky-total, .drawer-backdrop, .drawer-panel, .modal-backdrop, .toast { display: none !important; }
+    #glassBackdropCanvas, .app-header, .container, .bottom-nav, .deduct-sticky-total, .drawer-backdrop, .drawer-panel, .modal-backdrop, .toast { display: none !important; }
     #printArea { display: flex !important; flex-direction: column; min-height: 282mm; color: #1D2939; }
     .p-main-title { text-align: center; font-size: 16.5pt; font-weight: 700; letter-spacing: 2.2pt; color: #102033; margin: 0 0 6pt; }
     .p-top-rule { border: none; border-top: 1.4pt solid #16324A; margin: 0 0 7pt; }
@@ -3757,7 +3760,7 @@
           <line x1="3" y1="18" x2="21" y2="18"/>
         </svg>
       </button>
-      <div class="hdr-title-group" id="btnHeaderVessel" title="Tap to open Vessel Management">
+      <div class="hdr-title-group" id="btnHeaderVessel" role="button" tabindex="0" aria-label="Open Vessel Management" title="Tap to open Vessel Management">
         <h1 class="hdr-title">Mariner's Draft &amp; Trim</h1>
         <span class="hdr-sub"><span id="headerVesselSub">MV SAKURA QUEEN</span><span class="hdr-sub-caret">▾</span></span>
       </div>
@@ -3935,14 +3938,14 @@
       <span style="font-size:11px;color:var(--navy);font-weight:700">Tour</span>
     </button>
 
-    <div role="button" tabindex="0" class="drawer-item" id="btnTheme">
+    <div role="button" tabindex="0" class="drawer-item" id="btnTheme" aria-label="Toggle Night Bridge Mode">
       <span class="drawer-item-left">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
         </svg>
         <span>Night Bridge Mode</span>
       </span>
-      <span class="m-switch" id="themeSwitchVisual"></span>
+      <span class="m-switch" id="themeSwitchVisual" aria-hidden="true"></span>
     </div>
 
     <button type="button" class="drawer-item ios-install-only" id="btnDrawerInstallIos">
@@ -3965,7 +3968,7 @@
           <polyline points="1 4 1 10 7 10"/>
           <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
         </svg>
-        <span>Reset All to Defaults</span>
+        <span>Reset Inputs (Keep Vessel)</span>
       </span>
     </button>
   </div>
@@ -4027,7 +4030,7 @@
           <span>Dock water density (t/m³)</span>
         </div>
         <div class="density-input-wrap">
-          <input type="text" class="num-in" inputmode="text" autocomplete="off" id="sv_dens" placeholder="1.025" />
+          <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_dens" placeholder="1.025" aria-label="Dock water density (t/m³)" />
         </div>
       </div>
 
@@ -4061,21 +4064,21 @@
           <div class="hull-inputs-stack">
             <div class="draft-pill-row pos-fwd">
               <div class="draft-pill-box">
-                <input type="text" class="num-in" inputmode="text" autocomplete="off" id="sv_fp" placeholder="0.000" aria-label="Forward Port Draft" />
+                <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_fp" placeholder="0.000" aria-label="Forward Port Draft" />
                 <span class="draft-pill-unit">m</span>
               </div>
               <span class="draft-pill-connector"></span>
             </div>
             <div class="draft-pill-row pos-mid">
               <div class="draft-pill-box">
-                <input type="text" class="num-in" inputmode="text" autocomplete="off" id="sv_mp" placeholder="0.000" aria-label="Midship Port Draft" />
+                <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_mp" placeholder="0.000" aria-label="Midship Port Draft" />
                 <span class="draft-pill-unit">m</span>
               </div>
               <span class="draft-pill-connector"></span>
             </div>
             <div class="draft-pill-row pos-aft">
               <div class="draft-pill-box">
-                <input type="text" class="num-in" inputmode="text" autocomplete="off" id="sv_ap" placeholder="0.000" aria-label="Aft Port Draft" />
+                <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_ap" placeholder="0.000" aria-label="Aft Port Draft" />
                 <span class="draft-pill-unit">m</span>
               </div>
               <span class="draft-pill-connector"></span>
@@ -4153,21 +4156,21 @@
             <div class="draft-pill-row pos-fwd">
               <span class="draft-pill-connector"></span>
               <div class="draft-pill-box">
-                <input type="text" class="num-in" inputmode="text" autocomplete="off" id="sv_fs" placeholder="0.000" aria-label="Forward Starboard Draft" />
+                <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_fs" placeholder="0.000" aria-label="Forward Starboard Draft" />
                 <span class="draft-pill-unit">m</span>
               </div>
             </div>
             <div class="draft-pill-row pos-mid">
               <span class="draft-pill-connector"></span>
               <div class="draft-pill-box">
-                <input type="text" class="num-in" inputmode="text" autocomplete="off" id="sv_ms" placeholder="0.000" aria-label="Midship Starboard Draft" />
+                <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_ms" placeholder="0.000" aria-label="Midship Starboard Draft" />
                 <span class="draft-pill-unit">m</span>
               </div>
             </div>
             <div class="draft-pill-row pos-aft">
               <span class="draft-pill-connector"></span>
               <div class="draft-pill-box">
-                <input type="text" class="num-in" inputmode="text" autocomplete="off" id="sv_as" placeholder="0.000" aria-label="Aft Starboard Draft" />
+                <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_as" placeholder="0.000" aria-label="Aft Starboard Draft" />
                 <span class="draft-pill-unit">m</span>
               </div>
             </div>
@@ -4231,17 +4234,17 @@
           </div>
           <div class="mh-grid-row">
             <span class="mh-row-tag">Low d₁</span>
-            <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mDraftLo" placeholder="d₁" aria-label="Lower Draft" />
-            <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mDispLo" placeholder="Disp₁" aria-label="Lower Displacement" />
-            <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mTpcLo" placeholder="TPC₁" aria-label="Lower TPC" />
-            <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mLcfLo" placeholder="LCF₁" aria-label="Lower LCF or LCA" />
+            <input type="text" class="num-in mh-input" inputmode="decimal" autocomplete="off" id="sv_mDraftLo" placeholder="d₁" aria-label="Lower Draft" />
+            <input type="text" class="num-in mh-input" inputmode="decimal" autocomplete="off" id="sv_mDispLo" placeholder="Disp₁" aria-label="Lower Displacement" />
+            <input type="text" class="num-in mh-input" inputmode="decimal" autocomplete="off" id="sv_mTpcLo" placeholder="TPC₁" aria-label="Lower TPC" />
+            <input type="text" class="num-in mh-input" inputmode="decimal" autocomplete="off" id="sv_mLcfLo" placeholder="LCF₁" aria-label="Lower LCF or LCA" />
           </div>
           <div class="mh-grid-row">
             <span class="mh-row-tag">High d₂</span>
-            <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mDraftHi" placeholder="d₂" aria-label="Upper Draft" />
-            <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mDispHi" placeholder="Disp₂" aria-label="Upper Displacement" />
-            <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mTpcHi" placeholder="TPC₂" aria-label="Upper TPC" />
-            <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mLcfHi" placeholder="LCF₂" aria-label="Upper LCF or LCA" />
+            <input type="text" class="num-in mh-input" inputmode="decimal" autocomplete="off" id="sv_mDraftHi" placeholder="d₂" aria-label="Upper Draft" />
+            <input type="text" class="num-in mh-input" inputmode="decimal" autocomplete="off" id="sv_mDispHi" placeholder="Disp₂" aria-label="Upper Displacement" />
+            <input type="text" class="num-in mh-input" inputmode="decimal" autocomplete="off" id="sv_mTpcHi" placeholder="TPC₂" aria-label="Upper TPC" />
+            <input type="text" class="num-in mh-input" inputmode="decimal" autocomplete="off" id="sv_mLcfHi" placeholder="LCF₂" aria-label="Upper LCF or LCA" />
           </div>
 
           <!-- Inline LCA -> LCF Confirmation Box -->
@@ -4300,15 +4303,15 @@
               <div>
                 <div class="mh-mtc-side-lbl">Lower (d₁ • MTC₁)</div>
                 <div class="mh-mtc-side-inputs">
-                  <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mMctP_dLo" placeholder="d₁" aria-label="MTC +0.5m Lower Draft" />
-                  <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mMctP_vLo" placeholder="MTC₁" aria-label="MTC +0.5m Lower Value" />
+                  <input type="text" class="num-in mh-input" inputmode="decimal" autocomplete="off" id="sv_mMctP_dLo" placeholder="d₁" aria-label="MTC +0.5m Lower Draft" />
+                  <input type="text" class="num-in mh-input" inputmode="decimal" autocomplete="off" id="sv_mMctP_vLo" placeholder="MTC₁" aria-label="MTC +0.5m Lower Value" />
                 </div>
               </div>
               <div>
                 <div class="mh-mtc-side-lbl">Upper (d₂ • MTC₂)</div>
                 <div class="mh-mtc-side-inputs">
-                  <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mMctP_dHi" placeholder="d₂" aria-label="MTC +0.5m Upper Draft" />
-                  <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mMctP_vHi" placeholder="MTC₂" aria-label="MTC +0.5m Upper Value" />
+                  <input type="text" class="num-in mh-input" inputmode="decimal" autocomplete="off" id="sv_mMctP_dHi" placeholder="d₂" aria-label="MTC +0.5m Upper Draft" />
+                  <input type="text" class="num-in mh-input" inputmode="decimal" autocomplete="off" id="sv_mMctP_vHi" placeholder="MTC₂" aria-label="MTC +0.5m Upper Value" />
                 </div>
               </div>
             </div>
@@ -4325,15 +4328,15 @@
               <div>
                 <div class="mh-mtc-side-lbl">Lower (d₁ • MTC₁)</div>
                 <div class="mh-mtc-side-inputs">
-                  <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mMctM_dLo" placeholder="d₁" aria-label="MTC -0.5m Lower Draft" />
-                  <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mMctM_vLo" placeholder="MTC₁" aria-label="MTC -0.5m Lower Value" />
+                  <input type="text" class="num-in mh-input" inputmode="decimal" autocomplete="off" id="sv_mMctM_dLo" placeholder="d₁" aria-label="MTC -0.5m Lower Draft" />
+                  <input type="text" class="num-in mh-input" inputmode="decimal" autocomplete="off" id="sv_mMctM_vLo" placeholder="MTC₁" aria-label="MTC -0.5m Lower Value" />
                 </div>
               </div>
               <div>
                 <div class="mh-mtc-side-lbl">Upper (d₂ • MTC₂)</div>
                 <div class="mh-mtc-side-inputs">
-                  <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mMctM_dHi" placeholder="d₂" aria-label="MTC -0.5m Upper Draft" />
-                  <input type="text" class="num-in mh-input" inputmode="text" autocomplete="off" id="sv_mMctM_vHi" placeholder="MTC₂" aria-label="MTC -0.5m Upper Value" />
+                  <input type="text" class="num-in mh-input" inputmode="decimal" autocomplete="off" id="sv_mMctM_dHi" placeholder="d₂" aria-label="MTC -0.5m Upper Draft" />
+                  <input type="text" class="num-in mh-input" inputmode="decimal" autocomplete="off" id="sv_mMctM_vHi" placeholder="MTC₂" aria-label="MTC -0.5m Upper Value" />
                 </div>
               </div>
             </div>
@@ -4355,7 +4358,7 @@
       <span class="ledger-val-wrap" style="align-items:center">
         <span class="ledger-const-box">
           <span class="sign-prefix" style="font-size:12px">±</span>
-          <input type="text" class="num-in" inputmode="text" autocomplete="off" id="sv_constant" placeholder="0.0" />
+          <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_constant" aria-label="Constant (mt)" placeholder="0.0" />
         </span>
         <span class="ledger-unit">mt</span>
       </span>
@@ -4402,7 +4405,7 @@
         </div>
         <div class="deduct-right">
           <div class="deduct-input-box">
-            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="sv_bw" placeholder="0.0" />
+            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_bw" aria-label="Ballast Water (mt)" placeholder="0.0" />
           </div>
           <span class="deduct-unit">mt</span>
         </div>
@@ -4417,7 +4420,7 @@
         </div>
         <div class="deduct-right">
           <div class="deduct-input-box">
-            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="sv_fw" placeholder="0.0" />
+            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_fw" aria-label="Fresh Water (mt)" placeholder="0.0" />
           </div>
           <span class="deduct-unit">mt</span>
         </div>
@@ -4432,7 +4435,7 @@
         </div>
         <div class="deduct-right">
           <div class="deduct-input-box">
-            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="sv_hsfo" placeholder="0.0" />
+            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_hsfo" aria-label="Heavy Fuel Oil HSFO (mt)" placeholder="0.0" />
           </div>
           <span class="deduct-unit">mt</span>
         </div>
@@ -4447,7 +4450,7 @@
         </div>
         <div class="deduct-right">
           <div class="deduct-input-box">
-            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="sv_vlsfo" placeholder="0.0" />
+            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_vlsfo" aria-label="Very Low Sulfur Fuel Oil VLSFO (mt)" placeholder="0.0" />
           </div>
           <span class="deduct-unit">mt</span>
         </div>
@@ -4462,7 +4465,7 @@
         </div>
         <div class="deduct-right">
           <div class="deduct-input-box">
-            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="sv_lsmgo" placeholder="0.0" />
+            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_lsmgo" aria-label="Diesel Oil LSMGO (mt)" placeholder="0.0" />
           </div>
           <span class="deduct-unit">mt</span>
         </div>
@@ -4477,7 +4480,7 @@
         </div>
         <div class="deduct-right">
           <div class="deduct-input-box">
-            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="sv_lo" placeholder="0.0" />
+            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_lo" aria-label="Lubricating Oil (mt)" placeholder="0.0" />
           </div>
           <span class="deduct-unit">mt</span>
         </div>
@@ -4493,7 +4496,7 @@
         </div>
         <div class="deduct-right">
           <div class="deduct-input-box">
-            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="sv_other" placeholder="0.0" />
+            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="sv_other" aria-label="Other Deductions (mt)" placeholder="0.0" />
           </div>
           <span class="deduct-unit">mt</span>
         </div>
@@ -4510,7 +4513,7 @@
         <div class="deduct-right">
           <div class="deduct-input-box">
             <span class="sign-prefix">±</span>
-            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_constant" placeholder="0.0" />
+            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="v_constant" aria-label="Vessel Constant (mt)" placeholder="0.0" />
           </div>
           <span class="deduct-unit">mt</span>
         </div>
@@ -4588,7 +4591,7 @@
               <div class="grid-2">
                 <div class="sand-field">
                   <label for="tr_targetCargo">Target / B/L Cargo (mt)</label>
-                  <input type="text" class="num-in" inputmode="text" id="tr_targetCargo" />
+                  <input type="text" class="num-in" inputmode="decimal" id="tr_targetCargo" />
                 </div>
                 <div class="sand-field">
                   <label for="tr_autoW_ro">Auto Remaining W</label>
@@ -4601,7 +4604,7 @@
             <div id="manualCargoPanel" style="display:none">
               <div class="sand-field">
                 <label for="tr_manualW">Manual Cargo to Load W (mt)</label>
-                <input type="text" class="num-in" inputmode="text" id="tr_manualW" />
+                <input type="text" class="num-in" inputmode="decimal" id="tr_manualW" />
               </div>
             </div>
 
@@ -4609,7 +4612,7 @@
               <div class="grid-2">
                 <div class="sand-field">
                   <label for="tr_maxDm">Max MID Draft – Loadline (m)</label>
-                  <input type="text" class="num-in" inputmode="text" id="tr_maxDm" />
+                  <input type="text" class="num-in" inputmode="decimal" id="tr_maxDm" />
                 </div>
                 <div class="sand-field">
                   <label for="tr_maxW_ro">Max Cargo by Draft</label>
@@ -4628,9 +4631,9 @@
           </div>
 
           <div class="grid-3">
-            <div class="sand-field"><label for="tr_da">Initial AFT (m)</label><input type="text" class="num-in" inputmode="text" id="tr_da" /></div>
-            <div class="sand-field"><label for="tr_dm">Initial MID (m)</label><input type="text" class="num-in" inputmode="text" id="tr_dm" /></div>
-            <div class="sand-field"><label for="tr_df">Initial FWD (m)</label><input type="text" class="num-in" inputmode="text" id="tr_df" /></div>
+            <div class="sand-field"><label for="tr_da">Initial AFT (m)</label><input type="text" class="num-in" inputmode="decimal" id="tr_da" /></div>
+            <div class="sand-field"><label for="tr_dm">Initial MID (m)</label><input type="text" class="num-in" inputmode="decimal" id="tr_dm" /></div>
+            <div class="sand-field"><label for="tr_df">Initial FWD (m)</label><input type="text" class="num-in" inputmode="decimal" id="tr_df" /></div>
           </div>
 
           <div class="info-strip">
@@ -4645,7 +4648,7 @@
           <div class="stack-8">
             <span class="field-lbl">Required Trim (negative − for Head)</span>
             <div class="grid-2" style="align-items:center">
-              <input type="text" class="sand-input num-in" inputmode="text" id="tr_reqTrim" placeholder="m" />
+              <input type="text" class="sand-input num-in" inputmode="decimal" id="tr_reqTrim" aria-label="Required Trim (m)" placeholder="m" />
               <div class="pill-seg compact" id="tr_reqDir">
                 <button type="button" class="pill-seg-btn active" data-val="STERN">Stern</button>
                 <button type="button" class="pill-seg-btn" data-val="HEAD">Head</button>
@@ -4690,7 +4693,7 @@
             </div>
             <div class="sand-field">
               <label for="h3_fixedW" id="h3_fixedWLbl">Fixed Tonnage (mt)</label>
-              <input type="text" class="num-in" inputmode="text" id="h3_fixedW" />
+              <input type="text" class="num-in" inputmode="decimal" id="h3_fixedW" />
             </div>
           </div>
 
@@ -4702,8 +4705,8 @@
               <button type="button" class="pill-seg-btn" data-val="0-2">H1 : H3</button>
             </div>
             <div class="grid-2">
-              <div class="sand-field"><label for="h3_ratioA" id="h3_ratioALbl">Ratio A (%)</label><input type="text" class="num-in" inputmode="text" id="h3_ratioA" /></div>
-              <div class="sand-field"><label for="h3_ratioB" id="h3_ratioBLbl">Ratio B (%)</label><input type="text" class="num-in" inputmode="text" id="h3_ratioB" /></div>
+              <div class="sand-field"><label for="h3_ratioA" id="h3_ratioALbl">Ratio A (%)</label><input type="text" class="num-in" inputmode="decimal" id="h3_ratioA" /></div>
+              <div class="sand-field"><label for="h3_ratioB" id="h3_ratioBLbl">Ratio B (%)</label><input type="text" class="num-in" inputmode="decimal" id="h3_ratioB" /></div>
             </div>
           </div>
 
@@ -4746,16 +4749,16 @@
         </div>
         <div class="stack-8">
           <div class="ld-rob-grid">
-            <div class="sand-field"><label for="ld_robHsfo">HSFO</label><input type="text" class="num-in" inputmode="text" id="ld_robHsfo" /></div>
-            <div class="sand-field"><label for="ld_robVlsfo">VLSFO</label><input type="text" class="num-in" inputmode="text" id="ld_robVlsfo" /></div>
-            <div class="sand-field"><label for="ld_robMgo">LSMGO</label><input type="text" class="num-in" inputmode="text" id="ld_robMgo" /></div>
-            <div class="sand-field"><label for="ld_robFw">Fresh Water</label><input type="text" class="num-in" inputmode="text" id="ld_robFw" /></div>
-            <div class="sand-field"><label for="ld_robBw">Ballast / Unp.</label><input type="text" class="num-in" inputmode="text" id="ld_robBw" /></div>
-            <div class="sand-field"><label for="ld_robLo">Lube Oil</label><input type="text" class="num-in" inputmode="text" id="ld_robLo" /></div>
+            <div class="sand-field"><label for="ld_robHsfo">HSFO</label><input type="text" class="num-in" inputmode="decimal" id="ld_robHsfo" /></div>
+            <div class="sand-field"><label for="ld_robVlsfo">VLSFO</label><input type="text" class="num-in" inputmode="decimal" id="ld_robVlsfo" /></div>
+            <div class="sand-field"><label for="ld_robMgo">LSMGO</label><input type="text" class="num-in" inputmode="decimal" id="ld_robMgo" /></div>
+            <div class="sand-field"><label for="ld_robFw">Fresh Water</label><input type="text" class="num-in" inputmode="decimal" id="ld_robFw" /></div>
+            <div class="sand-field"><label for="ld_robBw">Ballast / Unp.</label><input type="text" class="num-in" inputmode="decimal" id="ld_robBw" /></div>
+            <div class="sand-field"><label for="ld_robLo">Lube Oil</label><input type="text" class="num-in" inputmode="decimal" id="ld_robLo" /></div>
           </div>
           <div class="grid-2">
-            <div class="sand-field"><label for="ld_robOther">Stores / Other (mt)</label><input type="text" class="num-in" inputmode="text" id="ld_robOther" /></div>
-            <div class="sand-field"><label for="ld_reserveDays">Reserve (days)</label><input type="text" class="num-in" inputmode="text" id="ld_reserveDays" /></div>
+            <div class="sand-field"><label for="ld_robOther">Stores / Other (mt)</label><input type="text" class="num-in" inputmode="decimal" id="ld_robOther" /></div>
+            <div class="sand-field"><label for="ld_reserveDays">Reserve (days)</label><input type="text" class="num-in" inputmode="decimal" id="ld_reserveDays" /></div>
           </div>
           <div class="info-strip" style="margin:0">
             <span>Start ROB • Const • LS:</span>
@@ -4815,11 +4818,11 @@
           <div class="grid-2">
             <div class="sand-field" id="ld_commonSfWrap">
               <label for="ld_commonSf" id="ld_commonSfLbl">Common SF (m³/mt)</label>
-              <input type="text" class="num-in" inputmode="text" id="ld_commonSf" />
+              <input type="text" class="num-in" inputmode="decimal" id="ld_commonSf" />
             </div>
             <div class="sand-field">
               <label for="ld_brokenStowPct">Broken Stowage / Loss (%)</label>
-              <input type="text" class="num-in" inputmode="text" id="ld_brokenStowPct" />
+              <input type="text" class="num-in" inputmode="decimal" id="ld_brokenStowPct" />
             </div>
           </div>
 
@@ -4853,7 +4856,7 @@
           <div class="grid-2" style="align-items:center">
             <div class="sand-field">
               <label for="ld_marginVal" id="ld_marginLbl">Safety Margin (mt)</label>
-              <input type="text" class="num-in" inputmode="text" id="ld_marginVal" />
+              <input type="text" class="num-in" inputmode="decimal" id="ld_marginVal" />
             </div>
             <div class="pill-seg compact" id="ld_marginMode">
               <button type="button" class="pill-seg-btn active" data-val="mt">mt</button>
@@ -4938,7 +4941,7 @@
         <div class="stack-10">
           <div class="amber-box-input">
             <span style="font-size:12px;font-weight:700;color:var(--text-muted);white-space:nowrap">QM Draft (m):</span>
-            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="lu_draft" style="text-align:right" />
+            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="lu_draft" aria-label="QM Draft (m)" style="text-align:right" />
           </div>
           <div class="info-strip" id="lu_hydroStrip"></div>
           <div class="table-scroll">
@@ -5014,7 +5017,7 @@
         </div>
         <div class="field-group">
           <label class="field-lbl" for="rep_targetCargo">TARGET CARGO (MT)</label>
-          <input type="text" class="sand-input num-in" inputmode="text" id="rep_targetCargo" placeholder="e.g. 178000" />
+          <input type="text" class="sand-input num-in" inputmode="decimal" id="rep_targetCargo" placeholder="e.g. 178000" />
         </div>
       </div>
 
@@ -5129,7 +5132,7 @@
           <span class="hc-bar-label" id="v_holdClassLbl">Capesize 9-Hold Bulk Carrier</span>
           <div class="hc-stepper" aria-label="Number of cargo holds">
             <button type="button" class="hc-step-btn" id="v_hcDec" aria-label="Decrease holds">−</button>
-            <input type="number" class="hc-step-input" id="v_holdCountInput" min="2" max="12" step="1" value="9" aria-label="Hold count" />
+            <input type="number" class="hc-step-input" id="v_holdCountInput" inputmode="numeric" min="2" max="12" step="1" value="9" aria-label="Hold count" />
             <span class="hc-step-unit">Holds</span>
             <button type="button" class="hc-step-btn" id="v_hcInc" aria-label="Increase holds">+</button>
           </div>
@@ -5148,40 +5151,40 @@
         <div class="grid-2">
           <div class="sand-field">
             <label for="s_lbp">LBP (m) <span class="req-star">*</span></label>
-            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="s_lbp" required placeholder="Required" />
+            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="s_lbp" required placeholder="Required" />
           </div>
           <div class="sand-field">
             <label for="v_lightship">Lightship Displacement (mt) <span class="req-star">*</span></label>
-            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_lightship" required placeholder="Required" />
+            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="v_lightship" required placeholder="Required" />
           </div>
         </div>
         <div class="grid-2">
           <div class="sand-field">
             <label for="v_refDens">Hydrostatic Table Density (t/m³) <span class="req-star">*</span></label>
-            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_refDens" required placeholder="1.025" />
+            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="v_refDens" required placeholder="1.025" />
           </div>
           <div class="sand-field">
             <label for="v_fwa">FWA (mm) <span class="req-star">*</span></label>
-            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_fwa" required placeholder="e.g. 410" />
+            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="v_fwa" required placeholder="e.g. 410" />
           </div>
         </div>
         <div class="grid-3">
           <div class="sand-field">
             <label for="v_llSummer">Summer Loadline (m) <span class="req-star">*</span></label>
-            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_llSummer" required placeholder="Required" />
+            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="v_llSummer" required placeholder="Required" />
           </div>
           <div class="sand-field">
             <label for="v_llTropical">Tropical (m) <span class="req-star">*</span></label>
-            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_llTropical" required placeholder="Required" />
+            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="v_llTropical" required placeholder="Required" />
           </div>
           <div class="sand-field">
             <label for="v_llWinter">Winter (m) <span class="req-star">*</span></label>
-            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_llWinter" required placeholder="Required" />
+            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="v_llWinter" required placeholder="Required" />
           </div>
         </div>
         <div class="sand-field">
           <label for="v_maxFwCap">Max FW Tank Capacity (m³ / mt) <span class="req-star">*</span></label>
-          <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_maxFwCap" required placeholder="Required for Loadable (e.g. 450)" />
+          <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="v_maxFwCap" required placeholder="Required for Loadable (e.g. 450)" />
         </div>
         <p class="helper-note" style="margin-top:-4px"><span class="req-star">*</span> Required vessel particulars — must be completed before saving. Max FW Tank caps FW Madeup / Supply in Loadable.</p>
       </div>
@@ -5191,15 +5194,15 @@
         <div class="sec-kicker">DRAFT MARK POSITIONS (SET A • AFT +, FWD −)</div>
         <div class="sand-field">
           <label for="m_fA">FWD mark to FP (m)</label>
-          <div class="sign-input-row"><span class="sign-prefix">±</span><input type="text" class="num-in" inputmode="text" id="m_fA" /></div>
+          <div class="sign-input-row"><span class="sign-prefix">±</span><input type="text" class="num-in" inputmode="decimal" id="m_fA" /></div>
         </div>
         <div class="sand-field">
           <label for="m_aA">AFT mark to AP (m)</label>
-          <div class="sign-input-row"><span class="sign-prefix">±</span><input type="text" class="num-in" inputmode="text" id="m_aA" /></div>
+          <div class="sign-input-row"><span class="sign-prefix">±</span><input type="text" class="num-in" inputmode="decimal" id="m_aA" /></div>
         </div>
         <div class="sand-field">
           <label for="m_mA">MID mark to Midship Perp. (m)</label>
-          <div class="sign-input-row"><span class="sign-prefix">±</span><input type="text" class="num-in" inputmode="text" id="m_mA" /></div>
+          <div class="sign-input-row"><span class="sign-prefix">±</span><input type="text" class="num-in" inputmode="decimal" id="m_mA" /></div>
         </div>
 
         <button type="button" class="expand-link-row" id="btnToggleMarks">
@@ -5217,13 +5220,13 @@
 
         <div class="collapsible-body hidden stack-8" id="marksCardBody">
           <div class="grid-3">
-            <div class="sand-field"><label for="m_fB">FWD Mark B</label><input type="text" class="num-in" inputmode="text" id="m_fB" placeholder="Opt." /></div>
-            <div class="sand-field"><label for="m_mB">MID Mark B</label><input type="text" class="num-in" inputmode="text" id="m_mB" placeholder="Opt." /></div>
-            <div class="sand-field"><label for="m_aB">AFT Mark B</label><input type="text" class="num-in" inputmode="text" id="m_aB" placeholder="Opt." /></div>
+            <div class="sand-field"><label for="m_fB">FWD Mark B</label><input type="text" class="num-in" inputmode="decimal" id="m_fB" placeholder="Opt." /></div>
+            <div class="sand-field"><label for="m_mB">MID Mark B</label><input type="text" class="num-in" inputmode="decimal" id="m_mB" placeholder="Opt." /></div>
+            <div class="sand-field"><label for="m_aB">AFT Mark B</label><input type="text" class="num-in" inputmode="decimal" id="m_aB" placeholder="Opt." /></div>
           </div>
           <div class="grid-2">
-            <div class="sand-field"><label for="m_lbmA">LBM A (m, blank=Auto)</label><input type="text" class="num-in" inputmode="text" id="m_lbmA" placeholder="Auto" /></div>
-            <div class="sand-field"><label for="m_lbmB">LBM B (m, blank=Auto)</label><input type="text" class="num-in" inputmode="text" id="m_lbmB" placeholder="Auto" /></div>
+            <div class="sand-field"><label for="m_lbmA">LBM A (m, blank=Auto)</label><input type="text" class="num-in" inputmode="decimal" id="m_lbmA" placeholder="Auto" /></div>
+            <div class="sand-field"><label for="m_lbmB">LBM B (m, blank=Auto)</label><input type="text" class="num-in" inputmode="decimal" id="m_lbmB" placeholder="Auto" /></div>
           </div>
         </div>
       </div>
@@ -5233,7 +5236,7 @@
         <div class="sec-kicker">KEEL CORRECTION</div>
         <div class="sand-field">
           <label for="v_keel">Keel plate thickness (m)</label>
-          <input type="text" class="num-in" inputmode="text" autocomplete="off" id="v_keel" placeholder="0.000" />
+          <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="v_keel" placeholder="0.000" />
         </div>
         <p class="helper-note">
           Taken off the mean draft before the hydrostatic table is read. Draft marks are cut from the bottom of the keel, while most tables are based on the top of it — this is the gap, usually 15 to 25 mm. Leave 0 if your table is already based on extreme draft.
@@ -5263,7 +5266,7 @@
           <div class="helper-note">
             <strong>Paste CSV / TSV / Semicolon data:</strong> You will choose which columns map to Draft, Disp, TPC, MTC, and LCF next.
           </div>
-          <textarea class="sand-input" id="hydroPasteArea" placeholder="draft_m,displacement_t,tpc_t_per_cm,lcf_m,mctc_t_m_per_cm&#10;5,51908.5,110.3,-9.42,1885.09"></textarea>
+          <textarea class="sand-input" id="hydroPasteArea" aria-label="Paste hydrostatic CSV data" placeholder="draft_m,displacement_t,tpc_t_per_cm,lcf_m,mctc_t_m_per_cm&#10;5,51908.5,110.3,-9.42,1885.09"></textarea>
           <div class="btn-row">
             <button type="button" class="sm-btn amber" id="btnParsePaste">Map Columns &amp; Import</button>
             <button type="button" class="sm-btn" id="btnFillSample1D">Sample CSV</button>
@@ -5272,7 +5275,7 @@
 
         <div class="collapsible-body hidden stack-8" id="hydroCardBody">
           <div class="btn-row" style="justify-content:space-between">
-            <input type="text" class="sand-input num-in" id="hydroFilterDraft" placeholder="Filter by draft (e.g. 12.5)..." style="flex:1;padding:7px 10px;display:none" />
+            <input type="text" class="sand-input num-in" id="hydroFilterDraft" aria-label="Filter hydrostatic rows by draft" placeholder="Filter by draft (e.g. 12.5)..." style="flex:1;padding:7px 10px;display:none" />
             <button type="button" class="sm-btn soft" id="btnAddHydroRow">+ Add Row</button>
           </div>
           <div class="hydro-scroll">
@@ -5300,7 +5303,7 @@
         <div class="grid-2" style="align-items:end">
           <div class="sand-field">
             <label for="s_tableUnit">Trim Table Unit (mt)</label>
-            <input type="text" class="num-in" inputmode="text" autocomplete="off" id="s_tableUnit" />
+            <input type="text" class="num-in" inputmode="decimal" autocomplete="off" id="s_tableUnit" />
           </div>
           <div class="field-group">
             <span class="field-lbl">Table Draft Unit</span>
@@ -5416,9 +5419,9 @@
 </div>
 
 <!-- ==================== BOTTOM NAVIGATION BAR ==================== -->
-<nav class="bottom-nav" id="bottomNav" role="tablist">
+<nav class="bottom-nav" id="bottomNav" aria-label="Primary navigation">
   <div class="bottom-nav-shell">
-  <div class="bottom-nav-inner">
+  <div class="bottom-nav-inner" role="tablist">
     <button type="button" class="bnav-btn active" id="tabBtnSurvey" role="tab">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="12" cy="5" r="3"/>
@@ -5536,10 +5539,6 @@
         <label for="csvColLcf">LCF (m) *</label>
         <select id="csvColLcf"></select>
       </div>
-      <div class="csv-select-field">
-        <label for="csvColTrim">Trim Filter (Opt.)</label>
-        <select id="csvColTrim"></select>
-      </div>
     </div>
 
     <div class="csv-lcf-banner" id="csvLcfBanner">Inspecting LCF column...</div>
@@ -5593,7 +5592,7 @@
           <span class="hc-bar-label">Number of Holds</span>
           <div class="hc-stepper" aria-label="Number of cargo holds">
             <button type="button" class="hc-step-btn" id="nv_hcDec" aria-label="Decrease holds">−</button>
-            <input type="number" class="hc-step-input" id="nv_holdCountInput" min="2" max="12" step="1" value="" placeholder="—" aria-label="New vessel hold count" />
+            <input type="number" class="hc-step-input" id="nv_holdCountInput" inputmode="numeric" min="2" max="12" step="1" value="" placeholder="—" aria-label="New vessel hold count" />
             <span class="hc-step-unit">Holds</span>
             <button type="button" class="hc-step-btn" id="nv_hcInc" aria-label="Increase holds">+</button>
           </div>
@@ -5602,15 +5601,15 @@
       <div class="grid-3">
         <div class="sand-field">
           <label for="nv_lbp">LBP (m)</label>
-          <input type="text" class="num-in" inputmode="text" id="nv_lbp" placeholder="220" />
+          <input type="text" class="num-in" inputmode="decimal" id="nv_lbp" placeholder="220" />
         </div>
         <div class="sand-field">
           <label for="nv_lightship">Lightship (mt)</label>
-          <input type="text" class="num-in" inputmode="text" id="nv_lightship" placeholder="12800" />
+          <input type="text" class="num-in" inputmode="decimal" id="nv_lightship" placeholder="12800" />
         </div>
         <div class="sand-field">
           <label for="nv_maxFwCap">Max FW (m³)</label>
-          <input type="text" class="num-in" inputmode="text" id="nv_maxFwCap" placeholder="450" />
+          <input type="text" class="num-in" inputmode="decimal" id="nv_maxFwCap" placeholder="450" />
         </div>
       </div>
     </div>
@@ -5938,10 +5937,10 @@
     </div>
 
     <div class="ob-dots" id="obDots" role="tablist" aria-label="Onboarding steps">
-      <button type="button" class="ob-dot active" data-ob-dot="0" aria-label="Step 1: Welcome" aria-selected="true"></button>
-      <button type="button" class="ob-dot" data-ob-dot="1" aria-label="Step 2: Draft Survey" aria-selected="false"></button>
-      <button type="button" class="ob-dot" data-ob-dot="2" aria-label="Step 3: Trimming & Loadable" aria-selected="false"></button>
-      <button type="button" class="ob-dot" data-ob-dot="3" aria-label="Step 4: Quick Vessel Setup" aria-selected="false"></button>
+      <button type="button" class="ob-dot active" role="tab" data-ob-dot="0" aria-label="Step 1: Welcome" aria-selected="true"></button>
+      <button type="button" class="ob-dot" role="tab" data-ob-dot="1" aria-label="Step 2: Draft Survey" aria-selected="false"></button>
+      <button type="button" class="ob-dot" role="tab" data-ob-dot="2" aria-label="Step 3: Trimming & Loadable" aria-selected="false"></button>
+      <button type="button" class="ob-dot" role="tab" data-ob-dot="3" aria-label="Step 4: Quick Vessel Setup" aria-selected="false"></button>
     </div>
 
     <div class="modal-actions ob-footer">
@@ -6476,11 +6475,19 @@
     };
   }
 
+  let storageCorruptWarn = false;
+  let saveStateTimer = null;
+  let lastQuotaToastAt = 0;
+
+  function sanitizeIsoDate(val) {
+    const s = String(val === undefined || val === null ? "" : val).trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : "";
+  }
+
   let state = loadState();
   let fleet = null;
   let pendingDeleteVesselId = null;
   let newVesselHoldCount = 9;
-  let newVesselTemplate = "blank";
   let cachedFullHydro = null;
   let cachedTrimTable = null;
   let hydroFilterQuery = "";
@@ -6488,7 +6495,6 @@
   let pendingCsvData = null;
   let pendingLcfConfirm = null;
   let lastSurveyCalc = { s0: null, s1: null, loadedCargo: NaN, remainingCargo: NaN, activeStageForTrim: 1 };
-  let lastFocusedNumInput = null;
   let lastTrimReport = "";
   let lastLoadableReport = "";
   let lastLoadableCalc = null;
@@ -6496,6 +6502,28 @@
   let lastPdfReport = null;
 
   const $ = (id) => document.getElementById(id);
+
+  function safeLocalStorageSet(key, value) {
+    try {
+      localStorage.setItem(key, value);
+      return true;
+    } catch (err) {
+      const now = Date.now();
+      const isQuota = err && (
+        err.name === "QuotaExceededError" ||
+        err.name === "NS_ERROR_DOM_QUOTA_REACHED" ||
+        err.code === 22 ||
+        err.code === 1014
+      );
+      if (isQuota && now - lastQuotaToastAt > 4000) {
+        lastQuotaToastAt = now;
+        try {
+          showToast("Storage full — export backup JSON & delete old surveys/vessels");
+        } catch (_) {}
+      }
+      return false;
+    }
+  }
 
   function loadState() {
     try {
@@ -6551,14 +6579,16 @@
         } else {
           merged.surveys = base.surveys;
         }
+        merged.surveys.forEach((sv) => {
+          if (sv && typeof sv === "object") sv.date = sanitizeIsoDate(sv.date);
+        });
         // Auto-migrate any AP-based saved state to unified Midship (+Aft / -Fwd) coordinates
         const savedLbp = Number(String(merged.s_lbp || "").replace(",", "."));
         if (Number.isFinite(savedLbp) && savedLbp > 0) {
-          if (merged.holds.every((h) => String(h.lcg || "").trim() !== "")) {
-            const hVals = merged.holds.map((h) => Number(String(h.lcg || "").replace(",", ".")));
-            if (hVals.every((v) => Number.isFinite(v) && v >= 0) && hVals[0] > hVals[hVals.length - 1]) {
-              merged.holds = merged.holds.map((h, i) => Object.assign({}, h, { lcg: (savedLbp / 2.0 - hVals[i]).toFixed(2) }));
-            }
+          const hVals = merged.holds.map((h) => Number(String(h.lcg || "").replace(",", ".")));
+          const hFinite = hVals.filter(Number.isFinite);
+          if (hFinite.length >= 2 && hFinite.every((v) => v >= 0) && hFinite[0] > hFinite[hFinite.length - 1] && hFinite[0] > savedLbp * 0.5) {
+            merged.holds = merged.holds.map((h, i) => Number.isFinite(hVals[i]) ? Object.assign({}, h, { lcg: (savedLbp / 2.0 - hVals[i]).toFixed(2) }) : h);
           }
           const lcfNums = merged.hydrostatics.map((r) => Number(String(r.lcf || "").replace(",", "."))).filter(Number.isFinite);
           if (!merged.lcfKeepAp && lcfNums.length && Math.min(...lcfNums) >= 0 && Math.max(...lcfNums) >= savedLbp * 0.25) {
@@ -6570,13 +6600,28 @@
         }
         return merged;
       }
-    } catch (_) {}
+    } catch (_) {
+      storageCorruptWarn = true;
+    }
     return makeDefaultState(9);
   }
 
-  function saveState() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  function flushSaveState() {
+    if (saveStateTimer) {
+      clearTimeout(saveStateTimer);
+      saveStateTimer = null;
+    }
+    safeLocalStorageSet(STORAGE_KEY, JSON.stringify(state));
     syncActiveVesselToFleet();
+  }
+
+  function saveState() {
+    if (saveStateTimer) clearTimeout(saveStateTimer);
+    saveStateTimer = setTimeout(() => {
+      saveStateTimer = null;
+      safeLocalStorageSet(STORAGE_KEY, JSON.stringify(state));
+      syncActiveVesselToFleet();
+    }, 250);
   }
 
   function num(val) {
@@ -6590,6 +6635,11 @@
   function optNum(val) {
     if (String(val || "").trim() === "") return 0;
     return num(val);
+  }
+
+  function safeOptNum(val, fallback = 0) {
+    const v = optNum(val);
+    return Number.isFinite(v) ? v : fallback;
   }
 
   function fmt(v, d = 2) { return Number.isFinite(v) ? v.toFixed(d) : "—"; }
@@ -6720,9 +6770,8 @@
       const isSigned = SIGNED_NUM_IDS.has(id) ||
         el.hasAttribute("data-lcgidx") ||
         el.getAttribute("data-hfield") === "lcf" ||
-        el.getAttribute("data-ld-field") === "sag" ||
-        el.getAttribute("data-rob-key") === "arr_const" ||
-        el.getAttribute("data-rob-key") === "dep_const";
+        el.getAttribute("data-pfield") === "sag" ||
+        el.getAttribute("data-robkey") === "const";
       const desired = isSigned ? "text" : "decimal";
       if (el.getAttribute("inputmode") !== desired) {
         el.setAttribute("inputmode", desired);
@@ -6844,6 +6893,20 @@
 
     function wrapLines(text, maxW, size, bold) {
       ctx.font = fontStr(size, bold);
+      const splitLongWord = (word) => {
+        const parts = [];
+        let seg = "";
+        for (const ch of word) {
+          if (seg && ctx.measureText(seg + ch).width > maxW) {
+            parts.push(seg);
+            seg = ch;
+          } else {
+            seg += ch;
+          }
+        }
+        if (seg) parts.push(seg);
+        return parts;
+      };
       const rawParagraphs = String(text || "").split("\n");
       const lines = [];
       for (const para of rawParagraphs) {
@@ -6851,12 +6914,15 @@
         const words = para.split(/\s+/);
         let cur = "";
         for (const word of words) {
-          const test = cur ? (cur + " " + word) : word;
-          if (ctx.measureText(test).width <= maxW || !cur) {
-            cur = test;
-          } else {
-            lines.push(cur);
-            cur = word;
+          const tokens = ctx.measureText(word).width > maxW ? splitLongWord(word) : [word];
+          for (const tok of tokens) {
+            const test = cur ? (cur + " " + tok) : tok;
+            if (ctx.measureText(test).width <= maxW || !cur) {
+              cur = test;
+            } else {
+              lines.push(cur);
+              cur = tok;
+            }
           }
         }
         if (cur) lines.push(cur);
@@ -7112,7 +7178,12 @@
 
       // 6. Remarks
       const remarkText = (report.remark || "").trim() || "-";
-      const remLines = wrapLines(remarkText, CONTENT_W - 16, 8.4, false).slice(0, 5);
+      const allRemLines = wrapLines(remarkText, CONTENT_W - 16, 8.4, false);
+      const maxRemLines = 8;
+      const remLines = allRemLines.slice(0, maxRemLines);
+      if (allRemLines.length > maxRemLines) {
+        remLines[maxRemLines - 1] = fitText(remLines[maxRemLines - 1] + "…", CONTENT_W - 16, 8.4, false);
+      }
       const remBoxH = Math.max(44, 21 + remLines.length * 11 + 5);
       if (!dryRun) {
         drawBox(LEFT, y, CONTENT_W, remBoxH, 4, "#FFFFFF", BORDER, 0.75);
@@ -7247,10 +7318,10 @@
   function lerp(a, b, f) { return a + (b - a) * f; }
 
   // Unified Midship coordinate system: Aft = +, Forward = -
-  // If an AP value (|lcf| >= 0.25*LBP) is encountered, converts automatically via LBP/2 - lcf.
+  // If a positive AP value (lcf >= 0.25*LBP) is encountered, converts automatically via LBP/2 - lcf.
   function lcfMidshipAftPos(lcf, lbp) {
     if (!Number.isFinite(lcf)) return NaN;
-    if (Math.abs(lcf) >= lbp * 0.25) return (lbp / 2.0) - lcf;
+    if (Number.isFinite(lbp) && lbp > 0 && lcf >= lbp * 0.25) return (lbp / 2.0) - lcf;
     return lcf;
   }
 
@@ -7262,12 +7333,20 @@
 
   function resolveHoldLcgMidship(holds, lbp) {
     const vals = holds.map((h) => num(h.lcg));
-    const allPos = vals.every((v) => Number.isFinite(v) && v >= 0);
-    if (allPos && vals[0] > vals[vals.length - 1]) {
-      return vals.map((v) => (lbp / 2.0) - v);
-    }
-    if (vals[0] > vals[vals.length - 1]) {
-      return vals.map((v) => Number.isFinite(v) ? -v : NaN);
+    const finiteVals = vals.filter(Number.isFinite);
+    if (finiteVals.length >= 2) {
+      const firstF = finiteVals[0];
+      const lastF = finiteVals[finiteVals.length - 1];
+      if (firstF > lastF) {
+        const allPos = finiteVals.every((v) => v >= 0);
+        // Forwardmost hold (CH1) measured from AP is always forward of midship (> 0.5*LBP)
+        if (allPos && Number.isFinite(lbp) && lbp > 0 && firstF > lbp * 0.5) {
+          return vals.map((v) => Number.isFinite(v) ? (lbp / 2.0) - v : NaN);
+        }
+        return vals.map((v) => Number.isFinite(v) ? -v : NaN);
+      }
+    } else if (finiteVals.length === 1 && Number.isFinite(lbp) && lbp > 0 && finiteVals[0] > lbp * 0.5) {
+      return vals.map((v) => Number.isFinite(v) ? (lbp / 2.0) - v : NaN);
     }
     return vals;
   }
@@ -7296,7 +7375,7 @@
     const lbp = num(state.s_lbp) > 0 ? num(state.s_lbp) : 220.0;
     const unitW = num(state.s_tableUnit) > 0 ? num(state.s_tableUnit) : 100.0;
 
-    const cleanRows = state.hydrostatics
+    const sortedRows = state.hydrostatics
       .map((r) => ({
         draft: num(r.draft),
         disp: num(r.disp),
@@ -7306,6 +7385,16 @@
       }))
       .filter((r) => Number.isFinite(r.draft) && r.tpc > 0 && r.mtc > 0 && Number.isFinite(r.lcf))
       .sort((a, b) => a.draft - b.draft);
+
+    // Deduplicate identical drafts (within 0.1 mm) so binary search & interpolation are deterministic
+    const cleanRows = [];
+    for (const r of sortedRows) {
+      if (cleanRows.length && Math.abs(cleanRows[cleanRows.length - 1].draft - r.draft) < 1e-4) {
+        cleanRows[cleanRows.length - 1] = r;
+      } else {
+        cleanRows.push(r);
+      }
+    }
 
     if (!cleanRows.length) {
       cachedFullHydro = null;
@@ -7387,43 +7476,20 @@
     const tt = cachedTrimTable || buildTrimmingTable();
     if (!tt || !tt.rows.length || !Number.isFinite(targetDraft)) return null;
 
-    const rows = tt.rows;
-    let i0 = 0, i1 = 0, f = 0, clamped = false;
-    if (rows.length === 1 || targetDraft <= rows[0].draft) {
-      i0 = 0; i1 = 0; f = 0; clamped = targetDraft < rows[0].draft;
-    } else if (targetDraft >= rows[rows.length - 1].draft) {
-      i0 = rows.length - 1; i1 = i0; f = 0; clamped = targetDraft > rows[i0].draft;
-    } else {
-      for (let i = 0; i < rows.length - 1; i++) {
-        if (targetDraft >= rows[i].draft && targetDraft <= rows[i + 1].draft) {
-          i0 = i; i1 = i + 1;
-          const span = rows[i1].draft - rows[i0].draft;
-          f = span > 1e-9 ? (targetDraft - rows[i0].draft) / span : 0;
-          break;
-        }
-      }
-    }
-
     const fullHydro = lookupHydroFull(targetDraft);
-    const r0 = rows[i0], r1 = rows[i1];
-    const disp = fullHydro
-      ? fullHydro.disp
-      : ((Number.isFinite(r0.disp) && Number.isFinite(r1.disp)) ? lerp(r0.disp, r1.disp, f) : NaN);
-    const holds = state.holds.map((_, idx) => {
-      const dA = lerp(r0.holds[idx].dA, r1.holds[idx].dA, f);
-      const dF = lerp(r0.holds[idx].dF, r1.holds[idx].dF, f);
-      return { dA, dF, dTrim: dA - dF };
-    });
+    if (!fullHydro) return null;
 
+    // Compute hold deltas directly from full-resolution hydrostatics to avoid 1m grid coarsening
+    const holds = computeHoldDeltas(fullHydro, tt.lbp, tt.unitW, state.holds);
     return {
       qmDraft: targetDraft,
       unitW: tt.unitW,
-      disp,
-      tpc: fullHydro ? fullHydro.tpc : lerp(r0.tpc, r1.tpc, f),
-      mtc: fullHydro ? fullHydro.mtc : lerp(r0.mtc, r1.mtc, f),
-      lcf: fullHydro ? fullHydro.lcf : lerp(r0.lcf, r1.lcf, f),
+      disp: fullHydro.disp,
+      tpc: fullHydro.tpc,
+      mtc: fullHydro.mtc,
+      lcf: fullHydro.lcf,
       holds,
-      clamped: clamped || !!(fullHydro && fullHydro.clamped)
+      clamped: !!fullHydro.clamped
     };
   }
 
@@ -7684,7 +7750,7 @@
       aft, mid, fwd, apparentTrim, trueTrim, meanOfMeans, quarterMean, hogSag, lookupDraft
     };
 
-    let disp, tpc, lcfRaw, lcfSurvey, mctM, mctP, mtcMean = NaN, hydroNote = "", manualInfo = null;
+    let disp, tpc, lcfRaw, lcfSurvey, mctM, mctP, mtcMean = NaN, dmz = NaN, hydroNote = "", manualInfo = null;
     if (sv.hydroMode === "manual") {
       manualInfo = evaluateManualHydro(sv, lookupDraft, lbp);
       if (!manualInfo.valid) {
@@ -7697,6 +7763,7 @@
       mctM = manualInfo.mctM;
       mctP = manualInfo.mctP;
       mtcMean = manualInfo.mtcMean;
+      dmz = mctP - mctM;
       hydroNote = manualInfo.note;
     } else {
       if (!cachedFullHydro) buildTrimmingTable();
@@ -7712,6 +7779,17 @@
       }
       disp = c.disp; tpc = c.tpc; lcfRaw = c.lcf; mctM = lo.mtc; mctP = hi.mtc; mtcMean = c.mtc;
       lcfSurvey = lcfMidshipAftPos(lcfRaw, lbp);
+      // Use actual draft span for dM/dZ so near-boundary clamping does not underestimate Nemoto STC
+      const mtcSpan = hi.draft - lo.draft;
+      if (mtcSpan > 1e-6) {
+        dmz = (hi.mtc - lo.mtc) / mtcSpan;
+      } else {
+        const rows = fh.rows;
+        const rA = lookupDraft <= fh.minDraft ? rows[0] : rows[rows.length - 2];
+        const rB = lookupDraft <= fh.minDraft ? rows[1] : rows[rows.length - 1];
+        const segSpan = rB.draft - rA.draft;
+        dmz = segSpan > 1e-6 ? ((rB.mtc - rA.mtc) / segSpan) : 0;
+      }
       const outOfRange = (lookupDraft - 0.5 < fh.minDraft - 1e-4) || (lookupDraft + 0.5 > fh.maxDraft + 1e-4);
       hydroNote = outOfRange
         ? `Table (${fmt(fh.minDraft, 2)}–${fmt(fh.maxDraft, 2)}m • clamped)`
@@ -7731,7 +7809,7 @@
     const deductibles = bw + fw + hsfo + vlsfo + lsmgo + lo + other;
 
     const firstTrimCorr = (100.0 * trueTrim * tpc * lcfSurvey) / lbp;
-    const secondTrimCorr = (50.0 * trueTrim * trueTrim * (mctP - mctM)) / lbp;
+    const secondTrimCorr = (50.0 * trueTrim * trueTrim * dmz) / lbp;
     const trimCorrDisp = disp + firstTrimCorr + secondTrimCorr;
     const correctedDisp = trimCorrDisp * (dockDens / refDens);
     const densityCorr = correctedDisp - trimCorrDisp;
@@ -7747,7 +7825,7 @@
       date: sv.date || "",
       geom,
       manualInfo,
-      hydro: { disp, tpc, lcfRaw, lcfSurvey, mctM, mctP, mtcMean, dmz: mctP - mctM, note: hydroNote },
+      hydro: { disp, tpc, lcfRaw, lcfSurvey, mctM, mctP, mtcMean, dmz, note: hydroNote },
       dockDens,
       refDens,
       deductions: { bw, fw, hsfo, vlsfo, lsmgo, lo, other, total: deductibles },
@@ -7804,11 +7882,12 @@
     }
 
     const targetCargo = num(state.v_targetCargo);
+    const isDischarging = Number.isFinite(loadedCargo) && loadedCargo < 0;
     const remainingCargo = (Number.isFinite(targetCargo) && Number.isFinite(loadedCargo))
-      ? (targetCargo - loadedCargo)
+      ? (targetCargo - Math.abs(loadedCargo))
       : NaN;
 
-    lastSurveyCalc = { s0, s1, s2, stages, loadedCargo, sourceLabel, targetCargo, remainingCargo, activeStageForTrim };
+    lastSurveyCalc = { s0, s1, s2, stages, loadedCargo, isDischarging, sourceLabel, targetCargo, remainingCargo, activeStageForTrim };
     return lastSurveyCalc;
   }
 
@@ -7853,30 +7932,41 @@
     let iDraft = findCol(["draft", "draught", "mean", "d_m", "d(m)"]);
     let iDisp = findCol(["disp", "displacement", "delta", "displ"]);
     let iTpc = findCol(["tpc", "t.p.c", "t/cm"]);
-    let iMtc = findCol(["mctc", "mtc", "m.t.c", "mt1", "moment"]);
+    let iMtc = findCol(["mctc", "mct", "mtc", "m.t.c", "mt1", "moment"]);
     let iLcf = findCol(["lcf", "l.c.f", "xf", "flotation"]);
-    let iTrim = findCol(["trim"]);
 
-    if (iDraft < 0) iDraft = 0;
+    const used = new Set([iDraft, iDisp, iTpc, iMtc, iLcf].filter((i) => i >= 0));
+    const pickFallback = (preferred) => {
+      if (preferred >= 0 && preferred < maxCols && !used.has(preferred)) {
+        used.add(preferred);
+        return preferred;
+      }
+      for (let c = 0; c < maxCols; c++) {
+        if (!used.has(c)) { used.add(c); return c; }
+      }
+      return Math.min(Math.max(0, preferred), maxCols - 1);
+    };
+
+    if (iDraft < 0) iDraft = pickFallback(0);
     if (iTpc < 0 || iMtc < 0 || iLcf < 0) {
       if (maxCols >= 5) {
-        if (iDisp < 0) iDisp = 1;
-        if (iTpc < 0) iTpc = 2;
-        if (iLcf < 0) iLcf = 3;
-        if (iMtc < 0) iMtc = 4;
+        if (iDisp < 0 && !hasHeader) iDisp = pickFallback(1);
+        if (iTpc < 0) iTpc = pickFallback(2);
+        if (iLcf < 0) iLcf = pickFallback(3);
+        if (iMtc < 0) iMtc = pickFallback(4);
       } else {
         iDisp = -1;
-        if (iTpc < 0) iTpc = 1;
-        if (iMtc < 0) iMtc = 2;
-        if (iLcf < 0) iLcf = 3;
+        if (iTpc < 0) iTpc = pickFallback(1);
+        if (iMtc < 0) iMtc = pickFallback(2);
+        if (iLcf < 0) iLcf = pickFallback(3);
       }
     }
-    return { iDraft, iDisp, iTpc, iMtc, iLcf, iTrim };
+    return { iDraft, iDisp, iTpc, iMtc, iLcf };
   }
 
   function extractMappedCsvRows(parsed, hasHeader, map) {
     const startIdx = hasHeader ? 1 : 0;
-    const raw = [];
+    const valid = [];
     for (let i = startIdx; i < parsed.rows.length; i++) {
       const cols = parsed.rows[i];
       const d = num(cols[map.iDraft]);
@@ -7884,26 +7974,47 @@
       const tpc = num(cols[map.iTpc]);
       const mtc = num(cols[map.iMtc]);
       const lcf = num(cols[map.iLcf]);
-      const tr = map.iTrim >= 0 ? num(cols[map.iTrim]) : 0;
 
-      if (map.iTrim >= 0 && Number.isFinite(tr) && Math.abs(tr) > 1e-3) continue;
       if (Number.isFinite(d) && Number.isFinite(tpc) && tpc > 0 && Number.isFinite(mtc) && mtc > 0 && Number.isFinite(lcf)) {
-        raw.push({ draft: d, disp: Number.isFinite(disp) ? disp : NaN, tpc, mtc, lcf });
+        valid.push({ draft: d, disp: Number.isFinite(disp) ? disp : NaN, tpc, mtc, lcf });
       }
     }
+
+    // Group by draft (0.1 mm bucket) to deduplicate identical draft rows in Even-Keel tables cleanly.
+    const groups = new Map();
+    for (const r of valid) {
+      const key = Math.round(r.draft * 10000);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(r);
+    }
+
+    const raw = [];
+    let dupDraftCount = 0;
+    for (const grp of groups.values()) {
+      if (grp.length > 1) dupDraftCount += grp.length - 1;
+      const r = grp[grp.length - 1];
+      raw.push({ draft: r.draft, disp: r.disp, tpc: r.tpc, mtc: r.mtc, lcf: r.lcf });
+    }
+
     raw.sort((a, b) => a.draft - b.draft);
+    raw._meta = { dupDraftCount };
     return raw;
   }
 
   // Analyze LCF column and convert to unified Midship (+Aft / -Fwd) coordinates automatically.
   // Rule:
-  //   1) If all LCF values are positive & >= 0.25*LBP (AP datum) -> Convert to Midship (+Aft/-Fwd) via LBP/2 - LCF.
+  //   1) If all LCF values are positive & >= 0.25*LBP (AP datum) -> Convert to Midship (+Aft/-Fwd) via LBP/2 - LCF (with confirmation).
   //   2) If values are Midship (< 0.25*LBP):
   //      - If increasing with draft -> already Midship (+Aft/-Fwd), keep as-is.
-  //      - If decreasing with draft -> Midship (+Fwd/-Aft), flip sign (-LCF) to (+Aft/-Fwd).
+  //      - If decreasing with draft -> possible Midship (+Fwd/-Aft), offer sign flip with confirmation.
   function analyzeAndConvertCsvLcf(rawRows) {
     const lbp = num(state.s_lbp) > 0 ? num(state.s_lbp) : 220.0;
     if (!rawRows.length) return { mode: "none", note: "No valid numeric rows found with current column mapping.", rows: [] };
+
+    const meta = rawRows._meta || {};
+    const extraNote = meta.dupDraftCount > 0
+      ? ` ⚠ ${meta.dupDraftCount} duplicate draft row(s) collapsed (Even-Keel table).`
+      : "";
 
     const lcfs = rawRows.map((r) => r.lcf);
     const minLcf = Math.min(...lcfs);
@@ -7917,7 +8028,7 @@
       const firstMid = conv(firstOrig), lastMid = conv(lastOrig);
       return {
         mode: "ap_to_midship",
-        note: `↻ All positive LCF detected (${fmt(firstOrig, 2)} → ${fmt(lastOrig, 2)} m from AP) → Auto-converting to Midship (+Aft/−Fwd): ${fmtSigned(firstMid, 2)} → ${fmtSigned(lastMid, 2)} m (LBP/2 − LCF, LBP ${fmt(lbp, 1)} m).`,
+        note: `↻ All positive LCF detected (${fmt(firstOrig, 2)} → ${fmt(lastOrig, 2)} m from AP) → Convert to Midship (+Aft/−Fwd): ${fmtSigned(firstMid, 2)} → ${fmtSigned(lastMid, 2)} m (LBP/2 − LCF, LBP ${fmt(lbp, 1)} m).${extraNote}`,
         rows: rawRows.map((r) => ({
           draft: r.draft.toFixed(2),
           disp: Number.isFinite(r.disp) ? String(r.disp) : "",
@@ -7928,13 +8039,13 @@
       };
     }
 
-    // Already Midship coordinates: verify sign direction (+Aft increases with draft)
+    // Already Midship coordinates: check sign trend (+Aft typically increases with draft)
     const alreadyAftPos = rawRows.length < 2 || (rawRows[rawRows.length - 1].lcf >= rawRows[0].lcf);
     const firstOrig = rawRows[0].lcf, lastOrig = rawRows[rawRows.length - 1].lcf;
     if (alreadyAftPos) {
       return {
         mode: "already_midship",
-        note: `✓ Midship (+Aft / −Fwd) LCF detected (${fmtSigned(firstOrig, 2)} → ${fmtSigned(lastOrig, 2)} m). Imported directly (${rawRows.length} rows).`,
+        note: `✓ Midship (+Aft / −Fwd) LCF detected (${fmtSigned(firstOrig, 2)} → ${fmtSigned(lastOrig, 2)} m). Imported directly (${rawRows.length} rows).${extraNote}`,
         rows: rawRows.map((r) => ({
           draft: r.draft.toFixed(2),
           disp: Number.isFinite(r.disp) ? String(r.disp) : "",
@@ -7947,7 +8058,7 @@
 
     return {
       mode: "flipped_to_aft_pos",
-      note: `↻ Midship (+Fwd / −Aft) detected (${fmtSigned(firstOrig, 2)} → ${fmtSigned(lastOrig, 2)} m) → Flipping sign to +Aft / −Fwd (${fmtSigned(-firstOrig, 2)} → ${fmtSigned(-lastOrig, 2)} m).`,
+      note: `⚠ Decreasing Midship LCF (${fmtSigned(firstOrig, 2)} → ${fmtSigned(lastOrig, 2)} m): may be +Fwd/−Aft. You will be asked to confirm sign before import.${extraNote}`,
       rows: rawRows.map((r) => ({
         draft: r.draft.toFixed(2),
         disp: Number.isFinite(r.disp) ? String(r.disp) : "",
@@ -7987,8 +8098,7 @@
       iDisp: Number($("csvColDisp").value),
       iTpc: Number($("csvColTpc").value),
       iMtc: Number($("csvColMtc").value),
-      iLcf: Number($("csvColLcf").value),
-      iTrim: Number($("csvColTrim").value)
+      iLcf: Number($("csvColLcf").value)
     };
 
     $("csvColDraft").innerHTML = colOptions;
@@ -7996,7 +8106,6 @@
     $("csvColTpc").innerHTML = colOptions;
     $("csvColMtc").innerHTML = colOptions;
     $("csvColLcf").innerHTML = colOptions;
-    $("csvColTrim").innerHTML = noneOpt + colOptions;
 
     const chosen = applyGuess ? guessCsvMapping(parsed, hasHeader) : prev;
     $("csvColDraft").value = String(chosen.iDraft >= 0 ? chosen.iDraft : 0);
@@ -8004,7 +8113,6 @@
     $("csvColTpc").value = String(chosen.iTpc >= 0 ? chosen.iTpc : Math.min(1, parsed.maxCols - 1));
     $("csvColMtc").value = String(chosen.iMtc >= 0 ? chosen.iMtc : Math.min(2, parsed.maxCols - 1));
     $("csvColLcf").value = String(chosen.iLcf >= 0 ? chosen.iLcf : Math.min(3, parsed.maxCols - 1));
-    $("csvColTrim").value = String(chosen.iTrim);
 
     // Preview first 3 data rows
     const previewRows = parsed.rows.slice(dataStart, dataStart + 3);
@@ -8026,8 +8134,7 @@
       iDisp: Number($("csvColDisp").value),
       iTpc: Number($("csvColTpc").value),
       iMtc: Number($("csvColMtc").value),
-      iLcf: Number($("csvColLcf").value),
-      iTrim: Number($("csvColTrim").value)
+      iLcf: Number($("csvColLcf").value)
     };
     const rawRows = extractMappedCsvRows(pendingCsvData.parsed, hasHeader, map);
     const analysis = analyzeAndConvertCsvLcf(rawRows);
@@ -8047,8 +8154,7 @@
       iDisp: Number($("csvColDisp").value),
       iTpc: Number($("csvColTpc").value),
       iMtc: Number($("csvColMtc").value),
-      iLcf: Number($("csvColLcf").value),
-      iTrim: Number($("csvColTrim").value)
+      iLcf: Number($("csvColLcf").value)
     };
     const rawRows = extractMappedCsvRows(pendingCsvData.parsed, hasHeader, map);
     if (rawRows.length < 2) { showToast("Need at least 2 valid hydrostatic rows"); return; }
@@ -8060,6 +8166,9 @@
       const firstOrig = rawRows[0].lcf, lastOrig = rawRows[rawRows.length - 1].lcf;
       const firstMid = (lbp / 2.0) - firstOrig, lastMid = (lbp / 2.0) - lastOrig;
       pendingLcfConfirm = { rawRows, analysis };
+      $("lcfConfirmTitle").textContent = "Confirm LCF Coordinate System";
+      $("btnLcfConvertMid").textContent = "Convert to Midship (+Aft / −Fwd)";
+      $("btnLcfKeepAp").textContent = "Keep as AP (+Fwd from AP)";
       $("lcfConfirmText").textContent = `All LCF values in this CSV are positive (${fmt(firstOrig, 2)} → ${fmt(lastOrig, 2)} m, measured from AP with LBP = ${fmt(lbp, 1)} m). Do you want to convert LCF to Midship (+Aft / −Fwd) or keep it from AP?`;
       $("lcfConfirmPreview").innerHTML = `
         <strong>Midship (+Aft / −Fwd):</strong> ${fmtSigned(firstMid, 2)} → ${fmtSigned(lastMid, 2)} m<br/>
@@ -8069,14 +8178,31 @@
       return;
     }
 
+    // If decreasing Midship LCF is detected, require user confirmation before flipping signs
+    if (analysis.mode === "flipped_to_aft_pos") {
+      const firstOrig = rawRows[0].lcf, lastOrig = rawRows[rawRows.length - 1].lcf;
+      pendingLcfConfirm = { rawRows, analysis };
+      $("lcfConfirmTitle").textContent = "Confirm Midship LCF Sign";
+      $("btnLcfConvertMid").textContent = "Flip Sign to +Aft / −Fwd (CSV is +Fwd)";
+      $("btnLcfKeepAp").textContent = "Keep Original Signs (CSV is +Aft)";
+      $("lcfConfirmText").textContent = `Midship LCF decreases with draft (${fmtSigned(firstOrig, 2)} → ${fmtSigned(lastOrig, 2)} m). If your table uses +Fwd / −Aft, flip the sign; if it already uses +Aft / −Fwd, keep original signs.`;
+      $("lcfConfirmPreview").innerHTML = `
+        <strong>Flip to +Aft / −Fwd:</strong> ${fmtSigned(-firstOrig, 2)} → ${fmtSigned(-lastOrig, 2)} m<br/>
+        <strong>Keep Original:</strong> ${fmtSigned(firstOrig, 2)} → ${fmtSigned(lastOrig, 2)} m
+      `;
+      $("lcfConfirmModal").classList.add("open");
+      return;
+    }
+
     finalizeCsvImport(rawRows, analysis, false);
   }
 
-  function finalizeCsvImport(rawRows, analysis, keepAp) {
+  function finalizeCsvImport(rawRows, analysis, keepOriginal) {
     const lbp = num(state.s_lbp) > 0 ? num(state.s_lbp) : 220.0;
+    const keepAp = keepOriginal && analysis.mode === "ap_to_midship";
     let finalRows;
-    if (keepAp) {
-      state.lcfKeepAp = true;
+    if (keepOriginal) {
+      state.lcfKeepAp = keepAp;
       finalRows = rawRows.map((r) => ({
         draft: r.draft.toFixed(2),
         disp: Number.isFinite(r.disp) ? String(r.disp) : "",
@@ -8087,10 +8213,11 @@
     } else {
       state.lcfKeepAp = false;
       finalRows = analysis.rows;
-      // Ensure Hold LCGs are normalized to Midship (+Aft / -Fwd)
+      // Ensure Hold LCGs are normalized to Midship (+Aft / -Fwd) if entered from AP
       const holdLcgsMid = resolveHoldLcgMidship(state.holds, lbp);
       const hRaw = state.holds.map((h) => num(h.lcg));
-      if (hRaw.every((v) => Number.isFinite(v) && v >= 0) && hRaw[0] > hRaw[hRaw.length - 1]) {
+      const hFin = hRaw.filter(Number.isFinite);
+      if (hFin.length >= 2 && hFin.every((v) => v >= 0) && hFin[0] > hFin[hFin.length - 1] && hFin[0] > lbp * 0.5) {
         state.holds = state.holds.map((h, i) => Number.isFinite(holdLcgsMid[i]) ? Object.assign({}, h, { lcg: holdLcgsMid[i].toFixed(2) }) : h);
       }
     }
@@ -8107,41 +8234,90 @@
     const ttCount = cachedTrimTable ? cachedTrimTable.rows.length : 0;
     const convTag = keepAp
       ? " • Kept LCF from AP"
-      : (analysis.mode === "ap_to_midship"
-        ? " • Converted AP → Midship (+Aft/−Fwd)"
-        : (analysis.mode === "flipped_to_aft_pos" ? " • Flipped to +Aft/−Fwd" : " • Midship (+Aft/−Fwd)"));
+      : (keepOriginal
+        ? " • Kept Midship (+Aft/−Fwd)"
+        : (analysis.mode === "ap_to_midship"
+          ? " • Converted AP → Midship (+Aft/−Fwd)"
+          : (analysis.mode === "flipped_to_aft_pos" ? " • Flipped to +Aft/−Fwd" : " • Midship (+Aft/−Fwd)")));
     showToast(`Imported ${finalRows.length} rows (${ttCount} Trim steps)${convTag}`);
   }
 
-  // ==================== POURING SEQUENCE SIMULATOR ====================
+  // ==================== POURING SEQUENCE SIMULATOR (ORDER-INVARIANT EQUILIBRIUM) ====================
+  function evalCumulativeDraftState(da0, dm0, df0, totalW, totalMomentMid, densRatio = 1.0, subSteps = 16) {
+    const ratio = (Number.isFinite(densRatio) && densRatio > 0) ? densRatio : 1.0;
+    const lbp = num(state.s_lbp) > 0 ? num(state.s_lbp) : 220.0;
+    const keel = Math.max(0, safeOptNum(state.v_keel, 0));
+    let da = da0, dm = dm0, df = df0, clamped = false;
+    if ((Math.abs(totalW) < 1e-12 && Math.abs(totalMomentMid) < 1e-12) || !Number.isFinite(totalW) || !Number.isFinite(totalMomentMid)) {
+      return { da, dm, df, qm: calcQM(da, dm, df), trim: da - df, clamped: false };
+    }
+    const N = Math.max(1, subSteps);
+    const dW = totalW / N;
+    const dM = totalMomentMid / N;
+    for (let s = 0; s < N; s++) {
+      const qmCur = calcQM(da, dm, df);
+      const dLookup0 = Math.max(0.01, qmCur - keel);
+      const h0 = lookupHydroFull(dLookup0);
+      if (!h0) break;
+      const lcf0 = lcfMidshipAftPos(h0.lcf, lbp);
+      const xAp0 = Math.max(0.1 * lbp, Math.min(0.9 * lbp, lbp / 2.0 - lcf0));
+      const rA0 = xAp0 / lbp;
+      const sink0 = dW / (h0.tpc * ratio * 100.0);
+      const dT0 = (dM - dW * lcf0) / (h0.mtc * ratio * 100.0);
+      const estDm = sink0 + dT0 * (rA0 - 0.5);
+
+      const dLookupMid = Math.max(0.01, qmCur + estDm / 2.0 - keel);
+      const h = lookupHydroFull(dLookupMid) || h0;
+      if (h0.clamped || h.clamped) clamped = true;
+      const lcf = lcfMidshipAftPos(h.lcf, lbp);
+      const xAp = Math.max(0.1 * lbp, Math.min(0.9 * lbp, lbp / 2.0 - lcf));
+      const rA = xAp / lbp, rF = 1.0 - rA;
+      const sink = dW / (h.tpc * ratio * 100.0);
+      const dT = (dM - dW * lcf) / (h.mtc * ratio * 100.0);
+      const stepDA = sink + dT * rA;
+      const stepDF = sink - dT * rF;
+      const stepDM = (stepDA + stepDF) / 2.0;
+      da += stepDA; dm += stepDM; df += stepDF;
+    }
+    return { da, dm, df, qm: calcQM(da, dm, df), trim: da - df, clamped };
+  }
+
   function simulatePouringSequence(da0, dm0, df0, orderedSteps, densRatio = 1.0) {
-    const effFactor = (Number.isFinite(densRatio) && densRatio > 0) ? (1.0 / densRatio) : 1.0;
-    let curDa = da0, curDm = dm0, curDf = df0;
+    const lbp = num(state.s_lbp) > 0 ? num(state.s_lbp) : 220.0;
+    const keel = Math.max(0, safeOptNum(state.v_keel, 0));
+    const holdLcgsMid = resolveHoldLcgMidship(state.holds, lbp);
+
+    let prevDa = da0, prevDm = dm0, prevDf = df0;
+    let cumW = 0, cumM = 0;
     const stages = [{
       step: 0, label: "Initial", holdIdx: null, holdName: null, weightMt: 0,
       pouredMap: {}, tableDA: null, tableDF: null, stepDA: 0, stepDM: 0, stepDF: 0,
-      da: curDa, dm: curDm, df: curDf, qm: calcQM(curDa, curDm, curDf), trim: curDa - curDf,
-      flag: (curDa - curDf) < -0.005 ? "By Head" : "", clamped: false
+      da: prevDa, dm: prevDm, df: prevDf, qm: calcQM(prevDa, prevDm, prevDf), trim: prevDa - prevDf,
+      flag: (prevDa - prevDf) < -0.005 ? "By Head" : "", clamped: false
     }];
 
     const pouredSoFar = {};
     orderedSteps.forEach((st, idx) => {
-      const curQm = calcQM(curDa, curDm, curDf);
-      let lu = lookupTrimTable(curQm);
-      if (lu && lu.holds[st.holdIdx]) {
-        const h0 = lu.holds[st.holdIdx];
-        const estDM = ((st.weightMt / lu.unitW) * (h0.dA + h0.dF) * effFactor) / 2.0;
-        lu = lookupTrimTable(curQm + estDM / 2.0) || lu;
+      const lcgMid = holdLcgsMid[st.holdIdx];
+      const w = Number.isFinite(st.weightMt) ? st.weightMt : 0;
+      if (Number.isFinite(lcgMid)) {
+        cumW += w;
+        cumM += w * lcgMid;
       }
-      const hCell = lu ? lu.holds[st.holdIdx] : { dA: 0, dF: 0 };
-      const unitW = lu ? lu.unitW : 100;
-      const stepDA = (st.weightMt / unitW) * hCell.dA * effFactor;
-      const stepDF = (st.weightMt / unitW) * hCell.dF * effFactor;
-      const stepDM = (stepDA + stepDF) / 2.0;
+      const prevQm = calcQM(prevDa, prevDm, prevDf);
+      // Evaluate cumulative equilibrium directly from initial drafts so final state is order-invariant
+      const eq = evalCumulativeDraftState(da0, dm0, df0, cumW, cumM, densRatio, 16);
+      const stepDA = eq.da - prevDa;
+      const stepDM = eq.dm - prevDm;
+      const stepDF = eq.df - prevDf;
 
-      curDa += stepDA; curDm += stepDM; curDf += stepDF;
-      pouredSoFar[st.holdIdx] = (pouredSoFar[st.holdIdx] || 0) + st.weightMt;
-      const newTrim = curDa - curDf;
+      const luMid = lookupTrimTable(Math.max(0.01, (prevQm + eq.qm) / 2.0 - keel));
+      const hCell = (luMid && luMid.holds[st.holdIdx]) ? luMid.holds[st.holdIdx] : { dA: 0, dF: 0 };
+      const unitW = luMid ? luMid.unitW : 100;
+
+      prevDa = eq.da; prevDm = eq.dm; prevDf = eq.df;
+      pouredSoFar[st.holdIdx] = (pouredSoFar[st.holdIdx] || 0) + w;
+      const newTrim = eq.trim;
 
       let flag = "";
       if (newTrim < -0.005) flag = "⚠ Trims By Head at this step";
@@ -8149,11 +8325,11 @@
 
       stages.push({
         step: idx + 1, label: `Step ${idx + 1}: ${st.name}`, holdIdx: st.holdIdx, holdName: st.name,
-        weightMt: st.weightMt, pouredMap: Object.assign({}, pouredSoFar),
+        weightMt: w, pouredMap: Object.assign({}, pouredSoFar),
         tableDA: hCell.dA, tableDF: hCell.dF, unitW,
         stepDA, stepDM, stepDF,
-        da: curDa, dm: curDm, df: curDf, qm: calcQM(curDa, curDm, curDf), trim: newTrim,
-        flag, clamped: !!(lu && lu.clamped)
+        da: eq.da, dm: eq.dm, df: eq.df, qm: eq.qm, trim: newTrim,
+        flag, clamped: !!(eq.clamped || (luMid && luMid.clamped))
       });
     });
     return stages;
@@ -8424,8 +8600,8 @@
       const cell = sampleLu ? sampleLu.holds[idx] : null;
       return `<tr>
         <td style="text-align:left;font-weight:800;color:var(--text)">${esc(h.name)}</td>
-        <td><input type="text" class="num-in" inputmode="text" autocomplete="off" data-lcgidx="${idx}" value="${esc(h.lcg)}" /></td>
-        <td><input type="text" class="num-in" inputmode="text" autocomplete="off" data-capidx="${idx}" value="${esc(h.cap || "")}" /></td>
+        <td><input type="text" class="num-in" inputmode="decimal" autocomplete="off" data-lcgidx="${idx}" value="${esc(h.lcg)}" /></td>
+        <td><input type="text" class="num-in" inputmode="decimal" autocomplete="off" data-capidx="${idx}" value="${esc(h.cap || "")}" /></td>
         <td style="color:var(--navy);font-weight:700">${cell ? fmtSigned(cell.dA * scale, dec) : "—"}</td>
         <td style="color:var(--amber-dark);font-weight:700">${cell ? fmtSigned(cell.dF * scale, dec) : "—"}</td>
         <td style="font-weight:800">${cell ? fmtSigned(cell.dTrim * scale, dec) : "—"}</td>
@@ -8455,11 +8631,11 @@
       if (q && !String(r.draft).includes(q)) continue;
       if (!isLarge || idx === editingHydroIdx) {
         htmlParts.push(`<tr>
-          <td><input type="text" class="num-in" inputmode="text" autocomplete="off" data-hyidx="${idx}" data-hfield="draft" value="${esc(r.draft)}" /></td>
-          <td><input type="text" class="num-in" inputmode="text" autocomplete="off" data-hyidx="${idx}" data-hfield="disp" value="${esc(r.disp || "")}" /></td>
-          <td><input type="text" class="num-in" inputmode="text" autocomplete="off" data-hyidx="${idx}" data-hfield="tpc" value="${esc(r.tpc)}" /></td>
-          <td><input type="text" class="num-in" inputmode="text" autocomplete="off" data-hyidx="${idx}" data-hfield="mtc" value="${esc(r.mtc)}" /></td>
-          <td><input type="text" class="num-in" inputmode="text" autocomplete="off" data-hyidx="${idx}" data-hfield="lcf" value="${esc(r.lcf)}" /></td>
+          <td><input type="text" class="num-in" inputmode="decimal" autocomplete="off" data-hyidx="${idx}" data-hfield="draft" value="${esc(r.draft)}" /></td>
+          <td><input type="text" class="num-in" inputmode="decimal" autocomplete="off" data-hyidx="${idx}" data-hfield="disp" value="${esc(r.disp || "")}" /></td>
+          <td><input type="text" class="num-in" inputmode="decimal" autocomplete="off" data-hyidx="${idx}" data-hfield="tpc" value="${esc(r.tpc)}" /></td>
+          <td><input type="text" class="num-in" inputmode="decimal" autocomplete="off" data-hyidx="${idx}" data-hfield="mtc" value="${esc(r.mtc)}" /></td>
+          <td><input type="text" class="num-in" inputmode="decimal" autocomplete="off" data-hyidx="${idx}" data-hfield="lcf" value="${esc(r.lcf)}" /></td>
           <td><button type="button" class="sm-btn danger" data-delhy="${idx}" title="Remove row">×</button></td>
         </tr>`);
       } else {
@@ -8787,13 +8963,21 @@
   }
 
   // ==================== RENDER TAB 5: REPORT (INITIAL / INTERMEDIATE / FINAL / COMPARISON) ====================
+  function getActiveReportDateIdx() {
+    const rv = String(state.reportView);
+    if (rv === "0") return 0;
+    if (rv === "1") return 1;
+    if (rv === "compare" && state.comparePair === "0-1") return 1;
+    return 2;
+  }
+
   function renderReportTab() {
     const calc = recomputeAllSurveys();
     const { s0, s1, s2, stages, loadedCargo, sourceLabel, targetCargo, remainingCargo } = calc;
     const rv = state.reportView; // "0" | "1" | "2" | "compare"
     setSegActive("reportTypePill", rv);
 
-    const activeDateIdx = rv === "0" ? 0 : (rv === "1" ? 1 : 2);
+    const activeDateIdx = getActiveReportDateIdx();
     const dateLabels = ["REPORT DATE (INITIAL SURVEY)", "REPORT DATE (INTERMEDIATE SURVEY)", "REPORT DATE (FINAL SURVEY)"];
     $("repDateLbl").textContent = dateLabels[activeDateIdx];
 
@@ -8819,7 +9003,7 @@
     if (!activeSig) {
       $("signaturesWrap").innerHTML = state.signatures.map((sig, i) => `
         <div class="sig-row">
-          <div class="sig-check-lbl" data-sigchk="${i}">
+          <div class="sig-check-lbl" data-sigchk="${i}" role="checkbox" tabindex="0" aria-checked="${sig.enabled ? "true" : "false"}">
             <span class="amber-chk ${sig.enabled ? "checked" : ""}">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
             </span>
@@ -8845,6 +9029,10 @@
       ? (cargoDiff >= 0 ? "CARGO LOADED" : "CARGO DISCHARGED")
       : "CARGO CHANGE";
 
+    const hasKeelReport = safeOptNum(state.v_keel, 0) > 1e-6;
+    const remLbl = calc.isDischarging ? "Remaining to Discharge" : "Remaining to Load";
+    const doneLbl = calc.isDischarging ? "Discharged" : "Loaded";
+
     if (rv === "compare") {
       const val = (st, fn) => (st && st.valid ? fn(st) : "—");
       const endColHdr = pairEndIdx === 1 ? "INTERM." : "FINAL";
@@ -8854,6 +9042,7 @@
         ["Draft at MP (m)", val(s0, (s) => fmt(s.geom.mid, 4)), val(endStage, (s) => fmt(s.geom.mid, 4))],
         ["Draft at AP (m)", val(s0, (s) => fmt(s.geom.aft, 4)), val(endStage, (s) => fmt(s.geom.aft, 4))],
         ["Quarter Mean (m)", val(s0, (s) => fmt(s.geom.quarterMean, 4)), val(endStage, (s) => fmt(s.geom.quarterMean, 4))],
+        ...(hasKeelReport ? [["Lookup Draft (QM − Keel, m)", val(s0, (s) => fmt(s.geom.lookupDraft, 4)), val(endStage, (s) => fmt(s.geom.lookupDraft, 4))]] : []),
         ["Actual Trim (m)", val(s0, (s) => fmtSigned(s.geom.trueTrim, 4)), val(endStage, (s) => fmtSigned(s.geom.trueTrim, 4))],
         ["Mean Disp (mt)", val(s0, (s) => fmtComma(s.hydro.disp, 1)), val(endStage, (s) => fmtComma(s.hydro.disp, 1))],
         ["LCF ⊗ +Aft (m)", val(s0, (s) => fmtSigned(s.hydro.lcfSurvey, 2)), val(endStage, (s) => fmtSigned(s.hydro.lcfSurvey, 2))],
@@ -8888,9 +9077,9 @@
               <div class="kpi-sub">${endName} Net − Initial Net</div>
             </div>
             <div class="kpi-box amber">
-              <div class="kpi-lbl">Remaining to Load</div>
+              <div class="kpi-lbl">${remLbl}</div>
               <div class="kpi-val">${Number.isFinite(remainingCargo) ? fmtComma(remainingCargo, 1) + " mt" : "—"}</div>
-              <div class="kpi-sub">Target ${fmtComma(targetCargo, 0)} − Loaded ${fmtComma(loadedCargo, 1)}</div>
+              <div class="kpi-sub">Target ${fmtComma(targetCargo, 0)} − ${doneLbl} ${fmtComma(Math.abs(loadedCargo), 1)}</div>
             </div>
           </div>
         </div>
@@ -8898,7 +9087,7 @@
           <table class="spec-table">
             <thead><tr><th style="text-align:left;padding-left:16px">ITEM</th><th style="text-align:right">INITIAL</th><th style="text-align:right;padding-right:16px">${endColHdr}</th></tr></thead>
             <tbody>
-              ${rows.map((r) => `<tr class="${r[3] ? "total-row" : ""}"><td class="lbl-col" style="padding-left:16px">${r[0]}</td><td class="num-col">${r[1]}</td><td class="num-col" style="padding-right:16px">${r[2]}</td></tr>`).join("")}
+              ${rows.map((r) => `<tr class="${r[3] ? "total-row" : ""}"><td class="lbl-col" style="padding-left:16px">${esc(r[0])}</td><td class="num-col">${esc(r[1])}</td><td class="num-col" style="padding-right:16px">${esc(r[2])}</td></tr>`).join("")}
             </tbody>
           </table>
         </div>
@@ -8918,6 +9107,7 @@
           ${sRow(`Hull Deflection (${hogLbl})`, `${fmt(Math.abs(g.hogSag), 4)} m`)}
           ${sRow("Mean of Means", `${fmt(g.meanOfMeans, 4)} m`)}
           ${sRow("Quarter Mean (MMM)", `${fmt(g.quarterMean, 4)} m`)}
+          ${hasKeelReport ? sRow("Lookup Draft (QM − Keel)", `${fmt(g.lookupDraft, 4)} m`) : ""}
           ${sRow("Actual Trim", `${fmtSigned(g.trueTrim, 4)} m`)}
           ${sRow("Displacement at Mean Draft", `${fmtComma(s.hydro.disp, 1)} mt`)}
           ${sRow("LCF (⊗ +Aft / −Fwd)", `${fmtSigned(s.hydro.lcfSurvey, 2)} m`)}
@@ -9073,6 +9263,7 @@
     const lsStr = Number.isFinite(lsNum) ? `${fmtComma(lsNum, 1)} mt` : "-";
     const constNum = optNum(state.v_constant);
     const constStr = Number.isFinite(constNum) ? `${fmtComma(constNum, 1)} mt` : "-";
+    const hasKeel = safeOptNum(state.v_keel, 0) > 1e-6;
 
     const calcRows = [];
     const deductRows = [];
@@ -9092,6 +9283,7 @@
       cBand("TRIM CORRECTIONS");
       cRow("Mean of Means (m)", (s) => fmt(s.geom.meanOfMeans, 4));
       cRow("Quarter Mean (m)", (s) => fmt(s.geom.quarterMean, 4));
+      if (hasKeel) cRow("Lookup Draft (QM−Keel)", (s) => fmt(s.geom.lookupDraft, 4));
       cRow("Actual Trim (m)", (s) => fmtSigned(s.geom.trueTrim, 4));
       cRow("Displacement (mt)", (s) => fmtComma(s.hydro.disp, 1));
       cRow("LCF (+Aft, m)", (s) => fmtSigned(s.hydro.lcfSurvey, 2));
@@ -9118,8 +9310,8 @@
       dRow("Diesel Oil (LSMGO, mt)", v0((s) => fmtComma(s.deductions.lsmgo, 1)), v1((s) => fmtComma(s.deductions.lsmgo, 1)));
       dRow("Lubricating Oil (mt)", v0((s) => fmtComma(s.deductions.lo, 1)), v1((s) => fmtComma(s.deductions.lo, 1)));
       dRow("Other Deductions", v0((s) => fmtComma(s.deductions.other, 1)), v1((s) => fmtComma(s.deductions.other, 1)));
-      dRow("Constant (mt)", constNumStr, constNumStr);
       dRow("TOTAL DEDUCTIBLES", v0((s) => fmtComma(s.deductions.total, 1)), v1((s) => fmtComma(s.deductions.total, 1)), "subtle");
+      dRow("Constant (mt)", constNumStr, constNumStr);
 
       const cargoLabel = Number.isFinite(cargoDiff)
         ? (cargoDiff >= 0 ? "CARGO LOADED" : "CARGO DISCHARGED")
@@ -9137,7 +9329,7 @@
         resultRows.push({ type: "row", label: "Target / B/L Cargo", col1: `${fmtComma(calc.targetCargo, 0)} mt`, col2: "", tone: "none" });
         resultRows.push({
           type: "row",
-          label: "Remaining to Load",
+          label: calc.isDischarging ? "Remaining to Discharge" : "Remaining to Load",
           col1: Number.isFinite(calc.remainingCargo) ? `${fmtComma(calc.remainingCargo, 1)} mt` : "-",
           col2: "",
           tone: "subtle"
@@ -9158,6 +9350,7 @@
       cBand("TRIM CORRECTIONS");
       cRow("Mean of Means", vs((s) => `${fmt(s.geom.meanOfMeans, 4)} m`));
       cRow("Quarter Mean (MMM)", vs((s) => `${fmt(s.geom.quarterMean, 4)} m`));
+      if (hasKeel) cRow("Lookup Draft (QM − Keel)", vs((s) => `${fmt(s.geom.lookupDraft, 4)} m`));
       cRow("Actual Trim", vs((s) => `${fmtSigned(s.geom.trueTrim, 4)} m`));
       cRow("Displacement", vs((s) => `${fmtComma(s.hydro.disp, 1)} mt`));
       cRow("LCF (+Aft)", vs((s) => `${fmtSigned(s.hydro.lcfSurvey, 2)} m`));
@@ -9182,8 +9375,8 @@
       dRow("Diesel Oil (LSMGO)", vs((s) => `${fmtComma(s.deductions.lsmgo, 1)} mt`));
       dRow("Lubricating Oil", vs((s) => `${fmtComma(s.deductions.lo, 1)} mt`));
       dRow("Other Deductions", vs((s) => `${fmtComma(s.deductions.other, 1)} mt`));
-      dRow("Constant", constStr);
       dRow("TOTAL DEDUCTIBLES", vs((s) => `${fmtComma(s.deductions.total, 1)} mt`), "subtle");
+      dRow("Constant", constStr);
 
       resultRows.push({ type: "row", label: `${activeStageName} Net Displacement`, col1: vs((s) => `${fmtComma(s.netDisp, 1)} mt`), col2: "", tone: "strong" });
       resultRows.push({ type: "row", label: "Cargo on Board (Est.)", col1: vs((s) => `${fmtComma(s.cargoOnBoard, 1)} mt`), col2: "", tone: "subtle" });
@@ -9339,9 +9532,9 @@
     const calc = recomputeAllSurveys();
     const res = calc.stages[stageIdx];
     if (!res || !res.valid) { showToast("Complete the survey drafts first"); return; }
-    state.tr_da = res.geom.aft.toFixed(2);
-    state.tr_dm = res.geom.mid.toFixed(2);
-    state.tr_df = res.geom.fwd.toFixed(2);
+    state.tr_da = res.geom.aft.toFixed(3);
+    state.tr_dm = res.geom.mid.toFixed(3);
+    state.tr_df = res.geom.fwd.toFixed(3);
     if (state.cargoSource !== "maxdraft" && Number.isFinite(calc.remainingCargo) && calc.remainingCargo > 0) {
       state.cargoSource = "auto";
     }
@@ -9465,28 +9658,24 @@
     const targetDf = maxDm - def0 - reqTrimM / 2.0;
     const targetQm = calcQM(targetDa, maxDm, targetDf);
     const lbp = num(state.s_lbp) > 0 ? num(state.s_lbp) : 220.0;
+    const keel = Math.max(0, safeOptNum(state.v_keel, 0));
 
-    let midQm = (initQm + targetQm) / 2.0;
-    let luMid = lookupTrimTable(midQm);
+    const midQm = initQm + deltaDm / 2.0;
+    const luMid = lookupTrimTable(Math.max(0.01, midQm - keel));
     if (!luMid) return { valid: false, error: "Import or enter valid Hydrostatic Data in Edit Vessel." };
 
-    let estW = 0, sinkM = 0, trimEffectM = 0, effTpc = 0, lcfMid = 0;
-    for (let k = 0; k < 3; k++) {
-      luMid = lookupTrimTable(midQm) || luMid;
-      lcfMid = lcfMidshipAftPos(luMid.lcf, lbp);
-      const xLcfAp = Math.max(0.1 * lbp, Math.min(0.9 * lbp, lbp / 2.0 - lcfMid));
-      const effLcfMid = lbp / 2.0 - xLcfAp;
-      trimEffectM = deltaTrimM * (effLcfMid / lbp);
-      sinkM = deltaDm + trimEffectM;
-      if (sinkM <= 1e-6) {
-        return { valid: false, error: "Required trim change alone exceeds Max MID Draft (available sinkage ≤ 0)." };
-      }
-      effTpc = luMid.tpc * densInfo.ratio;
-      estW = sinkM * 100.0 * effTpc;
-      midQm = initQm + deltaDm / 2.0;
+    const lcfMid = lcfMidshipAftPos(luMid.lcf, lbp);
+    const xLcfAp = Math.max(0.1 * lbp, Math.min(0.9 * lbp, lbp / 2.0 - lcfMid));
+    const effLcfMid = lbp / 2.0 - xLcfAp;
+    const trimEffectM = deltaTrimM * (effLcfMid / lbp);
+    const sinkM = deltaDm + trimEffectM;
+    if (sinkM <= 1e-6) {
+      return { valid: false, error: "Required trim change alone exceeds Max MID Draft (available sinkage ≤ 0)." };
     }
+    const effTpc = luMid.tpc * densInfo.ratio;
+    const estW = sinkM * 100.0 * effTpc;
 
-    const luEnd = lookupTrimTable(targetQm);
+    const luEnd = lookupTrimTable(Math.max(0.01, targetQm - keel));
     const clamped = !!(luMid.clamped || (luEnd && luEnd.clamped));
     return {
       valid: true, estW, maxDm, deltaDm, trimEffectM, sinkM,
@@ -9543,15 +9732,102 @@
     return { weights, weightsByIdx, details, constraintNote };
   }
 
+  function refreshThreeHoldDetails(alloc, W, validSel, selHolds, da0, dm0, df0, densRatio) {
+    const lbp = num(state.s_lbp) > 0 ? num(state.s_lbp) : 220.0;
+    const keel = Math.max(0, safeOptNum(state.v_keel, 0));
+    const holdLcgsMid = resolveHoldLcgMidship(state.holds, lbp);
+    const totalM = validSel.reduce((acc, idx, s) => acc + alloc.weights[s] * holdLcgsMid[idx], 0);
+    const initQm = calcQM(da0, dm0, df0);
+    const eq = evalCumulativeDraftState(da0, dm0, df0, W, totalM, densRatio, 16);
+    const effMidQm = (initQm + eq.qm) / 2.0;
+    const luEff = lookupTrimTable(Math.max(0.01, effMidQm - keel));
+    if (!luEff) return alloc;
+    const effFactor = (Number.isFinite(densRatio) && densRatio > 0) ? (1.0 / densRatio) : 1.0;
+    const details = [0, 1, 2].map((s) => {
+      const w = alloc.weights[s];
+      const hc = luEff.holds[validSel[s]];
+      const dA = (w / luEff.unitW) * hc.dA * effFactor;
+      const dF = (w / luEff.unitW) * hc.dF * effFactor;
+      return { name: selHolds[s].name, w, pct: (w / W) * 100, dA, dM: (dA + dF) / 2, dF, dT: dA - dF };
+    });
+    return Object.assign({}, alloc, { details, effMidQm });
+  }
+
+  function refineTwoHoldTrim(da0, dm0, df0, W, reqTrimM, lcg1, lcg2, initW1, densRatio) {
+    let w1 = initW1;
+    const evalErr = (candW1) => {
+      const candW2 = W - candW1;
+      const fin = evalCumulativeDraftState(da0, dm0, df0, W, candW1 * lcg1 + candW2 * lcg2, densRatio, 16);
+      return fin.trim - reqTrimM;
+    };
+    let converged = false;
+    for (let iter = 0; iter < 8; iter++) {
+      const f0 = evalErr(w1);
+      if (!Number.isFinite(f0)) break;
+      if (Math.abs(f0) < 1e-4) { converged = true; break; }
+      const eps = Math.max(1.0, Math.abs(W) * 1e-4);
+      const f1 = evalErr(w1 + eps);
+      const df = (f1 - f0) / eps;
+      if (!Number.isFinite(df) || Math.abs(df) < 1e-12) break;
+      const step = -f0 / df;
+      let moved = false;
+      for (const alpha of [1.0, 0.5, 0.25, 0.1]) {
+        const nw = w1 + alpha * step;
+        const fn = evalErr(nw);
+        if (Number.isFinite(fn) && Math.abs(fn) < Math.abs(f0)) { w1 = nw; moved = true; break; }
+      }
+      if (!moved) break;
+    }
+    const fEnd = evalErr(w1);
+    if (!converged && Number.isFinite(fEnd) && Math.abs(fEnd) < 0.002) converged = true;
+    if (converged && Number.isFinite(w1)) return { converged: true, w1, w2: W - w1 };
+    return { converged: false, w1: initW1, w2: W - initW1 };
+  }
+
+  function refineThreeHoldTrim(da0, dm0, df0, W, reqTrimM, validSel, selHolds, solveLu, initDeltaTrimM, densRatio) {
+    const lbp = num(state.s_lbp) > 0 ? num(state.s_lbp) : 220.0;
+    const holdLcgsMid = resolveHoldLcgMidship(state.holds, lbp);
+    let dt = initDeltaTrimM;
+    const evalState = (dtCand) => {
+      const alloc = allocateThreeHolds(W, validSel, selHolds, solveLu, dtCand, densRatio);
+      if (alloc.error) return null;
+      const totalM = validSel.reduce((acc, idx, s) => acc + alloc.weights[s] * holdLcgsMid[idx], 0);
+      const fin = evalCumulativeDraftState(da0, dm0, df0, W, totalM, densRatio, 16);
+      return { f: fin.trim - reqTrimM, alloc };
+    };
+    let converged = false;
+    for (let iter = 0; iter < 8; iter++) {
+      const r0 = evalState(dt);
+      if (!r0 || !Number.isFinite(r0.f)) break;
+      if (Math.abs(r0.f) < 1e-4) { converged = true; break; }
+      const eps = 0.005;
+      const r1 = evalState(dt + eps);
+      if (!r1) break;
+      const df = (r1.f - r0.f) / eps;
+      if (!Number.isFinite(df) || Math.abs(df) < 1e-12) break;
+      const step = -r0.f / df;
+      let moved = false;
+      for (const alpha of [1.0, 0.5, 0.25, 0.1]) {
+        const ndt = dt + alpha * step;
+        const rn = evalState(ndt);
+        if (rn && Number.isFinite(rn.f) && Math.abs(rn.f) < Math.abs(r0.f)) { dt = ndt; moved = true; break; }
+      }
+      if (!moved) break;
+    }
+    const rf = evalState(dt);
+    if (!converged && rf && Number.isFinite(rf.f) && Math.abs(rf.f) < 0.002) converged = true;
+    if (converged && rf) return { converged: true, alloc: rf.alloc };
+    return { converged: false, alloc: allocateThreeHolds(W, validSel, selHolds, solveLu, initDeltaTrimM, densRatio) };
+  }
+
   function solveTwoHoldMaxDraft(da0, dm0, df0, maxDm, reqTrimM, seq, initWByIdx, densRatio) {
+    const lbp = num(state.s_lbp) > 0 ? num(state.s_lbp) : 220.0;
+    const holdLcgsMid = resolveHoldLcgMidship(state.holds, lbp);
     const hA = seq[0], hB = seq[1];
+    const lcgA = holdLcgsMid[hA], lcgB = holdLcgsMid[hB];
     let wA = initWByIdx[hA], wB = initWByIdx[hB];
     const evalPair = (a, b) => {
-      const st = simulatePouringSequence(da0, dm0, df0, [
-        { holdIdx: hA, name: "", weightMt: a },
-        { holdIdx: hB, name: "", weightMt: b }
-      ], densRatio);
-      const fin = st[st.length - 1];
+      const fin = evalCumulativeDraftState(da0, dm0, df0, a + b, a * lcgA + b * lcgB, densRatio, 16);
       return { f1: fin.dm - maxDm, f2: fin.trim - reqTrimM, fin };
     };
 
@@ -9573,6 +9849,7 @@
       let moved = false;
       for (const alpha of [1.0, 0.5, 0.25, 0.1]) {
         const na = wA + alpha * dwA, nb = wB + alpha * dwB;
+        if (!(na + nb > 0)) continue;
         const rn = evalPair(na, nb);
         if (Math.hypot(rn.f1, rn.f2) < err0) { wA = na; wB = nb; moved = true; break; }
       }
@@ -9590,13 +9867,14 @@
   }
 
   function solveThreeHoldMaxDraft(da0, dm0, df0, maxDm, reqTrimM, validSel, selHolds, seq, solveLu, initW, initDeltaTrimM, densRatio) {
+    const lbp = num(state.s_lbp) > 0 ? num(state.s_lbp) : 220.0;
+    const holdLcgsMid = resolveHoldLcgMidship(state.holds, lbp);
     let w = initW, dt = initDeltaTrimM;
     const evalPair = (wCand, dtCand) => {
       const alloc = allocateThreeHolds(wCand, validSel, selHolds, solveLu, dtCand, densRatio);
       if (alloc.error) return null;
-      const steps = seq.map((hIdx) => ({ holdIdx: hIdx, name: "", weightMt: alloc.weightsByIdx[hIdx] }));
-      const st = simulatePouringSequence(da0, dm0, df0, steps, densRatio);
-      const fin = st[st.length - 1];
+      const totalM = validSel.reduce((acc, idx, s) => acc + alloc.weights[s] * holdLcgsMid[idx], 0);
+      const fin = evalCumulativeDraftState(da0, dm0, df0, wCand, totalM, densRatio, 16);
       return { f1: fin.dm - maxDm, f2: fin.trim - reqTrimM, fin, alloc };
     };
 
@@ -9666,9 +9944,10 @@
     if ($("tr_targetCargo") && document.activeElement !== $("tr_targetCargo")) {
       $("tr_targetCargo").value = String(state.v_targetCargo || "");
     }
+    const trimDoneLbl = calc.isDischarging ? "Discharged" : "Loaded";
     $("tr_autoW_ro").value = Number.isFinite(calc.remainingCargo) ? `${fmtComma(calc.remainingCargo, 1)} mt` : "Complete Survey";
     $("tr_autoBreakdown").textContent = Number.isFinite(calc.remainingCargo)
-      ? `Target ${fmtComma(calc.targetCargo, 1)} − Loaded ${fmtComma(calc.loadedCargo, 1)} (${calc.sourceLabel}) = ${fmtComma(calc.remainingCargo, 1)} mt`
+      ? `Target ${fmtComma(calc.targetCargo, 1)} − ${trimDoneLbl} ${fmtComma(Math.abs(calc.loadedCargo), 1)} (${calc.sourceLabel}) = ${fmtComma(calc.remainingCargo, 1)} mt`
       : "Enter Target Cargo & valid Draft Survey (or switch to Manual).";
 
     const selKey = mode === 2 ? "sel2" : "sel3";
@@ -9694,17 +9973,19 @@
     }
     pickerEl.innerHTML = pHtml;
 
+    const lbpNow = num(state.s_lbp) > 0 ? num(state.s_lbp) : 220.0;
+    const keel = Math.max(0, safeOptNum(state.v_keel, 0));
     const da0 = num(state.tr_da), dm0 = num(state.tr_dm), df0 = num(state.tr_df);
     const reqTrimM = resolveRequiredTrim(state.tr_reqTrim, state.tr_reqDir);
     const initQm = calcQM(da0, dm0, df0);
     const initTrimM = (Number.isFinite(da0) && Number.isFinite(df0)) ? (da0 - df0) : NaN;
-    const lu = Number.isFinite(initQm) ? lookupTrimTable(initQm) : null;
+    const lu = Number.isFinite(initQm) ? lookupTrimTable(Math.max(0.01, initQm - keel)) : null;
 
     $("tr_actualBadge").textContent = Number.isFinite(initQm)
       ? `${fmtTrim(initTrimM)} | QM ${fmt(initQm, 2)} m`
       : "—";
     $("tr_hydroBadge").textContent = lu
-      ? `MTC ${fmt(lu.mtc, 0)} | LCF ${fmt(lu.lcf, 2)} m | TPC ${fmt(lu.tpc, 1)}`
+      ? `MTC ${fmt(lu.mtc, 0)} | LCF ${fmtSigned(lcfMidshipAftPos(lu.lcf, lbpNow), 2)} m | TPC ${fmt(lu.tpc, 1)}`
       : "No Hydro Data";
 
     $("loadedHoldsTrim").innerHTML = validSel.length === 0
@@ -9721,21 +10002,28 @@
         }).join("");
 
     if (mode === 3) {
+      const setBtnLbl = (btn, txt) => {
+        if (!btn) return;
+        const target = btn.querySelector(".lg-lens-lbl") || btn;
+        if (target.textContent !== txt) target.textContent = txt;
+      };
       const slotNames = [0, 1, 2].map((s) => (s < validSel.length ? state.holds[validSel[s]].name : `H${s + 1}`));
-      $("h3_fixedSlotGroup").querySelectorAll("button").forEach((b, idx) => { b.textContent = slotNames[idx]; });
+      $("h3_fixedSlotGroup").querySelectorAll("button").forEach((b, idx) => { setBtnLbl(b, slotNames[idx]); });
       $("h3_fixedWLbl").textContent = `Fixed Tonnage for ${slotNames[state.h3_fixedSlot]} (mt)`;
       const pairBtns = $("h3_ratioPairGroup").querySelectorAll("button");
-      pairBtns[0].textContent = `${slotNames[0]} : ${slotNames[1]}`;
-      pairBtns[1].textContent = `${slotNames[1]} : ${slotNames[2]}`;
-      pairBtns[2].textContent = `${slotNames[0]} : ${slotNames[2]}`;
+      setBtnLbl(pairBtns[0], `${slotNames[0]} : ${slotNames[1]}`);
+      setBtnLbl(pairBtns[1], `${slotNames[1]} : ${slotNames[2]}`);
+      setBtnLbl(pairBtns[2], `${slotNames[0]} : ${slotNames[2]}`);
       const [pA, pB] = state.h3_ratioPair.split("-").map(Number);
       $("h3_ratioALbl").textContent = `Ratio ${slotNames[pA]} (%)`;
       $("h3_ratioBLbl").textContent = `Ratio ${slotNames[pB]} (%)`;
       $("h3_equalNote").textContent = `${slotNames[1]} auto-assigned W / 3; ${slotNames[0]} & ${slotNames[2]} solved for target trim.`;
     }
 
-    // Max Draft preliminary calculation & live panel update
-    const densInfo = isMaxDraft ? getTrimDockDensity(calc) : null;
+    // Apply dock water density consistently across Auto, Manual, and Max Draft
+    const densInfo = getTrimDockDensity(calc);
+    const densRatio = densInfo.ratio;
+    const hasCustomDens = Math.abs(densRatio - 1.0) > 1e-5;
     const maxDmVal = num(state.tr_maxDm);
     const maxCalc = (isMaxDraft && Number.isFinite(da0) && Number.isFinite(dm0) && Number.isFinite(df0) && Number.isFinite(reqTrimM) && lu)
       ? computeMaxCargoByMidDraft(da0, dm0, df0, reqTrimM, maxDmVal, densInfo)
@@ -9785,10 +10073,9 @@
       ? "Auto Remaining Cargo W <= 0 (check Target Cargo & Survey, or switch to Manual)."
       : "Cargo to load W must be > 0 MT.");
 
-    const densRatio = isMaxDraft ? densInfo.ratio : 1.0;
-    const estSinkM = isMaxDraft ? maxCalc.deltaDm : (W / (lu.tpc * 100.0));
-    const midQm = initQm + estSinkM / 2.0;
-    const solveLu = lookupTrimTable(midQm) || lu;
+    let estSinkM = isMaxDraft ? maxCalc.deltaDm : (W / (lu.tpc * densRatio * 100.0));
+    let midQm = initQm + estSinkM / 2.0;
+    let solveLu = lookupTrimTable(Math.max(0.01, midQm - keel)) || lu;
     const reqDeltaTrimM = reqTrimM - initTrimM;
     const reqDeltaTrimCm = reqDeltaTrimM * 100.0;
 
@@ -9803,13 +10090,12 @@
     if (mode === 2) {
       const idx1 = validSel[0], idx2 = validSel[1];
       const h1 = state.holds[idx1], h2 = state.holds[idx2];
-      const lbpNow = num(state.s_lbp) > 0 ? num(state.s_lbp) : 220.0;
       const holdLcgsMid = resolveHoldLcgMidship(state.holds, lbpNow);
       const lcg1 = holdLcgsMid[idx1], lcg2 = holdLcgsMid[idx2];
       if (!Number.isFinite(lcg1) || !Number.isFinite(lcg2)) return showErr("Invalid Hold LCG in Edit Vessel.");
       if (Math.abs(lcg1 - lcg2) < 1e-6) return showErr("Selected holds cannot have identical LCG.");
 
-      const mtc = solveLu.mtc * densRatio, tpc = solveLu.tpc * densRatio, lcf = lcfMidshipAftPos(solveLu.lcf, lbpNow);
+      let mtc = solveLu.mtc * densRatio, tpc = solveLu.tpc * densRatio, lcf = lcfMidshipAftPos(solveLu.lcf, lbpNow);
       const solve2Linear = (wTot) => {
         const trimMomentTm = reqDeltaTrimCm * mtc;
         const reqArmAft = trimMomentTm / wTot;
@@ -9835,7 +10121,16 @@
           if (state.tr_maxCap === "bl") {
             isCappedToBl = true;
             W = calc.remainingCargo;
+            // Recompute mid-QM & hydrostatics for the B/L-capped tonnage
+            estSinkM = W / (lu.tpc * densRatio * 100.0);
+            midQm = initQm + estSinkM / 2.0;
+            solveLu = lookupTrimTable(Math.max(0.01, midQm - keel)) || lu;
+            mtc = solveLu.mtc * densRatio; tpc = solveLu.tpc * densRatio; lcf = lcfMidshipAftPos(solveLu.lcf, lbpNow);
             sol2 = solve2Linear(W);
+            const rBl = refineTwoHoldTrim(da0, dm0, df0, W, reqTrimM, lcg1, lcg2, sol2.w1, densRatio);
+            const reqLcgBl = (rBl.w1 * lcg1 + rBl.w2 * lcg2) / W;
+            const reqArmBl = reqLcgBl - lcf;
+            sol2 = { w1: rBl.w1, w2: rBl.w2, reqLcg: reqLcgBl, reqArmAft: reqArmBl, trimMomentTm: reqArmBl * W };
             $("tr_maxBreakdown").textContent += ` • Limited to B/L ${fmtComma(W, 1)} mt`;
           } else {
             W = wMaxRefined;
@@ -9852,6 +10147,14 @@
           const reqLcgR = (w1r * lcg1 + w2r * lcg2) / W;
           const reqArmR = reqLcgR - lcf;
           sol2 = { w1: w1r, w2: w2r, reqLcg: reqLcgR, reqArmAft: reqArmR, trimMomentTm: reqArmR * W };
+        }
+      } else {
+        // Refine Auto/Manual 2-hold split against full nonlinear equilibrium
+        const rFix = refineTwoHoldTrim(da0, dm0, df0, W, reqTrimM, lcg1, lcg2, sol2.w1, densRatio);
+        if (rFix.converged) {
+          const reqLcgR = (rFix.w1 * lcg1 + rFix.w2 * lcg2) / W;
+          const reqArmR = reqLcgR - lcf;
+          sol2 = { w1: rFix.w1, w2: rFix.w2, reqLcg: reqLcgR, reqArmAft: reqArmR, trimMomentTm: reqArmR * W };
         }
       }
 
@@ -9894,14 +10197,14 @@
         </div>
         <div class="step-list">
           ${maxDraftStepHtml}
-          <div class="step-item"><div class="step-top"><span class="step-label">1. QM Draft &amp; Hydrostatics</span><span class="step-val">QM₀ ${fmt(initQm, 3)}m → Mid ${fmt(midQm, 3)}m</span></div><div class="step-formula">MTC ${fmt(mtc, 1)} | LCF ${fmt(lcf, 2)}m | TPC ${fmt(tpc, 2)}${isMaxDraft ? ` (ρ ${fmt(densInfo.dockDens, 4)})` : ""}</div></div>
+          <div class="step-item"><div class="step-top"><span class="step-label">1. QM Draft &amp; Hydrostatics</span><span class="step-val">QM₀ ${fmt(initQm, 3)}m → Mid ${fmt(midQm, 3)}m</span></div><div class="step-formula">MTC ${fmt(mtc, 1)} | LCF ${fmtSigned(lcf, 2)}m | TPC ${fmt(tpc, 2)}${(isMaxDraft || hasCustomDens) ? ` (ρ ${fmt(densInfo.dockDens, 4)})` : ""}</div></div>
           <div class="step-item"><div class="step-top"><span class="step-label">2. Required ΔTrim &amp; Moment</span><span class="step-val">${fmtSigned(reqDeltaTrimM, 3)}m (${fmtSigned(trimMomentTm, 0)} t·m)</span></div><div class="step-formula">${fmtTrim(initTrimM)} → ${fmtTrim(reqTrimM)}</div></div>
           <div class="step-item"><div class="step-top"><span class="step-label">3. Required Cargo LCG</span><span class="step-val">${fmt(reqLcg, 3)} m</span></div><div class="step-formula">LCF ${opSign} (M_trim / W) = ${fmt(lcf, 2)} ${opSign} (${fmt(reqArmAft, 3)})</div></div>
         </div>
       `;
       reportHeaderLines = [
         `=== 2-HOLD CARGO TRIMMING (${state.v_name || n + "-Hold"}) ===`,
-        ...(isMaxDraft ? [`Source: MAX MID DRAFT | Max Dm ${fmt(maxCalc.maxDm, 2)}m | ρ ${fmt(densInfo.dockDens, 4)}/${fmt(densInfo.refDens, 3)} (${densInfo.source}) | Max Cargo ${fmt(wMaxRefined, 1)} MT${isCappedToBl ? ` (Capped to B/L ${fmt(W, 1)} MT)` : ""}`] : []),
+        ...(isMaxDraft ? [`Source: MAX MID DRAFT | Max Dm ${fmt(maxCalc.maxDm, 2)}m | ρ ${fmt(densInfo.dockDens, 4)}/${fmt(densInfo.refDens, 3)} (${densInfo.source}) | Max Cargo ${fmt(wMaxRefined, 1)} MT${isCappedToBl ? ` (Capped to B/L ${fmt(W, 1)} MT)` : ""}`] : (hasCustomDens ? [`Dock Water Density: ρ ${fmt(densInfo.dockDens, 4)}/${fmt(densInfo.refDens, 3)} (${densInfo.source})`] : [])),
         `Cargo W: ${fmt(W, 1)} MT (${isMaxDraft ? (isCappedToBl ? "MAX DRAFT → B/L CAP" : "MAX MID DRAFT") : state.cargoSource.toUpperCase()}) | Mid-QM ${fmt(midQm, 2)}m | Req. LCG: ${fmt(reqLcg, 3)}m`,
         `Allocation: ${h1.name} = ${fmt(w1, 1)} MT (${fmt((w1 / W) * 100, 1)}%) | ${h2.name} = ${fmt(w2, 1)} MT (${fmt((w2 / W) * 100, 1)}%)`
       ];
@@ -9925,7 +10228,11 @@
           if (state.tr_maxCap === "bl") {
             isCappedToBl = true;
             W = calc.remainingCargo;
-            alloc3 = allocateThreeHolds(W, validSel, selHolds, solveLu, reqDeltaTrimM, densRatio);
+            estSinkM = W / (lu.tpc * densRatio * 100.0);
+            midQm = initQm + estSinkM / 2.0;
+            solveLu = lookupTrimTable(Math.max(0.01, midQm - keel)) || lu;
+            const rBl3 = refineThreeHoldTrim(da0, dm0, df0, W, reqTrimM, validSel, selHolds, solveLu, reqDeltaTrimM, densRatio);
+            alloc3 = rBl3.alloc;
             if (alloc3.error) return showErr(alloc3.error);
             $("tr_maxBreakdown").textContent += ` • Limited to B/L ${fmtComma(W, 1)} mt`;
           } else {
@@ -9938,7 +10245,13 @@
           W = wMaxRefined;
           alloc3 = refined.alloc;
         }
+      } else {
+        const rFix3 = refineThreeHoldTrim(da0, dm0, df0, W, reqTrimM, validSel, selHolds, solveLu, reqDeltaTrimM, densRatio);
+        if (rFix3.alloc && !rFix3.alloc.error) alloc3 = rFix3.alloc;
       }
+
+      alloc3 = refreshThreeHoldDetails(alloc3, W, validSel, selHolds, da0, dm0, df0, densRatio);
+      if (Number.isFinite(alloc3.effMidQm)) midQm = alloc3.effMidQm;
 
       const { details, constraintNote } = alloc3;
       weightsByIdx = alloc3.weightsByIdx;
@@ -9973,12 +10286,12 @@
         </div>
         <div class="step-list">
           ${maxDraftStepHtml}
-          <div class="step-item"><div class="step-top"><span class="step-label">Constraint</span><span class="step-val">${esc(constraintNote)}</span></div><div class="step-formula">Initial QM ${fmt(initQm, 3)}m → Mid-QM ${fmt(midQm, 3)}m | ΔTrim ${fmtSigned(reqDeltaTrimM, 3)}m</div></div>
+          <div class="step-item"><div class="step-top"><span class="step-label">Constraint</span><span class="step-val">${esc(constraintNote)}</span></div><div class="step-formula">Initial QM ${fmt(initQm, 3)}m → Mid-QM ${fmt(midQm, 3)}m | ΔTrim ${fmtSigned(reqDeltaTrimM, 3)}m${(isMaxDraft || hasCustomDens) ? ` | ρ ${fmt(densInfo.dockDens, 4)}` : ""}</div></div>
         </div>
       `;
       reportHeaderLines = [
         `=== 3-HOLD TRIMMING TABLE (${state.v_name || n + "-Hold"}) ===`,
-        ...(isMaxDraft ? [`Source: MAX MID DRAFT | Max Dm ${fmt(maxCalc.maxDm, 2)}m | ρ ${fmt(densInfo.dockDens, 4)}/${fmt(densInfo.refDens, 3)} (${densInfo.source}) | Max Cargo ${fmt(wMaxRefined, 1)} MT${isCappedToBl ? ` (Capped to B/L ${fmt(W, 1)} MT)` : ""}`] : []),
+        ...(isMaxDraft ? [`Source: MAX MID DRAFT | Max Dm ${fmt(maxCalc.maxDm, 2)}m | ρ ${fmt(densInfo.dockDens, 4)}/${fmt(densInfo.refDens, 3)} (${densInfo.source}) | Max Cargo ${fmt(wMaxRefined, 1)} MT${isCappedToBl ? ` (Capped to B/L ${fmt(W, 1)} MT)` : ""}`] : (hasCustomDens ? [`Dock Water Density: ρ ${fmt(densInfo.dockDens, 4)}/${fmt(densInfo.refDens, 3)} (${densInfo.source})`] : [])),
         `Cargo W: ${fmt(W, 1)} MT (${isMaxDraft ? (isCappedToBl ? "MAX DRAFT → B/L CAP" : "MAX MID DRAFT") : state.cargoSource.toUpperCase()}) | ${constraintNote}`,
         `Allocation: ${details.map((d) => `${d.name} ${fmt(d.w, 1)} MT (${fmt(d.pct, 1)}%)`).join(" | ")}`
       ];
@@ -10129,22 +10442,22 @@
     if (!cachedFullHydro) buildTrimmingTable();
 
     const lightship = num(state.v_lightship);
-    const constant = optNum(state.v_constant);
-    const keel = optNum(state.v_keel);
+    const constant = safeOptNum(state.v_constant, 0);
+    const keel = Math.max(0, safeOptNum(state.v_keel, 0));
     const refDens = num(state.v_refDens) > 0 ? num(state.v_refDens) : 1.025;
     const maxFwCap = num(state.v_maxFwCap);
     const hasFwCap = Number.isFinite(maxFwCap) && maxFwCap > 0;
 
-    const reserveDays = Math.max(0, optNum(ld.reserveDays));
+    const reserveDays = Math.max(0, safeOptNum(ld.reserveDays, 0));
 
     const startRob = {
-      hsfo: Math.max(0, optNum(ld.robHsfo)),
-      vlsfo: Math.max(0, optNum(ld.robVlsfo)),
-      mgo: Math.max(0, optNum(ld.robMgo)),
-      fw: Math.max(0, optNum(ld.robFw)),
-      bw: Math.max(0, optNum(ld.robBw)),
-      lo: Math.max(0, optNum(ld.robLo)),
-      other: Math.max(0, optNum(ld.robOther))
+      hsfo: Math.max(0, safeOptNum(ld.robHsfo, 0)),
+      vlsfo: Math.max(0, safeOptNum(ld.robVlsfo, 0)),
+      mgo: Math.max(0, safeOptNum(ld.robMgo, 0)),
+      fw: Math.max(0, safeOptNum(ld.robFw, 0)),
+      bw: Math.max(0, safeOptNum(ld.robBw, 0)),
+      lo: Math.max(0, safeOptNum(ld.robLo, 0)),
+      other: Math.max(0, safeOptNum(ld.robOther, 0))
     };
     const startFwRaw = startRob.fw;
     let startFwCapped = false;
@@ -10166,8 +10479,9 @@
 
     let totDistOut = 0, totDistEca = 0, totDaysOut = 0, totDaysEca = 0, totInportDays = 0;
     let totHsfo = 0, totVlsfo = 0, totMgo = 0, totFwCons = 0, totFwMade = 0;
-    let solvedCoeff = 0, cargoOffset = 0, totalFixedLoaded = 0;
+    let solvedCoeff = 0, cargoOffset = 0, maxFixedWithSolved = 0;
     let lastLegRates = makeDefaultLegRates(n);
+    let lastLegDistOut = 0, lastLegDistEca = 0;
     let fwCappedCount = startFwCapped ? 1 : 0;
     let curConst = constant;
     let curLs = Number.isFinite(lightship) ? lightship : 0;
@@ -10200,12 +10514,14 @@
           bw: cur.bw, lo: cur.lo, other: cur.other,
           total: cur.hsfo + cur.vlsfo + cur.mgo + cur.fw + cur.bw + cur.lo + cur.other
         };
-        const fixedCargo = Math.max(0, optNum(p.fixedCargo));
+        const fixedCargo = Math.max(0, safeOptNum(p.fixedCargo, 0));
         if (p.role === "load") {
           solvedCoeff = 1;
         } else if (p.role === "load_fixed") {
           cargoOffset += fixedCargo;
-          totalFixedLoaded += fixedCargo;
+        }
+        if (solvedCoeff === 1) {
+          maxFixedWithSolved = Math.max(maxFixedWithSolved, Math.max(0, cargoOffset));
         }
         portResults.push({
           idx, p, name: pName, isStart: true,
@@ -10226,30 +10542,34 @@
         return;
       }
 
-      const distOut = Math.max(0, optNum(p.distOut));
-      const distEca = Math.max(0, optNum(p.distEca));
+      const distOut = Math.max(0, safeOptNum(p.distOut, 0));
+      const distEca = Math.max(0, safeOptNum(p.distEca, 0));
       const legSpdOut = num(p.spdOut);
       const legSpdIn = num(p.spdIn);
       const dOut = (distOut > 0 && legSpdOut > 0) ? (distOut / (24.0 * legSpdOut)) : 0;
       const dEca = (distEca > 0 && legSpdIn > 0) ? (distEca / (24.0 * legSpdIn)) : 0;
 
       const pr = p.rates || makeDefaultLegRates(n);
-      if (distOut > 0 || distEca > 0 || idx === 1) lastLegRates = pr;
-      const prOutHsfo = Math.max(0, optNum(pr.outHsfo));
-      const prOutVlsfo = Math.max(0, optNum(pr.outVlsfo));
-      const prOutMgo = Math.max(0, optNum(pr.outMgo));
-      const prOutFw = Math.max(0, optNum(pr.outFw));
-      const pmOutFw = Math.max(0, optNum(pr.madeOutFw));
-      const prEcaHsfo = Math.max(0, optNum(pr.ecaHsfo));
-      const prEcaVlsfo = Math.max(0, optNum(pr.ecaVlsfo));
-      const prEcaMgo = Math.max(0, optNum(pr.ecaMgo));
-      const prEcaFw = Math.max(0, optNum(pr.ecaFw));
-      const pmEcaFw = Math.max(0, optNum(pr.madeEcaFw));
-      const prPortHsfo = Math.max(0, optNum(pr.portHsfo));
-      const prPortVlsfo = Math.max(0, optNum(pr.portVlsfo));
-      const prPortMgo = Math.max(0, optNum(pr.portMgo));
-      const prPortFw = Math.max(0, optNum(pr.portFw));
-      const pmPortFw = Math.max(0, optNum(pr.madePortFw));
+      if (distOut > 0 || distEca > 0 || idx === 1) {
+        lastLegRates = pr;
+        lastLegDistOut = distOut;
+        lastLegDistEca = distEca;
+      }
+      const prOutHsfo = Math.max(0, safeOptNum(pr.outHsfo, 0));
+      const prOutVlsfo = Math.max(0, safeOptNum(pr.outVlsfo, 0));
+      const prOutMgo = Math.max(0, safeOptNum(pr.outMgo, 0));
+      const prOutFw = Math.max(0, safeOptNum(pr.outFw, 0));
+      const pmOutFw = Math.max(0, safeOptNum(pr.madeOutFw, 0));
+      const prEcaHsfo = Math.max(0, safeOptNum(pr.ecaHsfo, 0));
+      const prEcaVlsfo = Math.max(0, safeOptNum(pr.ecaVlsfo, 0));
+      const prEcaMgo = Math.max(0, safeOptNum(pr.ecaMgo, 0));
+      const prEcaFw = Math.max(0, safeOptNum(pr.ecaFw, 0));
+      const pmEcaFw = Math.max(0, safeOptNum(pr.madeEcaFw, 0));
+      const prPortHsfo = Math.max(0, safeOptNum(pr.portHsfo, 0));
+      const prPortVlsfo = Math.max(0, safeOptNum(pr.portVlsfo, 0));
+      const prPortMgo = Math.max(0, safeOptNum(pr.portMgo, 0));
+      const prPortFw = Math.max(0, safeOptNum(pr.portFw, 0));
+      const pmPortFw = Math.max(0, safeOptNum(pr.madePortFw, 0));
 
       const legHsfo = dOut * prOutHsfo + dEca * prEcaHsfo;
       const legVlsfo = dOut * prOutVlsfo + dEca * prEcaVlsfo;
@@ -10269,19 +10589,27 @@
       cumDelta.hsfo -= legHsfo; cumDelta.vlsfo -= legVlsfo; cumDelta.mgo -= legMgo; cumDelta.fw -= legFwNet;
       trackMin();
 
-      // Apply Arrival ROB table overrides if entered
+      // Apply Arrival ROB table overrides if entered (and reflect delta into cumDelta for reqStartRob)
       const ovArrHsfo = getOv(p, "arr_hsfo");
-      if (ovArrHsfo !== "" && Number.isFinite(num(ovArrHsfo)) && num(ovArrHsfo) >= 0) cur.hsfo = num(ovArrHsfo);
+      if (ovArrHsfo !== "" && Number.isFinite(num(ovArrHsfo)) && num(ovArrHsfo) >= 0) {
+        const nv = num(ovArrHsfo); cumDelta.hsfo += (nv - cur.hsfo); cur.hsfo = nv;
+      }
       const ovArrVlsfo = getOv(p, "arr_vlsfo");
-      if (ovArrVlsfo !== "" && Number.isFinite(num(ovArrVlsfo)) && num(ovArrVlsfo) >= 0) cur.vlsfo = num(ovArrVlsfo);
+      if (ovArrVlsfo !== "" && Number.isFinite(num(ovArrVlsfo)) && num(ovArrVlsfo) >= 0) {
+        const nv = num(ovArrVlsfo); cumDelta.vlsfo += (nv - cur.vlsfo); cur.vlsfo = nv;
+      }
       const ovArrMgo = getOv(p, "arr_mgo");
-      if (ovArrMgo !== "" && Number.isFinite(num(ovArrMgo)) && num(ovArrMgo) >= 0) cur.mgo = num(ovArrMgo);
+      if (ovArrMgo !== "" && Number.isFinite(num(ovArrMgo)) && num(ovArrMgo) >= 0) {
+        const nv = num(ovArrMgo); cumDelta.mgo += (nv - cur.mgo); cur.mgo = nv;
+      }
       const ovArrFw = getOv(p, "arr_fw");
       if (ovArrFw !== "" && Number.isFinite(num(ovArrFw)) && num(ovArrFw) >= 0) {
         let fv = num(ovArrFw);
         if (hasFwCap && fv > maxFwCap + 1e-9) { fv = maxFwCap; legFwCapped = true; fwCappedCount++; }
+        cumDelta.fw += (fv - cur.fw);
         cur.fw = fv;
       }
+      trackMin();
 
       if (String(p.arrBw || "").trim() !== "") {
         const v = num(p.arrBw);
@@ -10317,13 +10645,13 @@
       const arrCoeff = solvedCoeff, arrOffset = cargoOffset;
 
       // Inport stay & supplies
-      const pDays = Math.max(0, optNum(p.inportDays));
+      const pDays = Math.max(0, safeOptNum(p.inportDays, 0));
       const pHsfo = pDays * prPortHsfo, pVlsfo = pDays * prPortVlsfo, pMgo = pDays * prPortMgo;
       const pFwCons = pDays * prPortFw, pFwMadeRaw = pDays * pmPortFw;
-      const bunkHsfo = Math.max(0, optNum(p.bunkHsfo));
-      const bunkVlsfo = Math.max(0, optNum(p.bunkVlsfo));
-      const bunkMgo = Math.max(0, optNum(p.bunkMgo));
-      const supplyFw = Math.max(0, optNum(p.supplyFw));
+      const bunkHsfo = Math.max(0, safeOptNum(p.bunkHsfo, 0));
+      const bunkVlsfo = Math.max(0, safeOptNum(p.bunkVlsfo, 0));
+      const bunkMgo = Math.max(0, safeOptNum(p.bunkMgo, 0));
+      const supplyFw = Math.max(0, safeOptNum(p.supplyFw, 0));
 
       const fwBeforePort = cur.fw;
       let portFwCapped = false;
@@ -10345,19 +10673,27 @@
       cumDelta.fw = cumDelta.fw - pFwNet + supplyFw;
       trackMin();
 
-      // Apply Departure ROB table overrides if entered
+      // Apply Departure ROB table overrides if entered (and reflect delta into cumDelta for reqStartRob)
       const ovDepHsfo = getOv(p, "dep_hsfo");
-      if (ovDepHsfo !== "" && Number.isFinite(num(ovDepHsfo)) && num(ovDepHsfo) >= 0) cur.hsfo = num(ovDepHsfo);
+      if (ovDepHsfo !== "" && Number.isFinite(num(ovDepHsfo)) && num(ovDepHsfo) >= 0) {
+        const nv = num(ovDepHsfo); cumDelta.hsfo += (nv - cur.hsfo); cur.hsfo = nv;
+      }
       const ovDepVlsfo = getOv(p, "dep_vlsfo");
-      if (ovDepVlsfo !== "" && Number.isFinite(num(ovDepVlsfo)) && num(ovDepVlsfo) >= 0) cur.vlsfo = num(ovDepVlsfo);
+      if (ovDepVlsfo !== "" && Number.isFinite(num(ovDepVlsfo)) && num(ovDepVlsfo) >= 0) {
+        const nv = num(ovDepVlsfo); cumDelta.vlsfo += (nv - cur.vlsfo); cur.vlsfo = nv;
+      }
       const ovDepMgo = getOv(p, "dep_mgo");
-      if (ovDepMgo !== "" && Number.isFinite(num(ovDepMgo)) && num(ovDepMgo) >= 0) cur.mgo = num(ovDepMgo);
+      if (ovDepMgo !== "" && Number.isFinite(num(ovDepMgo)) && num(ovDepMgo) >= 0) {
+        const nv = num(ovDepMgo); cumDelta.mgo += (nv - cur.mgo); cur.mgo = nv;
+      }
       const ovDepFw = getOv(p, "dep_fw");
       if (ovDepFw !== "" && Number.isFinite(num(ovDepFw)) && num(ovDepFw) >= 0) {
         let fv = num(ovDepFw);
         if (hasFwCap && fv > maxFwCap + 1e-9) { fv = maxFwCap; portFwCapped = true; fwCappedCount++; }
+        cumDelta.fw += (fv - cur.fw);
         cur.fw = fv;
       }
+      trackMin();
 
       if (String(p.depBw || "").trim() !== "") {
         const bwVal = num(p.depBw);
@@ -10391,19 +10727,21 @@
       if (depRob.fw < -0.05) robWarnings.push(`${pName} (Dep): FW deficit (${fmt(depRob.fw, 1)} mt)`);
 
       // Cargo state transitions
-      const fixedCargo = Math.max(0, optNum(p.fixedCargo));
+      const fixedCargo = Math.max(0, safeOptNum(p.fixedCargo, 0));
       if (p.role === "load") {
         solvedCoeff = 1;
       } else if (p.role === "load_fixed") {
         cargoOffset += fixedCargo;
-        totalFixedLoaded += fixedCargo;
       } else if (p.role === "disch") {
         if (fixedCargo > 0) {
-          cargoOffset -= fixedCargo;
+          cargoOffset = Math.max(0, cargoOffset - fixedCargo);
         } else {
           solvedCoeff = 0;
           cargoOffset = 0;
         }
+      }
+      if (solvedCoeff === 1) {
+        maxFixedWithSolved = Math.max(maxFixedWithSolved, Math.max(0, cargoOffset));
       }
       const depCoeff = solvedCoeff, depOffset = cargoOffset;
 
@@ -10431,36 +10769,47 @@
     const seaDays = totDaysOut + totDaysEca;
     const totalDays = seaDays + totInportDays;
     const totFwNet = totFwCons - totFwMade;
-    const useEcaRes = (totDistOut <= 0 && totDistEca > 0);
-    const rResHsfo = Math.max(0, optNum(useEcaRes ? lastLegRates.ecaHsfo : lastLegRates.outHsfo));
-    const rResVlsfo = Math.max(0, optNum(useEcaRes ? lastLegRates.ecaVlsfo : lastLegRates.outVlsfo));
-    const rResMgo = Math.max(0, optNum(useEcaRes ? lastLegRates.ecaMgo : lastLegRates.outMgo));
-    const rResFw = Math.max(0, optNum(useEcaRes ? lastLegRates.ecaFw : lastLegRates.outFw));
-    const mResFw = Math.max(0, optNum(useEcaRes ? lastLegRates.madeEcaFw : lastLegRates.madeOutFw));
+    // Choose reserve rates based on the final active sea leg (handles ECA-only final leg after earlier non-ECA legs)
+    const useEcaRes = (lastLegDistOut <= 0 && lastLegDistEca > 0) || (totDistOut <= 0 && totDistEca > 0);
+    const rResHsfo = Math.max(0, safeOptNum(useEcaRes ? lastLegRates.ecaHsfo : lastLegRates.outHsfo, 0));
+    const rResVlsfo = Math.max(0, safeOptNum(useEcaRes ? lastLegRates.ecaVlsfo : lastLegRates.outVlsfo, 0));
+    const rResMgo = Math.max(0, safeOptNum(useEcaRes ? lastLegRates.ecaMgo : lastLegRates.outMgo, 0));
+    const rResFw = Math.max(0, safeOptNum(useEcaRes ? lastLegRates.ecaFw : lastLegRates.outFw, 0));
+    const mResFw = Math.max(0, safeOptNum(useEcaRes ? lastLegRates.madeEcaFw : lastLegRates.madeOutFw, 0));
     const fwReserve = reserveDays * Math.max(0, rResFw - mResFw);
 
-    // Exact minimum Start FW respecting Max FW Tank Capacity at every leg & port
+    // Exact minimum Start FW respecting Max FW Tank Capacity & ROB overrides at every leg & port
     const simMinFw = (sFw) => {
       let fw = hasFwCap ? Math.min(sFw, maxFwCap) : sFw;
       let minFw = fw;
       for (let i = 1; i < ports.length; i++) {
         const p = ports[i];
-        const dO = Math.max(0, optNum(p.distOut)), dE = Math.max(0, optNum(p.distEca));
+        const dO = Math.max(0, safeOptNum(p.distOut, 0)), dE = Math.max(0, safeOptNum(p.distEca, 0));
         const sO = num(p.spdOut), sI = num(p.spdIn);
         const dayO = (dO > 0 && sO > 0) ? (dO / (24.0 * sO)) : 0;
         const dayE = (dE > 0 && sI > 0) ? (dE / (24.0 * sI)) : 0;
         const pr = p.rates || makeDefaultLegRates(n);
-        fw = fw - dayO * Math.max(0, optNum(pr.outFw)) + dayO * Math.max(0, optNum(pr.madeOutFw));
+        fw = fw - dayO * Math.max(0, safeOptNum(pr.outFw, 0)) + dayO * Math.max(0, safeOptNum(pr.madeOutFw, 0));
         if (hasFwCap && fw > maxFwCap) fw = maxFwCap;
-        fw = fw - dayE * Math.max(0, optNum(pr.ecaFw)) + dayE * Math.max(0, optNum(pr.madeEcaFw));
-        if (hasFwCap && fw > maxFwCap) fw = maxFwCap;
-        if (fw < minFw) minFw = fw;
-        const pD = Math.max(0, optNum(p.inportDays));
-        fw = fw - pD * Math.max(0, optNum(pr.portFw)) + pD * Math.max(0, optNum(pr.madePortFw));
-        if (hasFwCap && fw > maxFwCap) fw = maxFwCap;
-        fw = fw + Math.max(0, optNum(p.supplyFw));
+        fw = fw - dayE * Math.max(0, safeOptNum(pr.ecaFw, 0)) + dayE * Math.max(0, safeOptNum(pr.madeEcaFw, 0));
         if (hasFwCap && fw > maxFwCap) fw = maxFwCap;
         if (fw < minFw) minFw = fw;
+        const ovArrFw = getOv(p, "arr_fw");
+        if (ovArrFw !== "" && Number.isFinite(num(ovArrFw)) && num(ovArrFw) >= 0) {
+          fw = hasFwCap ? Math.min(num(ovArrFw), maxFwCap) : num(ovArrFw);
+          if (fw < minFw) minFw = fw;
+        }
+        const pD = Math.max(0, safeOptNum(p.inportDays, 0));
+        fw = fw - pD * Math.max(0, safeOptNum(pr.portFw, 0)) + pD * Math.max(0, safeOptNum(pr.madePortFw, 0));
+        if (hasFwCap && fw > maxFwCap) fw = maxFwCap;
+        fw = fw + Math.max(0, safeOptNum(p.supplyFw, 0));
+        if (hasFwCap && fw > maxFwCap) fw = maxFwCap;
+        if (fw < minFw) minFw = fw;
+        const ovDepFw = getOv(p, "dep_fw");
+        if (ovDepFw !== "" && Number.isFinite(num(ovDepFw)) && num(ovDepFw) >= 0) {
+          fw = hasFwCap ? Math.min(num(ovDepFw), maxFwCap) : num(ovDepFw);
+          if (fw < minFw) minFw = fw;
+        }
       }
       return minFw;
     };
@@ -10486,7 +10835,7 @@
     };
 
     // Cubic capacity per hold
-    const bsPct = Math.max(0, Math.min(50, optNum(ld.brokenStowPct)));
+    const bsPct = Math.max(0, Math.min(50, safeOptNum(ld.brokenStowPct, 0)));
     const bsFactor = 1.0 - bsPct / 100.0;
     let totalCapM3 = 0, wCubic = 0, enabledHoldCount = 0;
     const holdRows = state.holds.map((h, idx) => {
@@ -10531,12 +10880,12 @@
       const p = pr.p;
       if (!p.draftEnabled) continue;
       const maxD = num(p.maxDraft);
-      const sag = optNum(p.sag);
+      const sag = safeOptNum(p.sag, 0);
       if (!(maxD > 0)) {
         return Object.assign({ valid: false, error: `Enter a valid Max Draft (> 0 m) for ${pr.name}.` }, baseInfo);
       }
       const effD = maxD - keel - sag;
-      if (effD <= 0) {
+      if (!(effD > 0)) {
         return Object.assign({ valid: false, error: `Effective draft (Draft − Keel − Sag) must be > 0 for ${pr.name}.` }, baseInfo);
       }
 
@@ -10556,6 +10905,9 @@
       const stageConst = stageTag === "Dep" ? pr.depConst : pr.arrConst;
 
       const h = lookupHydroFull(effD);
+      if (!h || !(h.disp > 0)) {
+        return Object.assign({ valid: false, error: `Hydrostatic table lacks valid Displacement (> 0) at effective draft ${fmt(effD, 2)} m for ${pr.name}.` }, baseInfo);
+      }
       const vesselFwaM = num(state.v_fwa) > 0 ? (num(state.v_fwa) / 1000.0) : NaN;
       let dispMax, dwaM = 0, fwaM = 0;
       if (p.dwaMode === "seall") {
@@ -10586,6 +10938,7 @@
       }
     }
 
+    const totalFixedLoaded = maxFixedWithSolved;
     if (ld.cubicEnabled) {
       if (enabledHoldCount === 0) {
         return Object.assign({ valid: false, error: "Enable at least 1 cargo hold in Cubic Capacity (or disable Cubic check)." }, baseInfo);
@@ -10608,7 +10961,7 @@
     const robTargetOverrides = [];
     for (const pr of portResults) {
       const p = pr.p;
-      const sag = optNum(p.sag);
+      const sag = safeOptNum(p.sag, 0);
       const stages = pr.idx === 0 ? ["dep"] : ["arr", "dep"];
       for (const st of stages) {
         const coeff = st === "dep" ? pr.depCoeff : pr.arrCoeff;
@@ -10639,16 +10992,18 @@
           const effD = draftVal - keel - sag;
           if (effD > 0) {
             const h = lookupHydroFull(effD);
-            const dispFromD = h.disp * (stDens / refDens);
-            const wBack = (dispFromD - stLs - stConst - robTot) - offset;
-            robTargetOverrides.push({
-              id: `robov_draft_${pr.idx}_${st}`,
-              label: `${pr.name} ${stLbl} Draft Edit (${fmt(draftVal, 2)} m)`,
-              w: wBack,
-              detail: `Back-calc from Draft ${fmt(draftVal, 2)}m @ ρ ${fmt(stDens, 4)} → Disp ${fmtComma(dispFromD, 1)} − LS ${fmtComma(stLs, 0)} − Const ${fmtComma(stConst, 0)} − ROB ${fmtComma(robTot, 1)} mt`,
-              clamped: !!h.clamped,
-              isRobOverride: true
-            });
+            if (h && h.disp > 0) {
+              const dispFromD = h.disp * (stDens / refDens);
+              const wBack = (dispFromD - stLs - stConst - robTot) - offset;
+              robTargetOverrides.push({
+                id: `robov_draft_${pr.idx}_${st}`,
+                label: `${pr.name} ${stLbl} Draft Edit (${fmt(draftVal, 2)} m)`,
+                w: wBack,
+                detail: `Back-calc from Draft ${fmt(draftVal, 2)}m @ ρ ${fmt(stDens, 4)} → Disp ${fmtComma(dispFromD, 1)} − LS ${fmtComma(stLs, 0)} − Const ${fmtComma(stConst, 0)} − ROB ${fmtComma(robTot, 1)} mt`,
+                clamped: !!h.clamped,
+                isRobOverride: true
+              });
+            }
           }
         } else if (ovCargoStr !== "" && Number.isFinite(num(ovCargoStr)) && num(ovCargoStr) >= 0) {
           const cargoVal = num(ovCargoStr);
@@ -10681,7 +11036,7 @@
       constraints.forEach((c) => { if (c.w < governing.w) governing = c; });
     }
 
-    const marginRaw = Math.max(0, optNum(ld.marginVal));
+    const marginRaw = Math.max(0, safeOptNum(ld.marginVal, 0));
     const marginMt = ld.marginMode === "pct" ? (Math.max(0, governing.w) * marginRaw / 100.0) : marginRaw;
     const wLoadable = Math.max(0, governing.w - marginMt);
     const totalVoyCargo = wLoadable + totalFixedLoaded;
@@ -10705,7 +11060,7 @@
     let anyClamped = constraints.some((c) => c.clamped);
     portResults.forEach((pr) => {
       const p = pr.p;
-      const sag = optNum(p.sag);
+      const sag = safeOptNum(p.sag, 0);
       pr.arrCargo = Math.max(0, pr.arrCoeff * wLoadable + pr.arrOffset);
       pr.depCargo = Math.max(0, pr.depCoeff * wLoadable + pr.depOffset);
 
@@ -10715,7 +11070,8 @@
         const ovADraft = getOv(p, "arr_draft");
         if (ovADisp !== "" && num(ovADisp) > 0) arrDisp = num(ovADisp);
         else if (ovADraft !== "" && num(ovADraft) > 0 && (num(ovADraft) - keel - sag) > 0) {
-          arrDisp = lookupHydroFull(num(ovADraft) - keel - sag).disp * (pr.arrDens / refDens);
+          const hA = lookupHydroFull(num(ovADraft) - keel - sag);
+          if (hA && hA.disp > 0) arrDisp = hA.disp * (pr.arrDens / refDens);
         }
       }
 
@@ -10725,7 +11081,8 @@
         const ovDDraft = getOv(p, "dep_draft");
         if (ovDDisp !== "" && num(ovDDisp) > 0) depDisp = num(ovDDisp);
         else if (ovDDraft !== "" && num(ovDDraft) > 0 && (num(ovDDraft) - keel - sag) > 0) {
-          depDisp = lookupHydroFull(num(ovDDraft) - keel - sag).disp * (pr.depDens / refDens);
+          const hD = lookupHydroFull(num(ovDDraft) - keel - sag);
+          if (hD && hD.disp > 0) depDisp = hD.disp * (pr.depDens / refDens);
         }
       }
 
@@ -10733,8 +11090,8 @@
       pr.depDisp = depDisp;
       const aLu = lookupDraftByDisp(arrDisp * (refDens / pr.arrDens));
       const dLu = lookupDraftByDisp(depDisp * (refDens / pr.depDens));
-      pr.estArrDraft = aLu ? (aLu.draft + keel) : NaN;
-      pr.estDepDraft = dLu ? (dLu.draft + keel) : NaN;
+      pr.estArrDraft = aLu ? (aLu.draft + keel + sag) : NaN;
+      pr.estDepDraft = dLu ? (dLu.draft + keel + sag) : NaN;
       if ((aLu && aLu.clamped) || (dLu && dLu.clamped)) anyClamped = true;
     });
 
@@ -10845,18 +11202,18 @@
               <span class="helper-note" data-pleglbl="${idx}" style="font-weight:700;color:var(--navy)"></span>
             </div>
 
-            ${showFixed ? `<div class="sand-field"><label>${fixedLbl}</label><input type="text" class="num-in" inputmode="text" data-pfield="fixedCargo" data-pidx="${idx}" value="${esc(p.fixedCargo ?? "")}" placeholder="0" /></div>` : ""}
+            ${showFixed ? `<div class="sand-field"><label>${fixedLbl}</label><input type="text" class="num-in" inputmode="decimal" data-pfield="fixedCargo" data-pidx="${idx}" value="${esc(p.fixedCargo ?? "")}" placeholder="0" /></div>` : ""}
 
             ${idx > 0 ? `
               <div class="grid-2">
-                <div class="sand-field"><label>Leg Out ECA (NM)</label><input type="text" class="num-in" inputmode="text" data-pfield="distOut" data-pidx="${idx}" value="${esc(p.distOut ?? "")}" placeholder="0" /></div>
-                <div class="sand-field"><label>Speed Out ECA (kts)</label><input type="text" class="num-in" inputmode="text" data-pfield="spdOut" data-pidx="${idx}" value="${esc(p.spdOut ?? "")}" placeholder="kts" /></div>
+                <div class="sand-field"><label>Leg Out ECA (NM)</label><input type="text" class="num-in" inputmode="decimal" data-pfield="distOut" data-pidx="${idx}" value="${esc(p.distOut ?? "")}" placeholder="0" /></div>
+                <div class="sand-field"><label>Speed Out ECA (kts)</label><input type="text" class="num-in" inputmode="decimal" data-pfield="spdOut" data-pidx="${idx}" value="${esc(p.spdOut ?? "")}" placeholder="kts" /></div>
               </div>
               <div class="grid-2">
-                <div class="sand-field"><label>Leg In ECA (NM)</label><input type="text" class="num-in" inputmode="text" data-pfield="distEca" data-pidx="${idx}" value="${esc(p.distEca ?? "")}" placeholder="0" /></div>
-                <div class="sand-field"><label>Speed In ECA (kts)</label><input type="text" class="num-in" inputmode="text" data-pfield="spdIn" data-pidx="${idx}" value="${esc(p.spdIn ?? "")}" placeholder="kts" /></div>
+                <div class="sand-field"><label>Leg In ECA (NM)</label><input type="text" class="num-in" inputmode="decimal" data-pfield="distEca" data-pidx="${idx}" value="${esc(p.distEca ?? "")}" placeholder="0" /></div>
+                <div class="sand-field"><label>Speed In ECA (kts)</label><input type="text" class="num-in" inputmode="decimal" data-pfield="spdIn" data-pidx="${idx}" value="${esc(p.spdIn ?? "")}" placeholder="kts" /></div>
               </div>
-              <div class="sand-field"><label>Inport (days)</label><input type="text" class="num-in" inputmode="text" data-pfield="inportDays" data-pidx="${idx}" value="${esc(p.inportDays ?? "")}" placeholder="0" /></div>
+              <div class="sand-field"><label>Inport (days)</label><input type="text" class="num-in" inputmode="decimal" data-pfield="inportDays" data-pidx="${idx}" value="${esc(p.inportDays ?? "")}" placeholder="0" /></div>
 
               <!-- Arrival / Departure Table: Ballast, LO, Stores/Other -->
               <div style="border-top:1px dashed var(--border);padding-top:7px" class="stack-8">
@@ -10876,18 +11233,18 @@
                     <tbody>
                       <tr>
                         <td style="font-weight:700;color:var(--navy);white-space:nowrap">Ballast</td>
-                        <td><input type="text" class="num-in" inputmode="text" data-pfield="arrBw" data-pidx="${idx}" value="${esc(p.arrBw ?? "")}" placeholder="Keep prev." /></td>
-                        <td><input type="text" class="num-in" inputmode="text" data-pfield="depBw" data-pidx="${idx}" value="${esc(p.depBw ?? "")}" placeholder="Keep prev." /></td>
+                        <td><input type="text" class="num-in" inputmode="decimal" data-pfield="arrBw" data-pidx="${idx}" value="${esc(p.arrBw ?? "")}" placeholder="Keep prev." /></td>
+                        <td><input type="text" class="num-in" inputmode="decimal" data-pfield="depBw" data-pidx="${idx}" value="${esc(p.depBw ?? "")}" placeholder="Keep prev." /></td>
                       </tr>
                       <tr>
                         <td style="font-weight:700;white-space:nowrap">Lube Oil (LO)</td>
-                        <td><input type="text" class="num-in" inputmode="text" data-pfield="arrLo" data-pidx="${idx}" value="${esc(p.arrLo ?? "")}" placeholder="Keep prev." /></td>
-                        <td><input type="text" class="num-in" inputmode="text" data-pfield="depLo" data-pidx="${idx}" value="${esc(p.depLo ?? "")}" placeholder="Keep prev." /></td>
+                        <td><input type="text" class="num-in" inputmode="decimal" data-pfield="arrLo" data-pidx="${idx}" value="${esc(p.arrLo ?? "")}" placeholder="Keep prev." /></td>
+                        <td><input type="text" class="num-in" inputmode="decimal" data-pfield="depLo" data-pidx="${idx}" value="${esc(p.depLo ?? "")}" placeholder="Keep prev." /></td>
                       </tr>
                       <tr>
                         <td style="font-weight:700;white-space:nowrap">Stores / Other</td>
-                        <td><input type="text" class="num-in" inputmode="text" data-pfield="arrOther" data-pidx="${idx}" value="${esc(p.arrOther ?? "")}" placeholder="Keep prev." /></td>
-                        <td><input type="text" class="num-in" inputmode="text" data-pfield="depOther" data-pidx="${idx}" value="${esc(p.depOther ?? "")}" placeholder="Keep prev." /></td>
+                        <td><input type="text" class="num-in" inputmode="decimal" data-pfield="arrOther" data-pidx="${idx}" value="${esc(p.arrOther ?? "")}" placeholder="Keep prev." /></td>
+                        <td><input type="text" class="num-in" inputmode="decimal" data-pfield="depOther" data-pidx="${idx}" value="${esc(p.depOther ?? "")}" placeholder="Keep prev." /></td>
                       </tr>
                     </tbody>
                   </table>
@@ -10919,27 +11276,27 @@
                       <tbody>
                         <tr>
                           <td style="font-weight:700;color:var(--navy);white-space:nowrap">Out ECA</td>
-                          <td><input type="text" class="num-in" inputmode="text" data-pidx="${idx}" data-prate="outHsfo" value="${esc(rObj.outHsfo ?? "")}" placeholder="0" /></td>
-                          <td><input type="text" class="num-in" inputmode="text" data-pidx="${idx}" data-prate="outVlsfo" value="${esc(rObj.outVlsfo ?? "")}" placeholder="0" /></td>
-                          <td><input type="text" class="num-in" inputmode="text" data-pidx="${idx}" data-prate="outMgo" value="${esc(rObj.outMgo ?? "")}" placeholder="0" /></td>
-                          <td><input type="text" class="num-in" inputmode="text" data-pidx="${idx}" data-prate="outFw" value="${esc(rObj.outFw ?? "")}" placeholder="0" /></td>
-                          <td><input type="text" class="num-in" inputmode="text" data-pidx="${idx}" data-prate="madeOutFw" value="${esc(rObj.madeOutFw ?? "")}" placeholder="0" /></td>
+                          <td><input type="text" class="num-in" inputmode="decimal" data-pidx="${idx}" data-prate="outHsfo" value="${esc(rObj.outHsfo ?? "")}" placeholder="0" /></td>
+                          <td><input type="text" class="num-in" inputmode="decimal" data-pidx="${idx}" data-prate="outVlsfo" value="${esc(rObj.outVlsfo ?? "")}" placeholder="0" /></td>
+                          <td><input type="text" class="num-in" inputmode="decimal" data-pidx="${idx}" data-prate="outMgo" value="${esc(rObj.outMgo ?? "")}" placeholder="0" /></td>
+                          <td><input type="text" class="num-in" inputmode="decimal" data-pidx="${idx}" data-prate="outFw" value="${esc(rObj.outFw ?? "")}" placeholder="0" /></td>
+                          <td><input type="text" class="num-in" inputmode="decimal" data-pidx="${idx}" data-prate="madeOutFw" value="${esc(rObj.madeOutFw ?? "")}" placeholder="0" /></td>
                         </tr>
                         <tr>
                           <td style="font-weight:700;color:var(--amber-dark);white-space:nowrap">In ECA</td>
-                          <td><input type="text" class="num-in" inputmode="text" data-pidx="${idx}" data-prate="ecaHsfo" value="${esc(rObj.ecaHsfo ?? "")}" placeholder="0" /></td>
-                          <td><input type="text" class="num-in" inputmode="text" data-pidx="${idx}" data-prate="ecaVlsfo" value="${esc(rObj.ecaVlsfo ?? "")}" placeholder="0" /></td>
-                          <td><input type="text" class="num-in" inputmode="text" data-pidx="${idx}" data-prate="ecaMgo" value="${esc(rObj.ecaMgo ?? "")}" placeholder="0" /></td>
-                          <td><input type="text" class="num-in" inputmode="text" data-pidx="${idx}" data-prate="ecaFw" value="${esc(rObj.ecaFw ?? "")}" placeholder="0" /></td>
-                          <td><input type="text" class="num-in" inputmode="text" data-pidx="${idx}" data-prate="madeEcaFw" value="${esc(rObj.madeEcaFw ?? "")}" placeholder="0" /></td>
+                          <td><input type="text" class="num-in" inputmode="decimal" data-pidx="${idx}" data-prate="ecaHsfo" value="${esc(rObj.ecaHsfo ?? "")}" placeholder="0" /></td>
+                          <td><input type="text" class="num-in" inputmode="decimal" data-pidx="${idx}" data-prate="ecaVlsfo" value="${esc(rObj.ecaVlsfo ?? "")}" placeholder="0" /></td>
+                          <td><input type="text" class="num-in" inputmode="decimal" data-pidx="${idx}" data-prate="ecaMgo" value="${esc(rObj.ecaMgo ?? "")}" placeholder="0" /></td>
+                          <td><input type="text" class="num-in" inputmode="decimal" data-pidx="${idx}" data-prate="ecaFw" value="${esc(rObj.ecaFw ?? "")}" placeholder="0" /></td>
+                          <td><input type="text" class="num-in" inputmode="decimal" data-pidx="${idx}" data-prate="madeEcaFw" value="${esc(rObj.madeEcaFw ?? "")}" placeholder="0" /></td>
                         </tr>
                         <tr>
                           <td style="font-weight:700;white-space:nowrap">Inport</td>
-                          <td><input type="text" class="num-in" inputmode="text" data-pidx="${idx}" data-prate="portHsfo" value="${esc(rObj.portHsfo ?? "")}" placeholder="0" /></td>
-                          <td><input type="text" class="num-in" inputmode="text" data-pidx="${idx}" data-prate="portVlsfo" value="${esc(rObj.portVlsfo ?? "")}" placeholder="0" /></td>
-                          <td><input type="text" class="num-in" inputmode="text" data-pidx="${idx}" data-prate="portMgo" value="${esc(rObj.portMgo ?? "")}" placeholder="0" /></td>
-                          <td><input type="text" class="num-in" inputmode="text" data-pidx="${idx}" data-prate="portFw" value="${esc(rObj.portFw ?? "")}" placeholder="0" /></td>
-                          <td><input type="text" class="num-in" inputmode="text" data-pidx="${idx}" data-prate="madePortFw" value="${esc(rObj.madePortFw ?? "")}" placeholder="0" /></td>
+                          <td><input type="text" class="num-in" inputmode="decimal" data-pidx="${idx}" data-prate="portHsfo" value="${esc(rObj.portHsfo ?? "")}" placeholder="0" /></td>
+                          <td><input type="text" class="num-in" inputmode="decimal" data-pidx="${idx}" data-prate="portVlsfo" value="${esc(rObj.portVlsfo ?? "")}" placeholder="0" /></td>
+                          <td><input type="text" class="num-in" inputmode="decimal" data-pidx="${idx}" data-prate="portMgo" value="${esc(rObj.portMgo ?? "")}" placeholder="0" /></td>
+                          <td><input type="text" class="num-in" inputmode="decimal" data-pidx="${idx}" data-prate="portFw" value="${esc(rObj.portFw ?? "")}" placeholder="0" /></td>
+                          <td><input type="text" class="num-in" inputmode="decimal" data-pidx="${idx}" data-prate="madePortFw" value="${esc(rObj.madePortFw ?? "")}" placeholder="0" /></td>
                         </tr>
                       </tbody>
                     </table>
@@ -10948,10 +11305,10 @@
               </div>
 
               <div class="ld-port-mini-grid">
-                <div class="sand-field"><label>+Bunk HSFO</label><input type="text" class="num-in" inputmode="text" data-pfield="bunkHsfo" data-pidx="${idx}" value="${esc(p.bunkHsfo ?? "")}" placeholder="0" /></div>
-                <div class="sand-field"><label>+Bunk VLSFO</label><input type="text" class="num-in" inputmode="text" data-pfield="bunkVlsfo" data-pidx="${idx}" value="${esc(p.bunkVlsfo ?? "")}" placeholder="0" /></div>
-                <div class="sand-field"><label>+Bunk MGO</label><input type="text" class="num-in" inputmode="text" data-pfield="bunkMgo" data-pidx="${idx}" value="${esc(p.bunkMgo ?? "")}" placeholder="0" /></div>
-                <div class="sand-field"><label>+FW Supply</label><input type="text" class="num-in" inputmode="text" data-pfield="supplyFw" data-pidx="${idx}" value="${esc(p.supplyFw ?? "")}" placeholder="0" /></div>
+                <div class="sand-field"><label>+Bunk HSFO</label><input type="text" class="num-in" inputmode="decimal" data-pfield="bunkHsfo" data-pidx="${idx}" value="${esc(p.bunkHsfo ?? "")}" placeholder="0" /></div>
+                <div class="sand-field"><label>+Bunk VLSFO</label><input type="text" class="num-in" inputmode="decimal" data-pfield="bunkVlsfo" data-pidx="${idx}" value="${esc(p.bunkVlsfo ?? "")}" placeholder="0" /></div>
+                <div class="sand-field"><label>+Bunk MGO</label><input type="text" class="num-in" inputmode="decimal" data-pfield="bunkMgo" data-pidx="${idx}" value="${esc(p.bunkMgo ?? "")}" placeholder="0" /></div>
+                <div class="sand-field"><label>+FW Supply</label><input type="text" class="num-in" inputmode="decimal" data-pfield="supplyFw" data-pidx="${idx}" value="${esc(p.supplyFw ?? "")}" placeholder="0" /></div>
               </div>
             ` : `
               <p class="helper-note" style="color:var(--navy);font-weight:600">Current port — Departure ROB is taken directly from Section 1.</p>
@@ -10974,9 +11331,9 @@
               </div>
               ${p.draftEnabled ? `
                 <div class="grid-3">
-                  <div class="sand-field"><label>Max Draft (m)</label><input type="text" class="num-in" inputmode="text" data-pfield="maxDraft" data-pidx="${idx}" value="${esc(p.maxDraft ?? "")}" placeholder="m" /></div>
-                  <div class="sand-field"><label>Water ρ</label><input type="text" class="num-in" inputmode="text" data-pfield="dens" data-pidx="${idx}" value="${esc(p.dens ?? "")}" placeholder="1.025" /></div>
-                  <div class="sand-field"><label>Sag Allow (m)</label><input type="text" class="num-in" inputmode="text" data-pfield="sag" data-pidx="${idx}" value="${esc(p.sag ?? "")}" placeholder="0.00" /></div>
+                  <div class="sand-field"><label>Max Draft (m)</label><input type="text" class="num-in" inputmode="decimal" data-pfield="maxDraft" data-pidx="${idx}" value="${esc(p.maxDraft ?? "")}" placeholder="m" /></div>
+                  <div class="sand-field"><label>Water ρ</label><input type="text" class="num-in" inputmode="decimal" data-pfield="dens" data-pidx="${idx}" value="${esc(p.dens ?? "")}" placeholder="1.025" /></div>
+                  <div class="sand-field"><label>Sag Allow (m)</label><input type="text" class="num-in" inputmode="decimal" data-pfield="sag" data-pidx="${idx}" value="${esc(p.sag ?? "")}" placeholder="0.00" /></div>
                 </div>
                 <div class="pill-seg compact">
                   <button type="button" class="pill-seg-btn ${p.dwaMode === "berth" ? "active" : ""}" data-pidx="${idx}" data-pdwa="berth">Strict Berth Draft</button>
@@ -11060,7 +11417,7 @@
         if (row.readOnly) {
           return `<td class="${extraCls}" data-robcalc="${row.key}" data-pidx="${pr.idx}" data-stage="${st}">—</td>`;
         }
-        const inp = `<input type="text" class="num-in ld-rob-in" inputmode="text" data-robkey="${row.key}" data-pidx="${pr.idx}" data-stage="${st}" />`;
+        const inp = `<input type="text" class="num-in ld-rob-in" inputmode="decimal" data-robkey="${row.key}" data-pidx="${pr.idx}" data-stage="${st}" />`;
         if (row.hasMaxTag) {
           return `<td class="${extraCls}" data-robtd="${row.key}" data-pidx="${pr.idx}" data-stage="${st}"><div class="ld-rob-cell-wrap">${inp}<span class="ld-fw-max-tag" data-fwmax="${pr.idx}_${st}">MAX</span></div></td>`;
         }
@@ -11253,7 +11610,7 @@
           </td>
           <td data-ldhcapdisp="${hr.idx}" style="font-weight:700;color:var(--text-muted)">${hr.cap > 0 ? fmtComma(hr.cap, 0) : "—"}</td>
           <td>${ld.sfMode === "perhold"
-            ? `<input type="text" class="num-in" inputmode="text" data-ldhsf="${hr.idx}" value="${esc(ld.holdSf[hr.idx] || "")}" />`
+            ? `<input type="text" class="num-in" inputmode="decimal" data-ldhsf="${hr.idx}" value="${esc(ld.holdSf[hr.idx] || "")}" />`
             : `<span data-ldhsfdisp="${hr.idx}" style="color:var(--text-muted);font-weight:700">${esc(ld.commonSf || "—")}</span>`}</td>
           <td data-ldhmax="${hr.idx}" style="font-weight:800;color:var(--navy)">${hr.enabled ? fmtComma(hr.maxMt, 1) : "—"}</td>
           <td data-ldhshare="${hr.idx}" style="font-weight:700;color:var(--amber-dark)">${hr.enabled && res.valid ? fmtComma(hr.shareMt, 1) : "—"}</td>
@@ -11501,7 +11858,7 @@
   }
 
   function persistSavedSurveys(list) {
-    try { localStorage.setItem(SAVED_SURVEYS_KEY, JSON.stringify(list)); } catch (_) {}
+    safeLocalStorageSet(SAVED_SURVEYS_KEY, JSON.stringify(list));
     updateSavedSurveysBadges(list);
   }
 
@@ -11614,7 +11971,7 @@
       list.unshift(rec);
     }
     state.activeSavedSurveyId = rec.id;
-    saveState();
+    flushSaveState();
     persistSavedSurveys(list);
     $("saveSurveyModal").classList.remove("open");
     if ($("savedSurveysModal").classList.contains("open")) renderSavedSurveysList();
@@ -11680,15 +12037,19 @@
       state.signatures = JSON.parse(JSON.stringify(snap.signatures));
     }
     if (Array.isArray(snap.surveys) && snap.surveys.length === 3) {
-      state.surveys = [0, 1, 2].map((i) => Object.assign({}, base.surveys[i], snap.surveys[i], {
-        ab: Object.assign({}, base.surveys[i].ab, (snap.surveys[i] && snap.surveys[i].ab) || {})
-      }));
+      state.surveys = [0, 1, 2].map((i) => {
+        const s = Object.assign({}, base.surveys[i], snap.surveys[i], {
+          ab: Object.assign({}, base.surveys[i].ab, (snap.surveys[i] && snap.surveys[i].ab) || {})
+        });
+        s.date = sanitizeIsoDate(s.date);
+        return s;
+      });
     }
     state.activeSavedSurveyId = rec.id;
     state.editVesselOpen = false;
     state.vesselMgrOpen = false;
     if (state.activeTab !== "survey" && state.activeTab !== "report") state.activeTab = "survey";
-    saveState();
+    flushSaveState();
     renderAll();
     $("savedSurveysModal").classList.remove("open");
     showToast(`Loaded "${rec.title}"`);
@@ -11698,7 +12059,7 @@
     const list = loadSavedSurveys().filter((r) => r.id !== id);
     if (state.activeSavedSurveyId === id) {
       state.activeSavedSurveyId = null;
-      saveState();
+      flushSaveState();
     }
     persistSavedSurveys(list);
     renderSavedSurveysList();
@@ -11939,7 +12300,9 @@
         if (src && typeof src === "object") {
           Object.keys(fb).forEach((k) => {
             if (k === "ab") return;
-            if (src[k] !== undefined && src[k] !== null) out[k] = String(src[k]);
+            if (src[k] !== undefined && src[k] !== null) {
+              out[k] = k === "date" ? sanitizeIsoDate(src[k]) : String(src[k]);
+            }
           });
           out.ab = Object.assign({}, fb.ab, (src.ab && typeof src.ab === "object") ? src.ab : {});
         }
@@ -11995,7 +12358,7 @@
 
   function saveFleet() {
     if (!fleet) return;
-    try { localStorage.setItem(FLEET_STORAGE_KEY, JSON.stringify(fleet)); } catch (_) {}
+    safeLocalStorageSet(FLEET_STORAGE_KEY, JSON.stringify(fleet));
   }
 
   function syncActiveVesselToFleet() {
@@ -12026,7 +12389,7 @@
           if (!fleet.vessels.length) fleet = null;
         }
       }
-    } catch (_) { fleet = null; }
+    } catch (_) { fleet = null; storageCorruptWarn = true; }
 
     if (!fleet) {
       const id = genVesselId();
@@ -12101,7 +12464,7 @@
     state = hydrated;
     hydroFilterQuery = "";
     editingHydroIdx = -1;
-    saveState();
+    flushSaveState();
     renderAll();
     window.scrollTo({ top: 0, behavior: "instant" });
     showToast(openEdit ? `Editing ${state.v_name || "Vessel"}` : `Selected: ${state.v_name || "Vessel"}`);
@@ -12146,6 +12509,23 @@
       showToast(`Enter Number of Holds (${MIN_HOLDS}–${MAX_HOLDS})`);
       if ($("nv_holdCountInput")) $("nv_holdCountInput").focus();
       return;
+    }
+    const optPosChecks = [
+      { id: "nv_lbp", label: "LBP (m)" },
+      { id: "nv_lightship", label: "Lightship (mt)" },
+      { id: "nv_maxFwCap", label: "Max FW Tank (m³)" }
+    ];
+    for (const chk of optPosChecks) {
+      const el = $(chk.id);
+      const raw = (el ? el.value : "").trim();
+      if (raw !== "") {
+        const val = num(raw);
+        if (!Number.isFinite(val) || val <= 0) {
+          showToast(`${chk.label} must be > 0`);
+          if (el) el.focus();
+          return;
+        }
+      }
     }
     syncActiveVesselToFleet();
     const hc = parsedHc;
@@ -12258,7 +12638,7 @@
     hydroFilterQuery = "";
     editingHydroIdx = -1;
     $("newVesselModal").classList.remove("open");
-    saveState();
+    flushSaveState();
     renderAll();
     window.scrollTo({ top: 0, behavior: "instant" });
     showToast(`Created vessel: ${vName}`);
@@ -12297,7 +12677,7 @@
       });
       if (hydrated) state = hydrated;
     }
-    saveState();
+    flushSaveState();
     renderAll();
     showToast(`Deleted: ${removedName}`);
   }
@@ -12306,8 +12686,17 @@
     if (!raw || typeof raw !== "object" || !raw.snapshot || typeof raw.snapshot !== "object") return null;
     if (!Array.isArray(raw.snapshot.surveys) || raw.snapshot.surveys.length !== 3) return null;
     const id = String(raw.id || "").trim() || ("sv_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6));
-    const title = String(raw.title || "").trim() || `${raw.vesselName || "Draft Survey"} • ${String(raw.surveyDate || "").slice(0, 10) || "Imported"}`;
+    const safeDate = sanitizeIsoDate(raw.surveyDate);
+    const title = String(raw.title || "").trim() || `${raw.vesselName || "Draft Survey"} • ${safeDate || "Imported"}`;
     const cargoNum = raw.cargoLoaded === null || raw.cargoLoaded === undefined || raw.cargoLoaded === "" ? null : Number(raw.cargoLoaded);
+    const snapCopy = JSON.parse(JSON.stringify(raw.snapshot));
+    if (Array.isArray(snapCopy.surveys)) {
+      snapCopy.surveys.forEach((sv) => {
+        if (sv && typeof sv === "object" && sv.date !== undefined) {
+          sv.date = sanitizeIsoDate(sv.date);
+        }
+      });
+    }
     return {
       id,
       title,
@@ -12317,10 +12706,10 @@
       pol: String(raw.pol || ""),
       pod: String(raw.pod || ""),
       cargoDesc: String(raw.cargoDesc || ""),
-      surveyDate: String(raw.surveyDate || ""),
+      surveyDate: safeDate,
       cargoLoaded: Number.isFinite(cargoNum) ? cargoNum : null,
       stagesDone: Array.isArray(raw.stagesDone) ? raw.stagesDone.map(String) : [],
-      snapshot: JSON.parse(JSON.stringify(raw.snapshot))
+      snapshot: snapCopy
     };
   }
 
@@ -12399,7 +12788,7 @@
       state = matchedActiveHydrated || firstHydrated;
       hydroFilterQuery = "";
       editingHydroIdx = -1;
-      saveState();
+      flushSaveState();
       renderAll();
       const svMsg = svTotal ? ` & ${svTotal} saved draft survey${svTotal > 1 ? "s" : ""}` : "";
       showToast(`Imported ${added} vessel${added > 1 ? "s" : ""}${svMsg}`);
@@ -12424,7 +12813,7 @@
     state = hydrated;
     hydroFilterQuery = "";
     editingHydroIdx = -1;
-    saveState();
+    flushSaveState();
     renderAll();
     showToast(`Imported & selected: ${state.v_name || "Vessel"} (${state.holdCount} holds, ${state.hydrostatics.length} hydro rows)`);
   }
@@ -12481,10 +12870,6 @@
       $("appHeader").classList.toggle("scrolled", window.scrollY > 4);
     }, { passive: true });
 
-    document.addEventListener("focusin", (e) => {
-      if (e.target && e.target.classList && e.target.classList.contains("num-in")) lastFocusedNumInput = e.target;
-    });
-
     document.addEventListener("input", (e) => {
       const el = e.target;
       if (el && el.classList && el.classList.contains("num-in")) {
@@ -12498,6 +12883,12 @@
     $("drawerBackdrop").addEventListener("click", closeDrawer);
     $("btnDrawerVesselMgr").addEventListener("click", () => setVesselMgrOpen(true));
     $("btnHeaderVessel").addEventListener("click", () => setVesselMgrOpen(true));
+    $("btnHeaderVessel").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        setVesselMgrOpen(true);
+      }
+    });
     $("btnOpenMgrFromEdit").addEventListener("click", () => setVesselMgrOpen(true));
     $("btnCloseVesselMgr").addEventListener("click", () => setVesselMgrOpen(false));
     $("btnDrawerEditVessel").addEventListener("click", () => setEditVesselOpen(true));
@@ -12711,7 +13102,7 @@
         loadable: blankLoadable
       });
       sanitizeSurveyMarkSets();
-      saveState(); renderAll();
+      flushSaveState(); renderAll();
       showToast("Cleared Survey, Trimming & Loadable inputs (Vessel data kept)");
     });
 
@@ -12841,7 +13232,7 @@
 
     // CSV Column Mapper Modal Events
     $("csvHasHeader").addEventListener("change", () => populateCsvMapperSelects(true));
-    ["csvColDraft", "csvColDisp", "csvColTpc", "csvColMtc", "csvColLcf", "csvColTrim"].forEach((id) => {
+    ["csvColDraft", "csvColDisp", "csvColTpc", "csvColMtc", "csvColLcf"].forEach((id) => {
       $(id).addEventListener("change", updateCsvMapperBanner);
     });
     $("btnCancelCsvMap").addEventListener("click", () => { pendingCsvData = null; $("csvMapperModal").classList.remove("open"); });
@@ -13227,7 +13618,7 @@
       $("dpDaysGrid").innerHTML = cells.join("");
     }
     function openDatePickerModal() {
-      dpTargetIdx = state.reportView === "0" ? 0 : (state.reportView === "1" ? 1 : 2);
+      dpTargetIdx = getActiveReportDateIdx();
       const curIso = String((state.surveys[dpTargetIdx] && state.surveys[dpTargetIdx].date) || "").trim();
       const parsed = parseIsoDate(curIso);
       if (parsed) {
@@ -13296,8 +13687,40 @@
       if (e.target === $("datePickerModal")) closeDatePickerModal();
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && $("datePickerModal").classList.contains("open")) {
+      if (e.key !== "Escape") return;
+      if ($("lcfConfirmModal") && $("lcfConfirmModal").classList.contains("open")) {
+        pendingLcfConfirm = null;
+        $("lcfConfirmModal").classList.remove("open");
+        return;
+      }
+      if ($("datePickerModal") && $("datePickerModal").classList.contains("open")) {
         closeDatePickerModal();
+        return;
+      }
+      if ($("csvMapperModal") && $("csvMapperModal").classList.contains("open")) {
+        pendingCsvData = null;
+        $("csvMapperModal").classList.remove("open");
+        return;
+      }
+      if ($("deleteVesselModal") && $("deleteVesselModal").classList.contains("open")) {
+        pendingDeleteVesselId = null;
+        $("deleteVesselModal").classList.remove("open");
+        return;
+      }
+      if ($("onboardingModal") && $("onboardingModal").classList.contains("open")) {
+        closeOnboardingModal(true);
+        return;
+      }
+      const openModalIds = ["newVesselModal", "resetModal", "iosInstallModal", "saveSurveyModal", "savedSurveysModal"];
+      for (const mid of openModalIds) {
+        const m = $(mid);
+        if (m && m.classList.contains("open")) {
+          m.classList.remove("open");
+          return;
+        }
+      }
+      if ($("drawerPanel") && $("drawerPanel").classList.contains("open")) {
+        closeDrawer();
       }
     });
     $("sv_remark").addEventListener("input", (e) => {
@@ -13312,12 +13735,23 @@
     });
 
     // Signatures interactions
+    const toggleSignatureRow = (chk) => {
+      const i = Number(chk.dataset.sigchk);
+      if (!Number.isInteger(i) || !state.signatures[i]) return;
+      state.signatures[i].enabled = !state.signatures[i].enabled;
+      saveState(); renderReportTab();
+    };
     $("signaturesWrap").addEventListener("click", (e) => {
       const chk = e.target.closest("[data-sigchk]");
       if (!chk) return;
-      const i = Number(chk.dataset.sigchk);
-      state.signatures[i].enabled = !state.signatures[i].enabled;
-      saveState(); renderReportTab();
+      toggleSignatureRow(chk);
+    });
+    $("signaturesWrap").addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const chk = e.target.closest("[data-sigchk]");
+      if (!chk) return;
+      e.preventDefault();
+      toggleSignatureRow(chk);
     });
     $("signaturesWrap").addEventListener("input", (e) => {
       const inp = e.target.closest("input[data-sigidx]");
@@ -13995,7 +14429,14 @@
   initPlatformSupport();
   initFleet();
   bindEvents();
+  window.addEventListener("pagehide", flushSaveState);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") flushSaveState();
+  });
   renderAll();
+  if (storageCorruptWarn) {
+    setTimeout(() => showToast("Saved storage was unreadable — defaults restored"), 260);
+  }
   if (!hasCompletedOnboarding()) {
     setTimeout(() => openOnboardingModal(0), 140);
   }

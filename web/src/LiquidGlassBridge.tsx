@@ -156,7 +156,6 @@ type CheckboxHostEntry = {
 
 const BUTTON_SELECTOR = [
   '.hdr-icon-btn',
-  '.sign-pill-btn',
   '.pill-btn-navy',
   '.pill-btn-solid',
   '.pill-btn-outline',
@@ -367,10 +366,34 @@ function ensureCheckboxMount(input: HTMLInputElement): HTMLElement {
   return mount
 }
 
+let cachedWebGl2: boolean | null = null
+function hasWebGl2Support(): boolean {
+  if (cachedWebGl2 !== null) return cachedWebGl2
+  try {
+    const c = document.createElement('canvas')
+    const gl = c.getContext('webgl2')
+    cachedWebGl2 = Boolean(gl)
+  } catch {
+    cachedWebGl2 = false
+  }
+  return cachedWebGl2
+}
+
 function sameLayers(a: LayerHostEntry[], b: LayerHostEntry[]): boolean {
   if (a.length !== b.length) return false
   for (let i = 0; i < a.length; i++) {
-    if (a[i].id !== b[i].id || a[i].material !== b[i].material || a[i].swell !== b[i].swell) return false
+    if (
+      a[i].id !== b[i].id ||
+      a[i].material !== b[i].material ||
+      a[i].swell !== b[i].swell ||
+      a[i].pull !== b[i].pull ||
+      a[i].blur !== b[i].blur ||
+      a[i].tint !== b[i].tint ||
+      a[i].except !== b[i].except ||
+      a[i].optics !== b[i].optics
+    ) {
+      return false
+    }
   }
   return true
 }
@@ -411,7 +434,8 @@ export function LiquidGlassBridge() {
         lower.includes('invalid') ||
         lower.includes('cannot') ||
         lower.includes('error') ||
-        lower.includes('corrupted')
+        lower.includes('corrupted') ||
+        lower.includes('storage full')
       ) {
         toast.error(msg)
       } else if (
@@ -445,10 +469,11 @@ export function LiquidGlassBridge() {
   const scanDom = useCallback(() => {
     const darkNow = document.documentElement.getAttribute('data-theme') === 'dark'
     setIsDark((prev) => (prev === darkNow ? prev : darkNow))
+    const webgl2Ok = hasWebGl2Support()
 
-    // 1. Theme switch mount inside Navigation Drawer
+    // 1. Theme switch mount inside Navigation Drawer (only replace CSS switch when WebGL2 is available)
     const swEl = document.getElementById('themeSwitchVisual')
-    if (swEl) {
+    if (swEl && webgl2Ok) {
       if (!swEl.classList.contains('lg-switch-mounted')) {
         swEl.classList.add('lg-switch-mounted')
       }
@@ -507,23 +532,25 @@ export function LiquidGlassBridge() {
       nextLenses.push({ id: getHostId(el), el, activeValue })
     })
 
-    // 4. Collect visible top-level native checkboxes
+    // 4. Collect visible top-level native checkboxes (only replace when WebGL2 is available)
     const nextChecks: CheckboxHostEntry[] = []
-    document.querySelectorAll<HTMLInputElement>(APP_CHECKBOX_SELECTOR).forEach((inp) => {
-      if (inp.closest('#liquidGlassRoot, .lg-switch-mounted, .lg-checkbox-mount')) return
-      const container = inp.parentElement
-      if (!container || !isElementDisplayed(container)) return
-      const mount = ensureCheckboxMount(inp)
-      const isAmber = inp.id === 'csvHasHeader'
-      nextChecks.push({
-        id: getHostId(inp),
-        input: inp,
-        mount,
-        checked: inp.checked,
-        color: isAmber ? '#DDA014' : '#145B82',
-        size: inp.classList.contains('ld-chk') ? 'sm' : 'md',
+    if (webgl2Ok) {
+      document.querySelectorAll<HTMLInputElement>(APP_CHECKBOX_SELECTOR).forEach((inp) => {
+        if (inp.closest('#liquidGlassRoot, .lg-switch-mounted, .lg-checkbox-mount')) return
+        const container = inp.parentElement
+        if (!container || !isElementDisplayed(container)) return
+        const mount = ensureCheckboxMount(inp)
+        const isAmber = inp.id === 'csvHasHeader'
+        nextChecks.push({
+          id: getHostId(inp),
+          input: inp,
+          mount,
+          checked: inp.checked,
+          color: isAmber ? '#DDA014' : '#145B82',
+          size: inp.classList.contains('ld-chk') ? 'sm' : 'md',
+        })
       })
-    })
+    }
 
     setLayerHosts((prev) => (sameLayers(prev, nextLayers) ? prev : nextLayers))
     setLensHosts((prev) => (sameLenses(prev, nextLenses) ? prev : nextLenses))

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Optional GitHub Release tag (e.g. v3.0). Leave blank to upload Actions Artifacts only."
+        description: "Optional GitHub Release tag (e.g. v3.3.2). Leave blank to upload Actions Artifacts only."
         required: false
         default: ""
       release_title:
@@ -15,14 +15,82 @@ on:
         required: false
         default: ""
 
+permissions:
+  contents: read
+
 jobs:
-  build-android:
-    name: Build Android APKs (Debug & Release)
+  build-web:
+    name: Verify & Build Web Bundle
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Typecheck & Build Liquid Glass Web Bundle
+        working-directory: web
+        run: |
+          npm ci
+          npm run typecheck
+          npm run build
+
+      - name: Sync Web Bundle to Android, iOS & PWA
+        run: python3 scripts/build_liquid_glass.py
+
+      - name: Verify Version Parity
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          GITHUB_REF: ${{ github.ref }}
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+          gradle = open("app/build.gradle.kts", encoding="utf-8").read()
+          ios_yml = open("ios/project.yml", encoding="utf-8").read()
+          sw_js = open("docs/sw.js", encoding="utf-8").read()
+          m_android = re.search(r'versionName\s*=\s*"([^"]+)"', gradle)
+          m_ios = re.search(r'MARKETING_VERSION:\s*"([^"]+)"', ios_yml)
+          m_sw = re.search(r'CACHE_NAME\s*=\s*"[^"]*-v([^"]+)"', sw_js)
+          v_android = m_android.group(1) if m_android else ""
+          v_ios = m_ios.group(1) if m_ios else ""
+          v_sw = m_sw.group(1) if m_sw else ""
+          print(f"Android={v_android}, iOS={v_ios}, SW={v_sw}")
+          if not v_android or v_android != v_ios or v_android != v_sw:
+              sys.exit(f"Version mismatch: Android={v_android}, iOS={v_ios}, SW={v_sw}")
+          ref = os.environ.get("GITHUB_REF", "")
+          ref_name = os.environ.get("GITHUB_REF_NAME", "")
+          if ref.startswith("refs/tags/v") and ref_name.lstrip("v") != v_android:
+              sys.exit(f"Git tag {ref_name} does not match app version {v_android}")
+          PY
+
+      - name: Upload Built Web Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: built-web-bundle
+          path: |
+            app/src/main/assets/index.html
+            ios/DraftTrim/Web/index.html
+          retention-days: 1
+
+  build-android:
+    name: Build Android APKs (Debug & Release)
+    runs-on: ubuntu-latest
+    needs: [build-web]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download Built Web Bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: built-web-bundle
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -30,13 +98,35 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Build Debug & Release APKs
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode Release Keystore (if configured)
+        env:
+          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
         run: |
-          bash ./gradlew assembleDebug assembleRelease --no-daemon
+          if [ -n "$RELEASE_KEYSTORE_BASE64" ]; then
+            printf '%s' "$RELEASE_KEYSTORE_BASE64" | base64 --decode > release.keystore
+            echo "Decoded release.keystore for signed release build."
+          else
+            echo "::warning::RELEASE_KEYSTORE_BASE64 secret is not set — release APK will fall back to debug signing. Add RELEASE_KEYSTORE_BASE64, RELEASE_STORE_PASSWORD, RELEASE_KEY_ALIAS, and RELEASE_KEY_PASSWORD in repository secrets for production signing."
+          fi
+
+      - name: Run Unit Tests & Build Debug/Release APKs
+        env:
+          RELEASE_STORE_PASSWORD: ${{ secrets.RELEASE_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          bash ./gradlew test assembleDebug assembleRelease --no-daemon
           mkdir -p dist
           cp app/build/outputs/apk/release/app-release.apk dist/DraftSurvey-CargoTrimming-release.apk
           cp app/build/outputs/apk/debug/app-debug.apk dist/DraftSurvey-CargoTrimming-debug.apk
           ls -lh dist
+
+      - name: Clean Up Keystore
+        if: always()
+        run: rm -f release.keystore
 
       - name: Upload Android APK Artifacts
         uses: actions/upload-artifact@v4
@@ -48,13 +138,16 @@ jobs:
   build-ios:
     name: Build Universal iOS/iPadOS IPA
     runs-on: macos-latest
+    needs: [build-web]
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Sync Web Bundle into iOS Project
-        run: python3 scripts/build_web_pwa.py
+      - name: Download Built Web Bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: built-web-bundle
 
       - name: Install XcodeGen
         run: brew install xcodegen
@@ -84,6 +177,7 @@ jobs:
         run: |
           APP_PATH="build/Build/Products/Release-iphoneos/DraftTrim.app"
           test -d "$APP_PATH"
+          test -f "$APP_PATH/Web/index.html"
           rm -rf Payload DraftTrim-iOS-unsigned.ipa
           mkdir -p Payload
           cp -R "$APP_PATH" Payload/
@@ -131,7 +225,7 @@ jobs:
               --generate-notes
           else
             gh release create "$TAG" release-assets/* \
-              --target main \
+              --target "${{ github.sha }}" \
               --title "$REL_TITLE" \
               --generate-notes
           fi

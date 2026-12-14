@@ -23,6 +23,10 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     private let darkBg = UIColor(red: 0x0B / 255.0, green: 0x12 / 255.0, blue: 0x1B / 255.0, alpha: 1.0)
     private let impactGenerator = UIImpactFeedbackGenerator(style: .light)
 
+    deinit {
+        webView?.configuration.userContentController.removeScriptMessageHandler(forName: "iosBridge")
+    }
+
     override var preferredStatusBarStyle: UIStatusBarStyle {
         return isDarkMode ? .lightContent : .darkContent
     }
@@ -73,6 +77,14 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
     }
 
+    private func sanitizeFileName(_ rawName: String) -> String {
+        let base = (rawName as NSString).lastPathComponent
+        let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-")
+        let filtered = String(base.unicodeScalars.map { allowed.contains($0) ? Character($0) : "-" })
+        let trimmed = filtered.trimmingCharacters(in: CharacterSet(charactersIn: "."))
+        return trimmed.isEmpty ? "export.pdf" : trimmed
+    }
+
     // MARK: - WKScriptMessageHandler (iosBridge)
     func userContentController(
         _ userContentController: WKUserContentController,
@@ -110,7 +122,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
                 return
             }
             let rawName = (body["fileName"] as? String) ?? "export.pdf"
-            let safeName = rawName.replacingOccurrences(of: "/", with: "-")
+            let safeName = sanitizeFileName(rawName)
             presentShareSheet(data: data, fileName: safeName)
 
         default:
@@ -119,11 +131,15 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     }
 
     private func presentShareSheet(data: Data, fileName: String) {
+        guard presentedViewController == nil else { return }
         let tempDir = FileManager.default.temporaryDirectory
         let fileUrl = tempDir.appendingPathComponent(fileName)
         do {
             try data.write(to: fileUrl, options: .atomic)
             let activityVC = UIActivityViewController(activityItems: [fileUrl], applicationActivities: nil)
+            activityVC.completionWithItemsHandler = { _, _, _, _ in
+                try? FileManager.default.removeItem(at: fileUrl)
+            }
             if let pop = activityVC.popoverPresentationController {
                 pop.sourceView = view
                 pop.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.maxY - 80, width: 1, height: 1)
@@ -131,6 +147,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             }
             present(activityVC, animated: true)
         } catch {
+            try? FileManager.default.removeItem(at: fileUrl)
             let alert = UIAlertController(title: "Export Failed", message: error.localizedDescription, preferredStyle: .alert)
             alert.addAction(UIAlertAction(title: "OK", style: .default))
             present(alert, animated: true)
@@ -160,10 +177,16 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
     ) {
         guard let url = navigationAction.request.url else {
-            decisionHandler(.allow)
+            decisionHandler(.cancel)
             return
         }
-        if url.isFileURL || url.scheme == "about" || url.scheme == "blob" || url.scheme == "data" {
+        if url.isFileURL {
+            let bundlePrefix = Bundle.main.bundleURL.standardizedFileURL.path
+            let targetPath = url.standardizedFileURL.path
+            decisionHandler(targetPath.hasPrefix(bundlePrefix) ? .allow : .cancel)
+            return
+        }
+        if url.scheme == "about" || url.scheme == "blob" || url.scheme == "data" {
             decisionHandler(.allow)
             return
         }
@@ -172,7 +195,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             decisionHandler(.cancel)
             return
         }
-        decisionHandler(.allow)
+        decisionHandler(.cancel)
     }
 
     // MARK: - WKUIDelegate
@@ -182,6 +205,10 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         initiatedByFrame frame: WKFrameInfo,
         completionHandler: @escaping () -> Void
     ) {
+        guard presentedViewController == nil else {
+            completionHandler()
+            return
+        }
         let alert = UIAlertController(title: "Draft & Trim", message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler() })
         present(alert, animated: true)
@@ -193,6 +220,10 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         initiatedByFrame frame: WKFrameInfo,
         completionHandler: @escaping (Bool) -> Void
     ) {
+        guard presentedViewController == nil else {
+            completionHandler(false)
+            return
+        }
         let alert = UIAlertController(title: "Draft & Trim", message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in completionHandler(false) })
         alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler(true) })

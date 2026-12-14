@@ -16,11 +16,16 @@ android {
   signingConfigs {
     create("release") {
       val ksFile = rootProject.file("release.keystore")
-      if (ksFile.exists() && project.hasProperty("RELEASE_STORE_PASSWORD")) {
+      val storePass = (project.findProperty("RELEASE_STORE_PASSWORD") ?: System.getenv("RELEASE_STORE_PASSWORD"))?.toString()
+      val alias = (project.findProperty("RELEASE_KEY_ALIAS") ?: System.getenv("RELEASE_KEY_ALIAS"))?.toString()
+      val keyPass = (project.findProperty("RELEASE_KEY_PASSWORD") ?: System.getenv("RELEASE_KEY_PASSWORD"))?.toString()
+      if (ksFile.exists() && !storePass.isNullOrBlank() && !alias.isNullOrBlank() && !keyPass.isNullOrBlank()) {
         storeFile = ksFile
-        storePassword = project.property("RELEASE_STORE_PASSWORD").toString()
-        keyAlias = project.property("RELEASE_KEY_ALIAS").toString()
-        keyPassword = project.property("RELEASE_KEY_PASSWORD").toString()
+        storePassword = storePass
+        keyAlias = alias
+        keyPassword = keyPass
+      } else if (System.getenv("REQUIRE_RELEASE_SIGNING") == "true") {
+        throw GradleException("Release signing keystore/credentials missing (REQUIRE_RELEASE_SIGNING=true).")
       } else {
         initWith(getByName("debug"))
       }
