@@ -121,6 +121,10 @@ const HEADER_BTN_OPTICS: GlassOptics = {
   shadow: 0.65,
 }
 
+const BTN_OPTICS: GlassOptics = {
+  cursorLight: false,
+}
+
 const DOCK_SURFACE_OPTICS: GlassOptics = {
   light: 0.55,
   cursorLight: false,
@@ -152,6 +156,7 @@ type CheckboxHostEntry = {
   checked: boolean
   color: string
   size: 'sm' | 'md'
+  ariaLabel: string
 }
 
 const BUTTON_SELECTOR = [
@@ -202,8 +207,6 @@ const IGNORED_MUTATION_SUBTREES = [
   '#printArea',
   '#shipSvgTrim',
   '#shipSvgVessel',
-  '#trimResultCard',
-  '#trimSeqCard',
 ].join(', ')
 
 function isElementDisplayed(el: HTMLElement): boolean {
@@ -230,13 +233,13 @@ function classifyButton(el: HTMLElement): {
   }
   // Compact toolbar & list buttons: disable drag-pull & cursorLight tracking for snappy 60fps touch scroll
   if (el.classList.contains('sm-btn') && !el.classList.contains('sv-archive-btn')) {
-    return { material: 'tinted', swell: true, pull: false, optics: { cursorLight: false } }
+    return { material: 'tinted', swell: true, pull: false, optics: BTN_OPTICS }
   }
   if (el.classList.contains('vm-btn')) {
-    return { material: 'tinted', swell: true, pull: false, optics: { cursorLight: false } }
+    return { material: 'tinted', swell: true, pull: false, optics: BTN_OPTICS }
   }
   // Main CTAs & modal buttons keep full Liquid Glass swell + tactile gel feedback
-  return { material: 'tinted', swell: true, pull: false, optics: { cursorLight: false } }
+  return { material: 'tinted', swell: true, pull: false, optics: BTN_OPTICS }
 }
 
 function classifySurface(el: HTMLElement): Omit<LayerHostEntry, 'id' | 'el'> {
@@ -361,6 +364,8 @@ function ensureCheckboxMount(input: HTMLInputElement): HTMLElement {
     mount = document.createElement('span')
     mount.className = 'lg-checkbox-mount'
     input.classList.add('lg-chk-native-hidden')
+    input.tabIndex = -1
+    input.setAttribute('aria-hidden', 'true')
     input.parentElement?.insertBefore(mount, input.nextSibling)
   }
   return mount
@@ -373,6 +378,9 @@ function hasWebGl2Support(): boolean {
     const c = document.createElement('canvas')
     const gl = c.getContext('webgl2')
     cachedWebGl2 = Boolean(gl)
+    if (gl) {
+      gl.getExtension('WEBGL_lose_context')?.loseContext()
+    }
   } catch {
     cachedWebGl2 = false
   }
@@ -541,6 +549,10 @@ export function LiquidGlassBridge() {
         if (!container || !isElementDisplayed(container)) return
         const mount = ensureCheckboxMount(inp)
         const isAmber = inp.id === 'csvHasHeader'
+        const ariaLabel =
+          inp.getAttribute('aria-label') ||
+          inp.closest('label')?.textContent?.replace(/\s+/g, ' ').trim() ||
+          inp.id
         nextChecks.push({
           id: getHostId(inp),
           input: inp,
@@ -548,6 +560,7 @@ export function LiquidGlassBridge() {
           checked: inp.checked,
           color: isAmber ? '#DDA014' : '#145B82',
           size: inp.classList.contains('ld-chk') ? 'sm' : 'md',
+          ariaLabel,
         })
       })
     }
@@ -749,6 +762,12 @@ export function LiquidGlassBridge() {
         <PortalBoundary>
           {createPortal(
             <span
+              ref={(el) => {
+                if (!el) return
+                el.querySelectorAll<HTMLElement>('button, input, [tabindex]').forEach((ctrl) => {
+                  ctrl.tabIndex = -1
+                })
+              }}
               onClick={(e) => e.stopPropagation()}
               onPointerDown={(e) => e.stopPropagation()}
               className="inline-flex items-center"
@@ -772,6 +791,13 @@ export function LiquidGlassBridge() {
           <PortalBoundary key={c.id}>
             {createPortal(
               <span
+                ref={(el) => {
+                  if (!el) return
+                  const ctrl = el.querySelector<HTMLElement>('[role="checkbox"], button')
+                  if (ctrl && c.ariaLabel) {
+                    ctrl.setAttribute('aria-label', c.ariaLabel)
+                  }
+                }}
                 onClick={(e) => {
                   e.stopPropagation()
                   e.preventDefault()

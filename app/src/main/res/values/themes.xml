@@ -2,7 +2,7 @@
 <resources>
     <style name="Theme.CargoTrimming" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:statusBarColor">#EEF3F8</item>
-        <item name="android:navigationBarColor">#EEF3F8</item>
+        <item name="android:navigationBarColor">#102033</item>
         <item name="android:windowBackground">#EEF3F8</item>
         <item name="android:windowLightStatusBar">true</item>
     </style>

@@ -27,15 +27,16 @@
 
 ## 3. Cách 2: Tải & cài đặt file `.ipa` (Build bằng GitHub Actions)
 
-### Build file `DraftTrim-iOS-unsigned.ipa` bằng GitHub Actions
-Mỗi khi cần bản `.ipa` mới:
-1. Vào tab **Actions** trên GitHub → chọn workflow **Build iOS IPA (Unsigned)** → bấm **Run workflow**.
-2. Mở lần chạy mới nhất (màu xanh ✓) → kéo xuống mục **Artifacts** → tải **`DraftTrim-iOS-unsigned-ipa`** (giải nén sẽ được file `DraftTrim-iOS-unsigned.ipa`).
+### Tải bản phát hành hoặc Build file `DraftTrim-iOS-unsigned.ipa` bằng GitHub Actions
+- **Cách nhanh nhất:** Vào mục **Releases** trên GitHub và tải trực tiếp `DraftTrim-iOS-unsigned.ipa` từ phiên bản mới nhất (ví dụ `v4.0`), được tạo tự động bởi workflow **Build & Release (Android APK + iOS IPA)**.
+- **Build thủ công khi cần:**
+  1. Vào tab **Actions** trên GitHub → chọn workflow **Build & Release (Android APK + iOS IPA)** (hoặc **Build iOS IPA (Unsigned)**) → bấm **Run workflow**.
+  2. Mở lần chạy mới nhất (màu xanh ✓) → kéo xuống mục **Artifacts** → tải **`DraftTrim-iOS-unsigned-ipa`** (giải nén sẽ được file `DraftTrim-iOS-unsigned.ipa`).
 
 ### Tính năng Native có trong bản `.ipa` (`ios/DraftTrim/WebViewController.swift`)
 - Chạy `WKWebView` toàn màn hình edge-to-edge cho cả iPhone & iPad (hỗ trợ Split View).
 - Cầu nối native `iosBridge`:
-  - Mở thẳng **iOS Share Sheet** (`UIActivityViewController`) cho file PDF A4 & JSON (tương thích cả iPad popover).
+  - Mở thẳng **iOS Share Sheet** (`UIActivityViewController`) cho file PDF A4 & JSON (tương thích cả iPad popover, tách thư mục tạm theo UUID an toàn cho AirDrop/Files).
   - In trực tiếp qua **AirPrint** (`UIPrintInteractionController`).
   - Đồng bộ màu thanh trạng thái (`preferredStatusBarStyle`) theo *Night Bridge Mode*.
   - Phản hồi rung nhẹ (`UIImpactFeedbackGenerator`) khi chuyển tab & sao chép trực tiếp vào Clipboard hệ thống.
@@ -52,11 +53,11 @@ Vì iOS yêu cầu chữ ký ứng dụng trước khi cài `.ipa`, bạn có th
 Nguồn chuẩn là `web/src/app-template.html` (cùng giao diện Liquid Glass tại `web/src/`). Mỗi khi chỉnh sửa xong, chạy:
 
 ```bash
-cd web && npm ci && npm run build && cd ..
+npm --prefix web ci && npm --prefix web run typecheck && npm --prefix web run build
 python3 scripts/build_liquid_glass.py
 ```
 
-Lệnh này tự động biên dịch bundle Liquid Glass và đồng bộ đồng thời:
+Lệnh này tự động kiểm tra TypeScript, biên dịch bundle Liquid Glass và đồng bộ đồng thời:
 - `app/src/main/assets/index.html` (Android APK)
 - `docs/index.html` (Web PWA)
 - `ios/DraftTrim/Web/index.html` (Native iOS `.ipa`)

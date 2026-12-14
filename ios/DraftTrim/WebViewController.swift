@@ -18,10 +18,33 @@ private final class WeakScriptMessageHandler: NSObject, WKScriptMessageHandler {
 
 final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
     private var webView: WKWebView!
+    private var webDirPath: String?
     private var isDarkMode: Bool = false
     private let lightBg = UIColor(red: 0xEE / 255.0, green: 0xF3 / 255.0, blue: 0xF8 / 255.0, alpha: 1.0)
     private let darkBg = UIColor(red: 0x0B / 255.0, green: 0x12 / 255.0, blue: 0x1B / 255.0, alpha: 1.0)
     private let impactGenerator = UIImpactFeedbackGenerator(style: .light)
+
+    private static let exportsFolderName = "DraftTrimExports"
+    private static let staleExportAgeSeconds: TimeInterval = 3600
+
+    static func cleanupStaleExports(maxAge: TimeInterval = staleExportAgeSeconds) {
+        let fm = FileManager.default
+        let exportsRoot = fm.temporaryDirectory.appendingPathComponent(exportsFolderName, isDirectory: true)
+        guard let entries = try? fm.contentsOfDirectory(
+            at: exportsRoot,
+            includingPropertiesForKeys: [.contentModificationDateKey],
+            options: [.skipsHiddenFiles]
+        ) else {
+            return
+        }
+        let cutoff = Date().addingTimeInterval(-maxAge)
+        for entry in entries {
+            let values = try? entry.resourceValues(forKeys: [.contentModificationDateKey])
+            if let modified = values?.contentModificationDate, modified < cutoff {
+                try? fm.removeItem(at: entry)
+            }
+        }
+    }
 
     deinit {
         webView?.configuration.userContentController.removeScriptMessageHandler(forName: "iosBridge")
@@ -71,18 +94,49 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         let htmlUrl = Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Web")
             ?? Bundle.main.url(forResource: "index", withExtension: "html")
         guard let url = htmlUrl else {
+            webDirPath = nil
             webView.loadHTMLString("<html><body style='font-family:-apple-system;padding:40px'><h3>Error: index.html missing in bundle.</h3></body></html>", baseURL: nil)
             return
         }
-        webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
+        let dirUrl = url.deletingLastPathComponent()
+        webDirPath = dirUrl.resolvingSymlinksInPath().standardizedFileURL.path
+        webView.loadFileURL(url, allowingReadAccessTo: dirUrl)
     }
 
-    private func sanitizeFileName(_ rawName: String) -> String {
+    private func sanitizeFileName(_ rawName: String, mimeType: String?) -> String {
+        let defaultExt = (mimeType?.lowercased().contains("json") == true) ? "json" : "pdf"
         let base = (rawName as NSString).lastPathComponent
-        let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-")
-        let filtered = String(base.unicodeScalars.map { allowed.contains($0) ? Character($0) : "-" })
-        let trimmed = filtered.trimmingCharacters(in: CharacterSet(charactersIn: "."))
-        return trimmed.isEmpty ? "export.pdf" : trimmed
+        let rawExt = (base as NSString).pathExtension.lowercased()
+        let allowedExt = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyz0123456789")
+        let cleanExt = String(rawExt.unicodeScalars.filter { allowedExt.contains($0) })
+        let ext = (cleanExt.isEmpty || cleanExt.count > 8) ? defaultExt : cleanExt
+
+        let rawStem = rawExt.isEmpty ? base : (base as NSString).deletingPathExtension
+        let allowedStem = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-")
+        let filteredStem = String(rawStem.unicodeScalars.map { allowedStem.contains($0) ? Character($0) : "-" })
+            .trimmingCharacters(in: CharacterSet(charactersIn: ".-"))
+        let hasAlnum = filteredStem.unicodeScalars.contains { CharacterSet.alphanumerics.contains($0) }
+        var stem = hasAlnum ? filteredStem : "export"
+
+        // Clamp UTF-8 byte length well below POSIX NAME_MAX (255 bytes)
+        let maxStemBytes = 200
+        if stem.utf8.count > maxStemBytes {
+            var truncated = ""
+            var byteCount = 0
+            for ch in stem {
+                let chBytes = String(ch).utf8.count
+                if byteCount + chBytes > maxStemBytes { break }
+                truncated.append(ch)
+                byteCount += chBytes
+            }
+            stem = truncated.trimmingCharacters(in: CharacterSet(charactersIn: ".-"))
+            if stem.isEmpty { stem = "export" }
+        }
+        return "\(stem).\(ext)"
+    }
+
+    private var canPresentModal: Bool {
+        return presentedViewController == nil && view.window != nil && !isBeingDismissed
     }
 
     // MARK: - WKScriptMessageHandler (iosBridge)
@@ -121,8 +175,9 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
                   let data = Data(base64Encoded: base64, options: .ignoreUnknownCharacters) else {
                 return
             }
-            let rawName = (body["fileName"] as? String) ?? "export.pdf"
-            let safeName = sanitizeFileName(rawName)
+            let mimeType = body["mimeType"] as? String
+            let rawName = (body["fileName"] as? String) ?? ""
+            let safeName = sanitizeFileName(rawName, mimeType: mimeType)
             presentShareSheet(data: data, fileName: safeName)
 
         default:
@@ -131,15 +186,17 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     }
 
     private func presentShareSheet(data: Data, fileName: String) {
-        guard presentedViewController == nil else { return }
-        let tempDir = FileManager.default.temporaryDirectory
-        let fileUrl = tempDir.appendingPathComponent(fileName)
+        guard canPresentModal else { return }
+        WebViewController.cleanupStaleExports()
+        let fm = FileManager.default
+        let exportDir = fm.temporaryDirectory
+            .appendingPathComponent(WebViewController.exportsFolderName, isDirectory: true)
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        let fileUrl = exportDir.appendingPathComponent(fileName)
         do {
+            try fm.createDirectory(at: exportDir, withIntermediateDirectories: true)
             try data.write(to: fileUrl, options: .atomic)
             let activityVC = UIActivityViewController(activityItems: [fileUrl], applicationActivities: nil)
-            activityVC.completionWithItemsHandler = { _, _, _, _ in
-                try? FileManager.default.removeItem(at: fileUrl)
-            }
             if let pop = activityVC.popoverPresentationController {
                 pop.sourceView = view
                 pop.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.maxY - 80, width: 1, height: 1)
@@ -147,7 +204,8 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             }
             present(activityVC, animated: true)
         } catch {
-            try? FileManager.default.removeItem(at: fileUrl)
+            try? fm.removeItem(at: exportDir)
+            guard canPresentModal else { return }
             let alert = UIAlertController(title: "Export Failed", message: error.localizedDescription, preferredStyle: .alert)
             alert.addAction(UIAlertAction(title: "OK", style: .default))
             present(alert, animated: true)
@@ -155,7 +213,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
     }
 
     private func presentAirPrint() {
-        guard UIPrintInteractionController.isPrintingAvailable else { return }
+        guard UIPrintInteractionController.isPrintingAvailable, canPresentModal else { return }
         let controller = UIPrintInteractionController.shared
         let info = UIPrintInfo(dictionary: nil)
         info.outputType = .general
@@ -181,9 +239,13 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             return
         }
         if url.isFileURL {
-            let bundlePrefix = Bundle.main.bundleURL.standardizedFileURL.path
-            let targetPath = url.standardizedFileURL.path
-            decisionHandler(targetPath.hasPrefix(bundlePrefix) ? .allow : .cancel)
+            guard let allowedDir = webDirPath else {
+                decisionHandler(.cancel)
+                return
+            }
+            let targetPath = url.resolvingSymlinksInPath().standardizedFileURL.path
+            let allowed = (targetPath == allowedDir) || targetPath.hasPrefix(allowedDir + "/")
+            decisionHandler(allowed ? .allow : .cancel)
             return
         }
         if url.scheme == "about" || url.scheme == "blob" || url.scheme == "data" {
@@ -205,7 +267,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         initiatedByFrame frame: WKFrameInfo,
         completionHandler: @escaping () -> Void
     ) {
-        guard presentedViewController == nil else {
+        guard canPresentModal else {
             completionHandler()
             return
         }
@@ -220,7 +282,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         initiatedByFrame frame: WKFrameInfo,
         completionHandler: @escaping (Bool) -> Void
     ) {
-        guard presentedViewController == nil else {
+        guard canPresentModal else {
             completionHandler(false)
             return
         }

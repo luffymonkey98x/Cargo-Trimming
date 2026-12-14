@@ -8,8 +8,8 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1,2"
-    MARKETING_VERSION: "3.3.2"
-    CURRENT_PROJECT_VERSION: "17"
+    MARKETING_VERSION: "4.0"
+    CURRENT_PROJECT_VERSION: "18"
     GENERATE_INFOPLIST_FILE: NO
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
 
@@ -22,6 +22,7 @@ targets:
       - path: DraftTrim
         excludes:
           - Info.plist
+          - Web
           - Web/**
       - path: DraftTrim/Web
         type: folder
@@ -32,4 +33,3 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.maritime.cargotrimming
         PRODUCT_NAME: DraftTrim
         SUPPORTS_MACCATALYST: NO
-        ENABLE_BITCODE: NO

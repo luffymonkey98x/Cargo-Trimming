@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """
-Synchronizes the single source of truth (app/src/main/assets/index.html) into:
+Synchronizes the built Android/core HTML bundle (app/src/main/assets/index.html,
+generated from the upstream source of truth web/src/app-template.html via
+scripts/build_liquid_glass.py) into:
   1. docs/index.html (iOS / iPadOS / Browser installable Offline PWA for GitHub Pages)
   2. ios/DraftTrim/Web/index.html (Native iOS / iPadOS Swift WKWebView .ipa bundle)
   3. draft-survey-cargo-trimming.html (standalone offline HTML file)

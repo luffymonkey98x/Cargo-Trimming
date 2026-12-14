@@ -9,8 +9,8 @@ android {
     applicationId = "com.maritime.cargotrimming"
     minSdk = 24
     targetSdk = 36
-    versionCode = 17
-    versionName = "3.3.2"
+    versionCode = 18
+    versionName = "4.0"
   }
 
   signingConfigs {
@@ -63,4 +63,5 @@ kotlin {
 
 dependencies {
   testImplementation(libs.junit)
+  testImplementation(libs.json)
 }

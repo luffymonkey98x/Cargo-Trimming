@@ -1,6 +1,6 @@
 # Quy trình & Công thức tính Draft Survey và Cargo Trimming
 
-Tài liệu này tổng hợp toàn bộ quy trình, quy ước dấu, hệ tọa độ và công thức tính toán hiện đang được triển khai trong ứng dụng (`app/src/main/assets/index.html` / `draft-survey-cargo-trimming.html`) để đối chiếu và kiểm tra.
+Tài liệu này tổng hợp toàn bộ quy trình, quy ước dấu, hệ tọa độ và công thức tính toán hiện đang được triển khai trong ứng dụng (`web/src/app-template.html`, biên dịch và đồng bộ sang Android APK, iOS IPA, PWA và bản HTML độc lập) để đối chiếu và kiểm tra.
 
 ---
 
@@ -215,7 +215,7 @@ Cần thêm 1 ràng buộc thứ 3 do người dùng chọn:
 - Nếu $|t_0 - t_2| \ge 10^{-10}$:
   $$W_0 = \frac{\Delta T_{\text{rem}} - W_{\text{rem}} \cdot t_2}{t_0 - t_2}, \qquad W_2 = W_{\text{rem}} - W_0$$
 
-Sau khi giải $(W_0, W_1, W_2)$, ứng dụng tính chi tiết $\Delta d_A = W_s a_s$, $\Delta d_F = W_s f_s$, $\Delta d_M = \frac{\Delta d_A + \Delta d_F}{2}$, $\Delta T_s = \Delta d_A - \Delta d_F$ cho từng hầm, cảnh báo nếu có hầm âm, rồi chạy `simulatePouringSequence`.
+Sau khi giải $(W_0, W_1, W_2)$ sơ bộ (có kiểm tra hữu hạn toàn bộ $a_s, f_s, t_s$ và mẫu số $|denom| \ge 10^{-10}$), ở chế độ `Auto`/`Manual` và `Max Draft (B/L Cap)`, ứng dụng chạy tinh chỉnh Newton 1D (`refineThreeHoldTrim`) trên cân bằng phi tuyến giữ nguyên tổng $W$ và ràng buộc 3 hầm đã chọn để sai số $|Trim_{\text{final}} - Trim_{\text{req}}| < 0.1\text{ mm}$. Nếu Draft Survey đang ở chiều xả hàng (`isDischarging = true`), chế độ `Auto` sẽ chặn và yêu cầu chuyển sang `Manual` hoặc `Max Draft`.
 
 ---
 
@@ -264,14 +264,36 @@ $$F(\mathbf{x}) = \begin{bmatrix} D_{m,\text{final}}(\mathbf{x}) - D_{m,\max} \\
 - **Nếu $W_{\max} < W_{\text{rem}} - 0.5\text{ mt}$** (chạm Loadline trước khi đủ B/L):
   - Bắt buộc dừng tại $W_{\max}$ và hiển thị cảnh báo thiếu hàng so với B/L: $W_{\text{rem}} - W_{\max}\text{ mt}$.
 - **Các cảnh báo/ghi chú bổ sung:**
-  - Vượt khoảng mớn nước của bảng thủy tĩnh (*clamped*).
+  - Vượt khoảng mớn nước của bảng thủy tĩnh (*clamped*) — hiển thị cho cả 3 chế độ `Auto`, `Manual` và `Max Draft`.
   - Ghi chú thông tin khi mớn đầu hoặc mớn lái sâu hơn $D_{m,\max}$ do tàu có trim ($\max(D_a, D_f) > D_{m,\max}$).
 
 ---
 
-## 6. Ghi chú đối chiếu mã nguồn
-- Toàn bộ công thức trên phản ánh trực tiếp bản đang chạy trong [`app/src/main/assets/index.html`](app/src/main/assets/index.html) (được đồng bộ sang [`draft-survey-cargo-trimming.html`](draft-survey-cargo-trimming.html), [`docs/index.html`](docs/index.html) và [`ios/DraftTrim/Web/index.html`](ios/DraftTrim/Web/index.html) qua [`scripts/build_web_pwa.py`](scripts/build_web_pwa.py)):
+## 6. Quy trình & Công thức tính Voyage Loadable Quantity
+
+Hàm thực thi: `computeLoadable()`.
+
+1. **Chuỗi ROB đa cảng (Arrival & Departure):**
+   - Mỗi chặng $k \ge 1$ tính thời gian chạy biển ngoài ECA ($d_{\text{out}} = \frac{\text{Dist}_{\text{out}}}{24 \cdot v_{\text{out}}}$), trong ECA ($d_{\text{eca}} = \frac{\text{Dist}_{\text{eca}}}{24 \cdot v_{\text{eca}}}$) và ngày cảng ($d_{\text{port}}$).
+   - Tiêu thụ từng loại nhiên liệu (HSFO, VLSFO, LSMGO) và nước ngọt (FW, có trừ lượng FW sinh ra trên biển và kẹp trần theo `v_maxFwCap` nếu khai báo) được cộng/trừ tuần tự theo từng cảng; hỗ trợ ghi đè ROB trực tiếp từng ô (`ovArr` / `ovDep`) mà không làm sai lệch tính toán Min Start ROB (`robLocked`).
+   - Dự phòng nhiên liệu tối thiểu (Reserve) tính theo ngày chạy biển quy định (`reserveDays`), riêng chặng thuần ECA không yêu cầu dự phòng HSFO/VLSFO không sử dụng.
+2. **Theo dõi hàng hóa đa cảng (POL, Load Fixed, Pass/Zone, Multi-POD Disch):**
+   - Biểu diễn hàng trên tàu tại mỗi cảng dưới dạng tuyến tính $W_{\text{onboard}} = c \cdot W_{\text{loadable}} + W_{\text{offset}}$, trong đó $c \in \{0, 1\}$.
+   - Tại cảng xả hàng (`disch`): xả toàn bộ ($c \leftarrow 0, W_{\text{offset}} \leftarrow 0$) nếu để trống lượng xả cố định, hoặc trừ lượng xả từng phần $W_{\text{offset}} \leftarrow W_{\text{offset}} - W_{\text{fixed}}$ khi $c = 1$ (cho phép Multi-POD chính xác).
+3. **Giới hạn mớn nước & Tỷ trọng / Sag / DWA (chỉ áp dụng khi bật `Draft / Loadline Limit`):**
+   - **Strict Berth Draft:** $D_{\text{eff}} = D_{\max} - \text{Sag} - t_{\text{keel}}$, $\Delta_{\text{allow}} = \Delta_{\text{table}}(D_{\text{eff}}) \cdot \frac{\rho_{\text{port}}}{\rho_{\text{table}}}$.
+   - **Sea Loadline + DWA:** tính $FWA = \frac{\Delta(D_{\max} - t_{\text{keel}})}{40 \cdot TPC}$ (hoặc dùng `v_fwa` khai báo), $DWA = FWA \cdot \frac{\rho_{\text{table}} - \rho_{\text{port}}}{\rho_{\text{table}} - 1.000}$, mớn được phép rời cảng $D_{\text{sail}} = D_{\max} + DWA$.
+   - Với mỗi cảng có $c = 1$: $W_{\lim} = \Delta_{\text{allow}} - \text{Lightship} - \text{Constant} - \text{ROB}_{\text{check}} - W_{\text{offset}}$.
+4. **Giới hạn thể tích hầm hàng (Cubic / Stowage Factor):**
+   - $W_{\text{cubic, hold}} = \frac{V_{\text{hold}} \cdot (1 - \text{BrokenStow}\%)}{SF_{\text{m}^3/\text{mt}}}$ (quy đổi $1\text{ ft}^3/\text{LT} = 0.0278696\text{ m}^3/\text{mt}$), trừ đi lượng hàng cố định chở đồng thời `maxFixedWithSolved`.
+5. **Sản lượng xếp tối đa (`wLoadable`):** lấy giá trị nhỏ nhất trong mọi ràng buộc mớn nước và thể tích (sau khi trừ Safety Margin nếu có).
+
+---
+
+## 7. Ghi chú đối chiếu mã nguồn
+- Nguồn chuẩn duy nhất của toàn bộ công thức trên nằm tại [`web/src/app-template.html`](web/src/app-template.html), được biên dịch cùng giao diện Liquid Glass (`web/src/`) qua [`scripts/build_liquid_glass.py`](scripts/build_liquid_glass.py) và đồng bộ sang [`app/src/main/assets/index.html`](app/src/main/assets/index.html), [`docs/index.html`](docs/index.html), [`ios/DraftTrim/Web/index.html`](ios/DraftTrim/Web/index.html) và [`draft-survey-cargo-trimming.html`](draft-survey-cargo-trimming.html):
   - Quy đổi tọa độ & Trimming Table
   - Draft Survey Engine
   - Pouring Sequence Simulator
   - Cargo Trimming (2-Hold, 3-Hold, Max Draft Solver)
+  - Voyage Loadable Quantity & Multi-Port ROB

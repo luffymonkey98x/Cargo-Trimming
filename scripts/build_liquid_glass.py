@@ -11,6 +11,7 @@ Then delegates to scripts/build_web_pwa.py to sync:
   - draft-survey-cargo-trimming.html
 """
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -22,8 +23,8 @@ OUT_HTML = ROOT / "app" / "src" / "main" / "assets" / "index.html"
 
 
 def escape_inline_script(js: str) -> str:
-    # Prevent accidental </script> termination inside inline classic <script>
-    return js.replace("</script", "<\\/script").replace("</SCRIPT", "<\\/SCRIPT")
+    # Prevent accidental </script> termination inside inline classic <script> regardless of casing
+    return re.sub(r"</(script)", r"<\/\1", js, flags=re.IGNORECASE)
 
 
 def main() -> None:

@@ -1,4 +1,4 @@
-const CACHE_NAME = "draft-trim-pwa-v3.3.2";
+const CACHE_NAME = "draft-trim-pwa-v4.0";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -49,6 +49,7 @@ self.addEventListener("fetch", (event) => {
           if (text.includes("Mariner's Draft &amp; Trim") || text.includes("appHeader")) {
             const cache = await caches.open(CACHE_NAME);
             cache.put("./index.html", res.clone()).catch(() => {});
+            cache.put("./", res.clone()).catch(() => {});
             return res;
           }
         }
@@ -63,13 +64,14 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Static assets: cache-first with safe offline fallback
+  // Static assets: cache-first with safe offline fallback (never cache captive-portal text/html as static asset)
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
       return fetch(req)
         .then((res) => {
-          if (res && res.status === 200 && !res.redirected) {
+          const ct = ((res && res.headers && res.headers.get("content-type")) || "").toLowerCase();
+          if (res && res.status === 200 && !res.redirected && !ct.includes("text/html")) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
           }

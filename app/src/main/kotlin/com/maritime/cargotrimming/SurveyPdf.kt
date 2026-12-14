@@ -84,20 +84,24 @@ internal object SurveyPdf {
     private const val BORDER = 0xFFCFD8E1.toInt()
     private const val RULE = 0xFFE3E9EF.toInt()
 
+    private fun optStr(obj: JSONObject, key: String, fallback: String = ""): String {
+        return if (obj.isNull(key)) fallback else obj.optString(key, fallback)
+    }
+
     fun fromJson(json: String): Report {
         val obj = JSONObject(json)
-        val title = obj.optString("title", "DRAFT SURVEY REPORT")
-        val isCompare = obj.optBoolean("isCompare", obj.optString("mode", "compare") == "compare")
-        val endColLabel = obj.optString("endColLabel", "Final")
-        val observedNote = obj.optString("observedNote", "")
-        val remark = obj.optString("remark", "")
-        val pageFooter = obj.optString("pageFooter", "Page 1 of 1")
+        val title = optStr(obj, "title", "DRAFT SURVEY REPORT")
+        val isCompare = obj.optBoolean("isCompare", optStr(obj, "mode", "compare") == "compare")
+        val endColLabel = optStr(obj, "endColLabel", "Final")
+        val observedNote = optStr(obj, "observedNote", "")
+        val remark = optStr(obj, "remark", "")
+        val pageFooter = optStr(obj, "pageFooter", "Page 1 of 1")
 
         val banner = mutableListOf<BannerItem>()
         obj.optJSONArray("banner")?.let { arr ->
             for (i in 0 until arr.length()) {
                 val it = arr.getJSONObject(i)
-                banner.add(BannerItem(it.optString("label"), it.optString("value", "-")))
+                banner.add(BannerItem(optStr(it, "label"), optStr(it, "value", "-")))
             }
         }
 
@@ -105,7 +109,7 @@ internal object SurveyPdf {
         obj.optJSONArray("infoStrip")?.let { arr ->
             for (i in 0 until arr.length()) {
                 val it = arr.getJSONObject(i)
-                infoStrip.add(InfoItem(it.optString("label"), it.optString("value", "-")))
+                infoStrip.add(InfoItem(optStr(it, "label"), optStr(it, "value", "-")))
             }
         }
 
@@ -115,15 +119,15 @@ internal object SurveyPdf {
                 val it = arr.getJSONObject(i)
                 observedRows.add(
                     ObservedRow(
-                        station = it.optString("station"),
-                        initPort = it.optString("initPort", "-"),
-                        initStbd = it.optString("initStbd", "-"),
-                        initMean = it.optString("initMean", "-"),
-                        initCorr = it.optString("initCorr", "-"),
-                        endPort = it.optString("endPort", "-"),
-                        endStbd = it.optString("endStbd", "-"),
-                        endMean = it.optString("endMean", "-"),
-                        endCorr = it.optString("endCorr", "-")
+                        station = optStr(it, "station"),
+                        initPort = optStr(it, "initPort", "-"),
+                        initStbd = optStr(it, "initStbd", "-"),
+                        initMean = optStr(it, "initMean", "-"),
+                        initCorr = optStr(it, "initCorr", "-"),
+                        endPort = optStr(it, "endPort", "-"),
+                        endStbd = optStr(it, "endStbd", "-"),
+                        endMean = optStr(it, "endMean", "-"),
+                        endCorr = optStr(it, "endCorr", "-")
                     )
                 )
             }
@@ -136,11 +140,11 @@ internal object SurveyPdf {
                     val it = arr.getJSONObject(i)
                     out.add(
                         LedgerItem(
-                            type = it.optString("type", "row"),
-                            label = it.optString("label"),
-                            col1 = it.optString("col1", ""),
-                            col2 = it.optString("col2", ""),
-                            tone = it.optString("tone", "none")
+                            type = optStr(it, "type", "row"),
+                            label = optStr(it, "label"),
+                            col1 = optStr(it, "col1", ""),
+                            col2 = optStr(it, "col2", ""),
+                            tone = optStr(it, "tone", "none")
                         )
                     )
                 }
@@ -154,9 +158,9 @@ internal object SurveyPdf {
                 val it = arr.getJSONObject(i)
                 signatures.add(
                     Signature(
-                        label = it.optString("label"),
-                        name = it.optString("name", ""),
-                        date = it.optString("date", "")
+                        label = optStr(it, "label"),
+                        name = optStr(it, "name", ""),
+                        date = optStr(it, "date", "")
                     )
                 )
             }
@@ -254,7 +258,7 @@ internal object SurveyPdf {
             }
 
             // Page 1 of 1 footer
-            val footLayout = layout(report.pageFooter, pageFootPaint, CONTENT_WIDTH, Layout.Alignment.ALIGN_OPPOSITE)
+            val footLayout = layout(report.pageFooter, pageFootPaint, CONTENT_WIDTH, Layout.Alignment.ALIGN_OPPOSITE, maxLines = 1, ellipsize = true)
             drawLayout(footLayout, LEFT, BOTTOM - footLayout.height)
         }
 
@@ -272,46 +276,52 @@ internal object SurveyPdf {
             }
             y += 7
 
-            // 2. Dark Navy Banner Bar (6 fields with proportional widths so Date/Port never clip)
-            val bannerH = 35
-            if (!dryRun && report.banner.isNotEmpty()) {
-                fillPaint.color = DARK_NAVY
-                canvas.drawRoundRect(RectF(LEFT.toFloat(), y.toFloat(), RIGHT.toFloat(), (y + bannerH).toFloat()), 5f, 5f, fillPaint)
-                val n = report.banner.size
-                val weights = if (n == 6) floatArrayOf(1.12f, 0.78f, 0.72f, 1.24f, 1.32f, 0.82f) else FloatArray(n) { 1f }
-                val sumW = weights.sum()
-                var bx = LEFT.toFloat()
-                report.banner.forEachIndexed { idx, item ->
-                    val colW = (CONTENT_WIDTH * weights[idx]) / sumW
-                    val cx = bx.toInt()
-                    val cw = colW.toInt() - 6
-                    val ll = layout(item.label, bannerLblPaint, max(1, cw), Layout.Alignment.ALIGN_CENTER, maxLines = 1, ellipsize = true)
-                    val vl = layout(item.value.ifBlank { "-" }, bannerValPaint, max(1, cw), Layout.Alignment.ALIGN_CENTER, maxLines = 1, ellipsize = true)
-                    val innerTop = y + (bannerH - (ll.height + vl.height + 2)) / 2
-                    drawLayout(ll, cx + 3, innerTop)
-                    drawLayout(vl, cx + 3, innerTop + ll.height + 2)
-                    bx += colW
+            // 2. Dark Navy Banner Bar (up to 6 fields with proportional widths so Date/Port never clip)
+            val bannerItems = report.banner.take(6)
+            if (bannerItems.isNotEmpty()) {
+                val bannerH = 35
+                if (!dryRun) {
+                    fillPaint.color = DARK_NAVY
+                    canvas.drawRoundRect(RectF(LEFT.toFloat(), y.toFloat(), RIGHT.toFloat(), (y + bannerH).toFloat()), 5f, 5f, fillPaint)
+                    val n = bannerItems.size
+                    val weights = if (n == 6) floatArrayOf(1.12f, 0.78f, 0.72f, 1.24f, 1.32f, 0.82f) else FloatArray(n) { 1f }
+                    val sumW = weights.sum()
+                    var bx = LEFT.toFloat()
+                    bannerItems.forEachIndexed { idx, item ->
+                        val colW = (CONTENT_WIDTH * weights[idx]) / sumW
+                        val cx = bx.toInt()
+                        val cw = colW.toInt() - 6
+                        val ll = layout(item.label, bannerLblPaint, max(1, cw), Layout.Alignment.ALIGN_CENTER, maxLines = 1, ellipsize = true)
+                        val vl = layout(item.value.ifBlank { "-" }, bannerValPaint, max(1, cw), Layout.Alignment.ALIGN_CENTER, maxLines = 1, ellipsize = true)
+                        val innerTop = y + (bannerH - (ll.height + vl.height + 2)) / 2
+                        drawLayout(ll, cx + 3, innerTop)
+                        drawLayout(vl, cx + 3, innerTop + ll.height + 2)
+                        bx += colW
+                    }
                 }
+                y += bannerH + 6
             }
-            y += bannerH + 6
 
-            // 3. Info Strip (3-4 rounded bordered white cards)
-            val infoH = 30
-            if (!dryRun && report.infoStrip.isNotEmpty()) {
-                val n = report.infoStrip.size
-                val gap = 6
-                val boxW = (CONTENT_WIDTH - gap * (n - 1)).toFloat() / n
-                report.infoStrip.forEachIndexed { idx, item ->
-                    val x1 = LEFT + idx * (boxW + gap)
-                    val x2 = x1 + boxW
-                    drawBox(x1, y.toFloat(), x2, (y + infoH).toFloat(), 4f, Color.WHITE, BORDER, 0.7f)
-                    val ll = layout(item.label, infoLblPaint, max(1, (boxW - 12).toInt()), Layout.Alignment.ALIGN_NORMAL, maxLines = 1, ellipsize = true)
-                    val vl = layout(item.value.ifBlank { "-" }, infoValPaint, max(1, (boxW - 12).toInt()), Layout.Alignment.ALIGN_NORMAL, maxLines = 1, ellipsize = true)
-                    drawLayout(ll, (x1 + 6).toInt(), y + 4)
-                    drawLayout(vl, (x1 + 6).toInt(), y + 5 + ll.height)
+            // 3. Info Strip (up to 6 rounded bordered white cards)
+            val infoItems = report.infoStrip.take(6)
+            if (infoItems.isNotEmpty()) {
+                val infoH = 30
+                if (!dryRun) {
+                    val n = infoItems.size
+                    val gap = 6
+                    val boxW = (CONTENT_WIDTH - gap * (n - 1)).toFloat() / n
+                    infoItems.forEachIndexed { idx, item ->
+                        val x1 = LEFT + idx * (boxW + gap)
+                        val x2 = x1 + boxW
+                        drawBox(x1, y.toFloat(), x2, (y + infoH).toFloat(), 4f, Color.WHITE, BORDER, 0.7f)
+                        val ll = layout(item.label, infoLblPaint, max(1, (boxW - 12).toInt()), Layout.Alignment.ALIGN_NORMAL, maxLines = 1, ellipsize = true)
+                        val vl = layout(item.value.ifBlank { "-" }, infoValPaint, max(1, (boxW - 12).toInt()), Layout.Alignment.ALIGN_NORMAL, maxLines = 1, ellipsize = true)
+                        drawLayout(ll, (x1 + 6).toInt(), y + 4)
+                        drawLayout(vl, (x1 + 6).toInt(), y + 5 + ll.height)
+                    }
                 }
+                y += infoH + 7
             }
-            y += infoH + 7
 
             // 4. OBSERVED DRAFT READINGS (Full Width Table)
             y = drawObservedSection(y, dryRun)
@@ -601,11 +611,12 @@ internal object SurveyPdf {
         }
 
         private fun drawSignatures(topY: Int, boxH: Int) {
-            val n = report.signatures.size
+            val sigItems = report.signatures.take(4)
+            val n = sigItems.size
             if (n == 0) return
             val gap = 8
             val boxW = (CONTENT_WIDTH - gap * (n - 1)).toFloat() / n
-            report.signatures.forEachIndexed { idx, sig ->
+            sigItems.forEachIndexed { idx, sig ->
                 val x1 = LEFT + idx * (boxW + gap)
                 val x2 = x1 + boxW
                 drawBox(x1, topY.toFloat(), x2, (topY + boxH).toFloat(), 4f, Color.WHITE, BORDER, 0.75f)
