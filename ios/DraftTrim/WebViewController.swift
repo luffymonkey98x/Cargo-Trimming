@@ -1,3 +1,4 @@
+import SwiftUI
 import UIKit
 import WebKit
 
@@ -16,7 +17,24 @@ private final class WeakScriptMessageHandler: NSObject, WKScriptMessageHandler {
     }
 }
 
+struct DraftWebView: UIViewControllerRepresentable {
+    @ObservedObject var bridgeState: AppBridgeState
+
+    func makeUIViewController(context: Context) -> WebViewController {
+        let controller = WebViewController(bridgeState: bridgeState)
+        bridgeState.sendJS = { [weak controller] script in
+            controller?.evaluateCommand(script)
+        }
+        return controller
+    }
+
+    func updateUIViewController(_ uiViewController: WebViewController, context: Context) {
+        uiViewController.syncDarkMode(bridgeState.isDarkMode)
+    }
+}
+
 final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
+    private weak var bridgeState: AppBridgeState?
     private var webView: WKWebView!
     private var webDirPath: String?
     private var isDarkMode: Bool = false
@@ -26,6 +44,16 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
 
     private static let exportsFolderName = "DraftTrimExports"
     private static let staleExportAgeSeconds: TimeInterval = 3600
+
+    init(bridgeState: AppBridgeState? = nil) {
+        self.bridgeState = bridgeState
+        super.init(nibName: nil, bundle: nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
 
     static func cleanupStaleExports(maxAge: TimeInterval = staleExportAgeSeconds) {
         let fm = FileManager.default
@@ -62,6 +90,14 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         let contentController = WKUserContentController()
         contentController.add(WeakScriptMessageHandler(delegate: self), name: "iosBridge")
 
+        // Mark native Liquid Glass shell before DOMContentLoaded so the web bundle skips WebGL2 chrome
+        let shellFlagScript = WKUserScript(
+            source: "window.__IOS_NATIVE_SHELL__ = true;",
+            injectionTime: .atDocumentStart,
+            forMainFrameOnly: true
+        )
+        contentController.addUserScript(shellFlagScript)
+
         let config = WKWebViewConfiguration()
         config.userContentController = contentController
         config.websiteDataStore = .default()
@@ -76,8 +112,9 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         webView.backgroundColor = .clear
         webView.scrollView.backgroundColor = .clear
         webView.scrollView.contentInsetAdjustmentBehavior = .never
-        webView.scrollView.bounces = false
-        webView.scrollView.alwaysBounceVertical = false
+        webView.scrollView.bounces = true
+        webView.scrollView.alwaysBounceVertical = true
+        webView.scrollView.keyboardDismissMode = .interactive
 
         view.addSubview(webView)
         NSLayoutConstraint.activate([
@@ -88,6 +125,19 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         ])
 
         loadBundledApp()
+    }
+
+    func syncDarkMode(_ dark: Bool) {
+        guard isDarkMode != dark else { return }
+        isDarkMode = dark
+        view.backgroundColor = dark ? darkBg : lightBg
+        overrideUserInterfaceStyle = dark ? .dark : .light
+        setNeedsStatusBarAppearanceUpdate()
+    }
+
+    func evaluateCommand(_ js: String) {
+        guard isViewLoaded, webView != nil else { return }
+        webView.evaluateJavaScript(js, completionHandler: nil)
     }
 
     private func loadBundledApp() {
@@ -135,8 +185,20 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         return "\(stem).\(ext)"
     }
 
+    private var presentationHost: UIViewController {
+        var top: UIViewController = self
+        while let parent = top.parent {
+            top = parent
+        }
+        while let presented = top.presentedViewController, !presented.isBeingDismissed {
+            top = presented
+        }
+        return top
+    }
+
     private var canPresentModal: Bool {
-        return presentedViewController == nil && view.window != nil && !isBeingDismissed
+        let host = presentationHost
+        return host.presentedViewController == nil && host.view.window != nil && !host.isBeingDismissed
     }
 
     // MARK: - WKScriptMessageHandler (iosBridge)
@@ -153,10 +215,21 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         switch action {
         case "setTheme":
             let dark = (body["isDark"] as? Bool) ?? false
-            isDarkMode = dark
-            view.backgroundColor = dark ? darkBg : lightBg
-            overrideUserInterfaceStyle = dark ? .dark : .light
-            setNeedsStatusBarAppearanceUpdate()
+            syncDarkMode(dark)
+            if let bridgeState, bridgeState.isDarkMode != dark {
+                bridgeState.isDarkMode = dark
+            }
+
+        case "syncState":
+            if let dark = body["isDark"] as? Bool {
+                syncDarkMode(dark)
+            }
+            bridgeState?.applySyncPayload(body)
+
+        case "toast":
+            if let msg = body["message"] as? String {
+                bridgeState?.showToast(msg)
+            }
 
         case "copyText":
             if let text = body["text"] as? String {
@@ -187,6 +260,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
 
     private func presentShareSheet(data: Data, fileName: String) {
         guard canPresentModal else { return }
+        let host = presentationHost
         WebViewController.cleanupStaleExports()
         let fm = FileManager.default
         let exportDir = fm.temporaryDirectory
@@ -198,22 +272,23 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
             try data.write(to: fileUrl, options: .atomic)
             let activityVC = UIActivityViewController(activityItems: [fileUrl], applicationActivities: nil)
             if let pop = activityVC.popoverPresentationController {
-                pop.sourceView = view
-                pop.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.maxY - 80, width: 1, height: 1)
+                pop.sourceView = host.view
+                pop.sourceRect = CGRect(x: host.view.bounds.midX, y: host.view.bounds.maxY - 80, width: 1, height: 1)
                 pop.permittedArrowDirections = [.down]
             }
-            present(activityVC, animated: true)
+            host.present(activityVC, animated: true)
         } catch {
             try? fm.removeItem(at: exportDir)
             guard canPresentModal else { return }
             let alert = UIAlertController(title: "Export Failed", message: error.localizedDescription, preferredStyle: .alert)
             alert.addAction(UIAlertAction(title: "OK", style: .default))
-            present(alert, animated: true)
+            host.present(alert, animated: true)
         }
     }
 
     private func presentAirPrint() {
         guard UIPrintInteractionController.isPrintingAvailable, canPresentModal else { return }
+        let host = presentationHost
         let controller = UIPrintInteractionController.shared
         let info = UIPrintInfo(dictionary: nil)
         info.outputType = .general
@@ -221,14 +296,18 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         controller.printInfo = info
         controller.printFormatter = webView.viewPrintFormatter()
         if UIDevice.current.userInterfaceIdiom == .pad {
-            let rect = CGRect(x: view.bounds.midX, y: view.bounds.maxY - 80, width: 1, height: 1)
-            controller.present(from: rect, in: view, animated: true, completionHandler: nil)
+            let rect = CGRect(x: host.view.bounds.midX, y: host.view.bounds.maxY - 80, width: 1, height: 1)
+            controller.present(from: rect, in: host.view, animated: true, completionHandler: nil)
         } else {
             controller.present(animated: true, completionHandler: nil)
         }
     }
 
     // MARK: - WKNavigationDelegate
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        evaluateCommand("window.__IOS_NATIVE__ && window.__IOS_NATIVE__.requestSync();")
+    }
+
     func webView(
         _ webView: WKWebView,
         decidePolicyFor navigationAction: WKNavigationAction,
@@ -273,7 +352,7 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         }
         let alert = UIAlertController(title: "Draft & Trim", message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler() })
-        present(alert, animated: true)
+        presentationHost.present(alert, animated: true)
     }
 
     func webView(
@@ -289,6 +368,6 @@ final class WebViewController: UIViewController, WKScriptMessageHandler, WKNavig
         let alert = UIAlertController(title: "Draft & Trim", message: message, preferredStyle: .alert)
         alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in completionHandler(false) })
         alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler(true) })
-        present(alert, animated: true)
+        presentationHost.present(alert, animated: true)
     }
 }

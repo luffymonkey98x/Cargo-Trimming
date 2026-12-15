@@ -924,6 +924,31 @@
     align-items: center;
     gap: 8px;
   }
+
+  /* ==================== iOS 26 NATIVE LIQUID GLASS SHELL MODE ==================== */
+  body.ios-native-shell .app-header,
+  body.ios-native-shell .bottom-nav,
+  body.ios-native-shell .drawer-backdrop,
+  body.ios-native-shell .drawer-panel,
+  body.ios-native-shell #toast {
+    display: none !important;
+  }
+  body.ios-native-shell main.container {
+    padding-top: calc(var(--safe-top) + 66px);
+    padding-bottom: calc(var(--safe-bottom) + 96px);
+  }
+  body.ios-native-shell.edit-vessel-open main.container,
+  body.ios-native-shell.vessel-mgr-open main.container {
+    padding-bottom: calc(var(--safe-bottom) + 34px);
+  }
+  body.ios-native-shell .deduct-sticky-total {
+    bottom: calc(var(--safe-bottom) + 84px);
+  }
+  body.ios-native-shell .deduct-sticky-inner,
+  body.ios-native-shell .modal-box {
+    -webkit-backdrop-filter: blur(22px) saturate(1.7);
+    backdrop-filter: blur(22px) saturate(1.7);
+  }
 }
 
 @media print {
