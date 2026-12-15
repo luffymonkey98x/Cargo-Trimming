@@ -6725,6 +6725,7 @@
 
   let toastTimer = null;
   function showToast(msg) {
+    if (IS_IOS_NATIVE_SHELL && postIosBridge({ action: "toast", message: String(msg || "") })) return;
     if (window.__LG_TOAST__) { window.__LG_TOAST__(msg); return; }
     const el = $("toast");
     el.textContent = msg;
@@ -6788,6 +6789,7 @@
   // ==================== iOS / iPadOS / WEB PLATFORM & OFFLINE A4 PDF ENGINE ====================
   const IS_ANDROID_APP = !!(window.AndroidBridge && typeof window.AndroidBridge.exportSurveyPdf === "function");
   const IS_IOS_APP = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.iosBridge);
+  const IS_IOS_NATIVE_SHELL = IS_IOS_APP && !!window.__IOS_NATIVE_SHELL__;
   const IS_IOS = IS_IOS_APP || (!IS_ANDROID_APP && (
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)
@@ -6803,6 +6805,7 @@
     if (IS_ANDROID_APP) document.body.classList.add("is-android-app");
     if (IS_IOS) document.body.classList.add("is-ios");
     if (IS_IOS_APP) document.body.classList.add("is-ios-app");
+    if (IS_IOS_NATIVE_SHELL) document.body.classList.add("ios-native-shell");
     if (IS_STANDALONE) document.body.classList.add("is-standalone");
     if (!IS_ANDROID_APP) {
       document.body.classList.add("is-web-browser");
@@ -11970,6 +11973,29 @@
     renderLoadableTab();
     applyIosInputModes();
     updateSavedSurveysBadges();
+    syncIosNativeShell();
+  }
+
+  function syncIosNativeShell() {
+    if (!IS_IOS_NATIVE_SHELL) return;
+    const editOpen = !!state.editVesselOpen;
+    const mgrOpen = !editOpen && !!state.vesselMgrOpen;
+    const screenMode = editOpen ? "editVessel" : (mgrOpen ? "vesselManager" : "main");
+    const vesselName = (($("headerVesselSub") && $("headerVesselSub").textContent) || (state.v_name || "VESSEL")).trim();
+    const vesselMeta = (($("drawerVesselMeta") && $("drawerVesselMeta").textContent) || "").trim();
+    const fleetCount = (($("drawerFleetCount") && $("drawerFleetCount").textContent) || "1 vessel").trim();
+    const savedSurveys = (($("drawerSavedSvCount") && $("drawerSavedSvCount").textContent) || "0 saved").trim();
+    postIosBridge({
+      action: "syncState",
+      isDark: state.theme === "dark",
+      activeTab: state.activeTab || "survey",
+      screenMode,
+      vesselName,
+      vesselMeta,
+      fleetCount,
+      savedSurveys,
+      appVersion: "v" + APP_VERSION
+    });
   }
 
   // ==================== SAVED DRAFT SURVEYS ARCHIVE (SAVE & RECALL) ====================
@@ -11996,6 +12022,7 @@
     if ($("savedSvBtnLblTop")) $("savedSvBtnLblTop").textContent = `Saved (${n})`;
     if ($("savedSvBtnLblRep")) $("savedSvBtnLblRep").textContent = `Saved (${n})`;
     if ($("drawerSavedSvCount")) $("drawerSavedSvCount").textContent = `${n} saved`;
+    syncIosNativeShell();
   }
 
   let saveSurveyMode = "new"; // "overwrite" | "new"
@@ -14016,6 +14043,7 @@
             const label = (state.v_name || (state.holdCount + "-Hold Vessel")).toUpperCase();
             $("headerVesselSub").textContent = label;
             $("drawerVesselName").textContent = label;
+            syncIosNativeShell();
           }
           renderVesselTab();
           renderSurveyAndDeductibles();
@@ -14627,6 +14655,42 @@
     const modal = $("onboardingModal");
     if (modal) modal.classList.remove("open");
   }
+
+  window.__IOS_NATIVE__ = {
+    goToTab(tabKey) {
+      const valid = ["survey", "deductibles", "trim", "loadable", "loadable_rob", "table", "report"];
+      if (!valid.includes(tabKey)) return;
+      state.editVesselOpen = false;
+      state.vesselMgrOpen = false;
+      state.activeTab = tabKey;
+      closeDrawer();
+      saveState();
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "instant" });
+    },
+    openEditVessel() { setEditVesselOpen(true); },
+    closeEditVessel() { setEditVesselOpen(false); },
+    saveEditVessel() {
+      const btn = $("btnSaveEditVessel");
+      if (btn) btn.click();
+    },
+    openVesselManager() { setVesselMgrOpen(true); },
+    closeVesselManager() { setVesselMgrOpen(false); },
+    newVessel() { openNewVesselModal(); },
+    openSavedSurveys() { openSavedSurveysModal(); },
+    loadDemoSurvey() { loadDemoSurvey(); },
+    openOnboarding() { openOnboardingModal(0); },
+    setTheme(isDark) {
+      state.theme = isDark ? "dark" : "light";
+      saveState();
+      renderAll();
+    },
+    openResetModal() {
+      closeDrawer();
+      if ($("resetModal")) $("resetModal").classList.add("open");
+    },
+    requestSync() { syncIosNativeShell(); }
+  };
 
   initPlatformSupport();
   initFleet();

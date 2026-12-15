@@ -15,13 +15,14 @@ on:
         required: false
         default: ""
       macos_runner:
-        description: "macOS runner image for iOS IPA build"
+        description: "macOS runner image for iOS IPA build (macos-26 provides Xcode 26 / iOS 26 SDK for native Liquid Glass)"
         type: choice
         required: false
-        default: "macos-15-intel"
+        default: "macos-26"
         options:
-          - "macos-15-intel"
+          - "macos-26"
           - "macos-26-intel"
+          - "macos-15-intel"
           - "macos-latest"
 
 permissions:
@@ -163,13 +164,18 @@ jobs:
 
   build-ios:
     name: Build Universal iOS/iPadOS IPA
-    runs-on: ${{ inputs.macos_runner || 'macos-15-intel' }}
+    runs-on: ${{ inputs.macos_runner || 'macos-26' }}
     timeout-minutes: 25
     needs: [build-web]
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+
+      - name: Verify Xcode & iOS SDK
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks | grep -E "iphoneos|iphonesimulator" || true
 
       - name: Download Built Web Bundle
         uses: actions/download-artifact@v8

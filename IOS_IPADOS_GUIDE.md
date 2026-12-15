@@ -33,13 +33,16 @@
   1. Vào tab **Actions** trên GitHub → chọn workflow **Build & Release (Android APK + iOS IPA)** (hoặc **Build iOS IPA (Unsigned)**) → bấm **Run workflow**.
   2. Mở lần chạy mới nhất (màu xanh ✓) → kéo xuống mục **Artifacts** → tải **`DraftTrim-iOS-unsigned-ipa`** (giải nén sẽ được file `DraftTrim-iOS-unsigned.ipa`).
 
-### Tính năng Native có trong bản `.ipa` (`ios/DraftTrim/WebViewController.swift`)
-- Chạy `WKWebView` toàn màn hình edge-to-edge cho cả iPhone & iPad (hỗ trợ Split View).
-- Cầu nối native `iosBridge`:
+### Tính năng Native có trong bản `.ipa` (`ios/DraftTrim/`)
+- **Hybrid Native Liquid Glass Shell (SwiftUI iOS 26+ / tương thích iOS 16.0+):**
+  - Thanh điều hướng trên cùng (**Top Floating Liquid Glass Bar**), thanh tab nổi phía dưới (**Floating Liquid Glass Dock** + nút chuyển nhanh Module), **Native Navigation Sheet**, và **Toast** được dựng bằng SwiftUI native dùng `GlassEffectContainer`, `.glassEffect(.regular.interactive(), in: ...)` và `.glassEffectID` morphing trên iOS 26+ (tự động fallback `.ultraThinMaterial` trên iOS 16–18).
+  - Tắt lớp WebGL2 giả lập trong `WKWebView` khi chạy bằng `.ipa` để giảm tải GPU/RAM/pin, giữ toàn bộ nội dung trượt mượt phía dưới lớp kính quang học thật của hệ thống.
+  - Biên dịch mặc định trên runner **`macos-26`** (Xcode 26 / iOS 26 SDK) qua GitHub Actions.
+- Cầu nối native 2 chiều `iosBridge` ↔ `window.__IOS_NATIVE__`:
+  - Đồng bộ tức thời Module (`Survey` / `Trimming` / `Loadable`), Tab, màn hình `Edit Vessel` / `Vessel Management`, tên tàu, bộ đếm Saved Surveys & Fleet và chế độ *Night Bridge Mode*.
   - Mở thẳng **iOS Share Sheet** (`UIActivityViewController`) cho file PDF A4 & JSON (tương thích cả iPad popover, tách thư mục tạm theo UUID an toàn cho AirDrop/Files).
   - In trực tiếp qua **AirPrint** (`UIPrintInteractionController`).
-  - Đồng bộ màu thanh trạng thái (`preferredStatusBarStyle`) theo *Night Bridge Mode*.
-  - Phản hồi rung nhẹ (`UIImpactFeedbackGenerator`) khi chuyển tab & sao chép trực tiếp vào Clipboard hệ thống.
+  - Phản hồi rung nhẹ (`UIImpactFeedbackGenerator`) & sao chép trực tiếp vào Clipboard hệ thống.
 
 ### Cách cài file `.ipa` unsigned lên iPhone / iPad
 Vì iOS yêu cầu chữ ký ứng dụng trước khi cài `.ipa`, bạn có thể dùng một trong các công cụ sau:
